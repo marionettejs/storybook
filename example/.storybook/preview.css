@@ -1,0 +1,39 @@
+.draft-editor {
+  max-width: 30rem;
+  padding: 1.25rem;
+  border: 1px solid #a6aab2;
+  border-radius: .65rem;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+.draft-editor h2 { margin-top: 0; }
+.draft-editor label, .draft-editor textarea { display: block; }
+.draft-editor textarea { box-sizing: border-box; width: 100%; margin: .25rem 0 .75rem; font: inherit; }
+.draft-editor button { margin-inline-end: .5rem; }
+.draft-editor p { margin-bottom: 0; }
+
+.story-card {
+  border: 1px solid #a9b6c4;
+  border-radius: .5rem;
+  padding: 1rem;
+}
+
+.story-card > p {
+  margin-top: 0;
+  font-size: .85rem;
+  font-weight: 600;
+}
+
+.status-notice {
+  background: #fff;
+  border-inline-start: .35rem solid currentColor;
+  padding-inline: .85rem;
+}
+
+.status-notice[data-tone='warning'] {
+  color: #a35202;
+}
+
+.status-notice[data-tone='info'] {
+  color: #1360a5;
+}

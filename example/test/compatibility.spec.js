@@ -1,0 +1,72 @@
+import { expect, test } from '@playwright/test';
+
+const preview = page => page.frameLocator('#storybook-preview-iframe');
+
+test('URL args, Controls and Storybook toolbar tools preserve a CSF3 draft', async({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/?path=/story/examples-draft-editor--blank&args=title:From+URL');
+  const frame = preview(page);
+  await expect(frame.getByRole('heading', { name: 'From URL' })).toBeVisible();
+  const draft = frame.getByRole('textbox', { name: 'Draft' });
+  await draft.fill('Typed work');
+  const field = await draft.elementHandle();
+  await page.getByRole('tab', { name: /^Controls/ }).click();
+  const title = page.locator('#control-title');
+  await title.fill('After Controls');
+  await page.getByRole('switch', { name: 'Outline tool' }).click();
+  await expect(draft).toHaveCSS('outline-style', 'solid');
+  await expect(draft).toHaveValue('Typed work');
+  await page.getByRole('button', { name: 'Preview background' }).click();
+  await page.getByRole('option', { name: 'dark', exact: true }).click();
+  await expect(frame.locator('body')).toHaveCSS('background-color', 'rgb(51, 51, 51)');
+  await title.fill('After toolbar');
+  await expect(frame.getByRole('heading', { name: 'After toolbar' })).toBeVisible();
+  expect(await field.evaluate(node => node.isConnected)).toBe(true);
+
+  await page.getByRole('button', { name: 'Reload story' }).click();
+  await expect(draft).toHaveValue('');
+  await expect(frame.getByRole('heading', { name: 'After toolbar' })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('CSF4 typed Controls update a decorated view in place', async({ page }) => {
+  await page.goto('/?path=/story/examples-status-notice--default');
+  const frame = preview(page);
+  await expect(frame.getByText('Example workspace', { exact: true })).toBeVisible();
+  const status = frame.getByRole('status', { name: 'Acknowledged' });
+  await frame.getByRole('button', { name: 'Acknowledge' }).click();
+  await expect(status).toHaveText('Yes');
+  await page.getByRole('tab', { name: /^Controls/ }).click();
+  await page.locator('#control-title').fill('New queue');
+  await expect(frame.getByRole('heading', { name: 'New queue' })).toBeVisible();
+  await expect(status).toHaveText('Yes');
+});
+
+test('CSF4 play runs in the browser and executes its Action', async({ page }) => {
+  await page.goto('/?path=/story/examples-status-notice--interaction');
+  const frame = preview(page);
+  await expect(frame.getByRole('status', { name: 'Acknowledged' })).toHaveText('Yes');
+  await page.getByRole('tab', { name: /^Actions/ }).click();
+  await expect(page.getByRole('treeitem', { name: /onAcknowledge/ })).toBeVisible();
+});
+
+test('Autodocs renders separate inline and iframed canvases', async({ page }) => {
+  await page.goto('/?path=/docs/examples-status-notice--docs');
+  const frame = preview(page);
+  await expect(frame.getByRole('heading', { name: 'Review queue', exact: true }).first()).toBeVisible();
+  const isolated = frame.frameLocator('iframe[src*="examples-status-notice--iframed"]').first();
+  await expect(isolated.getByRole('heading', { name: 'Separate preview', exact: true })).toBeVisible();
+  await expect(isolated.getByRole('button', { name: 'Acknowledge' })).toBeDisabled();
+});
+
+test('composes and runs both CSF3 and CSF4 stories outside their original canvas', async({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/?path=/story/examples-portable-stories--across-story-formats');
+  const frame = preview(page);
+  await expect(frame.getByRole('heading', { name: 'Portable draft' })).toBeVisible();
+  await expect(frame.getByRole('heading', { name: 'Portable notice' })).toBeVisible();
+  await expect(frame.getByRole('status', { name: 'Acknowledged' })).toHaveText('Yes');
+  expect(errors).toEqual([]);
+});
