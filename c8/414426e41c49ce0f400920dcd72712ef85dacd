@@ -1,0 +1,84 @@
+.github/workflows/ci.yml
+  h_0f06c286dda36f 4,24
+README.md
+  h_0f06c286dda36f 21-33
+docs/compatibility.md
+  h_0f06c286dda36f 1-19
+example/.storybook/main.js
+  h_0f06c286dda36f 3-4,6
+example/.storybook/preview.css
+  h_0f06c286dda36f 14-38
+example/.storybook/preview.js
+  h_0f06c286dda36f 1-2,5-28
+example/docgen/choice.stories.ts
+  h_0f06c286dda36f 1-35
+example/draft-editor.stories.js
+  h_0f06c286dda36f 4,18,35
+example/mount-failure.stories.js
+  h_0f06c286dda36f 3
+example/package.json
+  h_0f06c286dda36f 7,12-13,18-19,21-22,24-26
+example/playwright.config.js
+  h_0f06c286dda36f 11,14-18
+example/portable.stories.js
+  h_0f06c286dda36f 1-33
+example/status-notice.js
+  h_0f06c286dda36f 1-73
+example/status-notice.stories.js
+  h_0f06c286dda36f 1-60
+example/test/compatibility.spec.js
+  h_0f06c286dda36f 1-72
+example/test/docgen.spec.js
+  h_0f06c286dda36f 1-22
+example/test/mcp.spec.js
+  h_0f06c286dda36f 1-38
+example/test/source.spec.js
+  h_0f06c286dda36f 1-31
+example/test/storybook.spec.js
+  h_0f06c286dda36f 21
+example/types.mts
+  h_0f06c286dda36f 2,17-25
+example/vitest.config.js
+  h_0f06c286dda36f 1-21
+package-lock.json
+  h_0f06c286dda36f 22,29-30,32-33,35-37,40-46,562-573,1245-1251,1586-1592,1620-1676,1740-1788,1799-1830,1849-1993,2007-2033,2051-2057,2099-2125,2143-2156,2171-2177,2439-2448,2479-2488,2507-2520,2587-2593,2641-2650,2751-2765,2775-2788,2825-2844,2861-2895,2916,2942-2963,3041-3123,3131-3165,3171-3181
+package.json
+  h_0f06c286dda36f 4-10,14-15,17-19
+package/README.md
+  h_0f06c286dda36f 3,7,13,16,23,27,31-37,41,44-47,52-103,106
+package/docgen-preset.js
+  h_0f06c286dda36f 1-32
+package/docgen-worker.js
+  h_0f06c286dda36f 1-119
+package/index.d.ts
+  h_0f06c286dda36f 8-12
+package/index.js
+  h_0f06c286dda36f 3-6,10-16,18-35,45,57-58,60-64,89-90
+package/package.json
+  h_0f06c286dda36f 33-38,48-52
+package/preset.js
+  h_0f06c286dda36f 2-11
+package/preview.d.ts
+  h_0f06c286dda36f 1-33
+package/preview.js
+  h_0f06c286dda36f 1-35
+package/source.d.ts
+  h_0f06c286dda36f 1-25
+package/source.js
+  h_0f06c286dda36f 1-57
+package/story-docs-preset.js
+  h_0f06c286dda36f 1-56
+scripts/check-packed.mjs
+  h_0f06c286dda36f 1-57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c8414426e41c49ce0f400920dcd72712ef85dacd",
+  "prompts": {},
+  "humans": {
+    "h_0f06c286dda36f": {
+      "author": "Paul Falgout <paul.falgout@roundingwell.com>"
+    }
+  }
+}
