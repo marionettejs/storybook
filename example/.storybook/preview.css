@@ -25,6 +25,7 @@
 }
 
 .status-notice {
+  background: #fff;
   border-inline-start: .35rem solid currentColor;
   padding-inline: .85rem;
 }

@@ -54,7 +54,7 @@ const meta = preview.meta({
 export const Default = meta.story({ args: { title: 'Welcome' } });
 ```
 
-Use a separate adapter invocation for stories that need different View factories or updates. Controls update the existing View instead of losing local state; different canvases get different Views. The same render adapter works with CSF 3’s default metadata and named story exports.
+Use a separate adapter invocation for stories that need different View factories or updates. Provide `update(view, args)` to apply Controls to the mounted View without losing local state. Without it, args only configure the View at mount; later arg changes do not remount it. Separate canvases get separate Views. The same render adapter works with CSF 3’s default metadata and named story exports.
 
 Run `npm exec -- storybook dev --port 6006` to open the workshop.
 

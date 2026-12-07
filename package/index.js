@@ -20,11 +20,15 @@ function createHost(document) {
       }
 
       disconnectedCallback() {
-        try {
-          this.unmountStory?.();
-        } catch (error) {
-          reportTeardownError(error);
-        }
+        // A decorator may move the same host into a new wrapper during render.
+        queueMicrotask(() => {
+          if (this.isConnected) {return;}
+          try {
+            this.unmountStory?.();
+          } catch (error) {
+            reportTeardownError(error);
+          }
+        });
       }
     });
   }
@@ -39,13 +43,18 @@ export function marionetteStory({ create, update }) {
   // Controls reuse the same node; independent Docs canvases never share a View.
   const hosts = new WeakMap();
 
-  return (args, { canvasElement }) => {
+  return (args, { canvasElement, abortSignal }) => {
     let host = hosts.get(canvasElement);
-    if (!host) {
+    // Storybook aborts the preceding render when Reload deliberately remounts.
+    if (!host || host.storySignal?.aborted) {
       host = createHost(canvasElement.ownerDocument);
+      host.storySignal = abortSignal;
       let region;
       let view;
+      let attempted = false;
       host.mountStory = () => {
+        if (attempted) {return;}
+        attempted = true;
         host.replaceChildren();
         try {
           view = create(host.args);
@@ -57,17 +66,25 @@ export function marionetteStory({ create, update }) {
           } catch (cleanupError) {
             reportTeardownError(cleanupError);
           }
+          attempted = true;
           // Custom-element callbacks cannot throw back into Storybook's renderer.
           const alert = host.ownerDocument.createElement('p');
           alert.setAttribute('role', 'alert');
           alert.textContent = `Could not mount the story: ${ error instanceof Error ? error.message : String(error) }`;
           host.replaceChildren(alert);
+          const window = host.ownerDocument.defaultView;
+          if (window?.reportError) {
+            window.reportError(error);
+          } else {
+            console.error(error);
+          }
         }
       };
       host.unmountStory = () => {
         const mounted = region;
         const child = view;
         region = view = undefined;
+        attempted = false;
         try {
           mounted?.destroy();
         } finally {
@@ -76,8 +93,14 @@ export function marionetteStory({ create, update }) {
         }
       };
       host.updateStory = next => {
+        const previous = host.args;
         host.args = next;
-        if (view) {update?.(view, next);}
+        if (view) {
+          update?.(view, next);
+        } else if (host.isConnected && next !== previous) {
+          attempted = false;
+          host.mountStory();
+        }
       };
       hosts.set(canvasElement, host);
     }

@@ -5,8 +5,9 @@ import { View } from 'marionette';
 declare class MessageView extends View {
   setTitle(title: string): void;
 }
+interface MessageArgs { title: string }
 const render = marionetteStory({
-  create(args: { title: string }) { const view = new MessageView(); view.setTitle(args.title); return view; },
+  create(args: MessageArgs) { const view = new MessageView(); view.setTitle(args.title); return view; },
   update(view, args) { view.setTitle(args.title); },
 });
 
