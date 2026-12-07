@@ -42,8 +42,13 @@ function describeType(type, summary) {
 
 export function inferArgTypes(checker, signature, binding) {
   const param = signature.parameters[0];
-  if (!param) {return {};}
+  const declaration = param?.valueDeclaration;
+  if (!declaration || !ts.isParameter(declaration) || declaration.dotDotDotToken) {return {};}
   const argsType = checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(param, binding));
+  // A list or scalar is not a Storybook args object. Listing its properties would
+  // turn Array/String prototype methods into controls.
+  if (!(argsType.flags & (ts.TypeFlags.Object | ts.TypeFlags.Intersection | ts.TypeFlags.Union)) ||
+      checker.isArrayType(argsType) || checker.isTupleType(argsType)) {return {};}
   return Object.fromEntries(argsType.getProperties().map(prop => {
     const name = prop.getName();
     const valueType = checker.getTypeOfSymbolAtLocation(prop, binding);
@@ -76,7 +81,14 @@ export function extractDocgen(input, cwd = process.cwd()) {
     .find(symbol => symbol.getName() === name);
   if (!binding) {return;}
   const component = binding.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(binding) : binding;
-  const signature = checker.getTypeOfSymbolAtLocation(component, source).getCallSignatures()[0];
+  const componentType = checker.getTypeOfSymbolAtLocation(component, source);
+  // Only describe an explicit constructor on this component, not its base View's options.
+  const constructor = componentType.getConstructSignatures().find(candidate => {
+    const declaration = candidate.getDeclaration();
+    return declaration && ts.isConstructorDeclaration(declaration) &&
+      component.declarations?.includes(declaration.parent) && declaration.parameters[0]?.type;
+  });
+  const signature = constructor ?? componentType.getCallSignatures()[0];
   if (!signature) {return;}
   const description = ts.displayPartsToString(component.getDocumentationComment(checker));
   const argTypes = input.detail === 'basic' ? undefined : inferArgTypes(checker, signature, source);

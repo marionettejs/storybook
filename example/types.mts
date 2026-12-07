@@ -16,6 +16,11 @@ render({title:'test'}, {canvasElement:document.body});
 render({title:123}, {canvasElement:document.body});
 defineMain({framework:'storybook-framework-marionette-vite', stories:['../*.stories.js']});
 
+defineMain({
+  framework: { name: 'storybook-framework-marionette-vite', options: { docgen: false } },
+  stories: ['../*.stories.js'],
+});
+
 const preview = definePreview({ addons: [] });
 const meta = preview.type<{ args: { title: string } }>().meta({
   title: 'Typed CSF4',

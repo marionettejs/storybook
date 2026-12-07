@@ -2,7 +2,17 @@ import { fileURLToPath } from 'node:url';
 
 export const isDocgenProviderEnabled = async (_previous, { presets }) => {
   const framework = await presets.apply('framework');
-  return framework?.options?.docgen === true;
+  if (framework?.options?.docgen === false) {return false;}
+  try {
+    import.meta.resolve('typescript');
+    return true;
+  } catch (error) {
+    if (error.code !== 'ERR_MODULE_NOT_FOUND') {throw error;}
+    if (framework?.options?.docgen === true) {
+      throw new Error('Marionette Storybook docgen needs TypeScript. Install typescript or remove the docgen: true option.', { cause: error });
+    }
+    return false;
+  }
 };
 
 export const features = async (existing = {}, options) => {

@@ -1,0 +1,96 @@
+# Get started with Marionette Storybook
+
+Use Node 24 for the tested setup. The framework package is source-only for now. These paths install a tarball created from this repository, not an npm release.
+
+## Start a new project
+
+From the root of a clone of this repository:
+
+```sh
+node starter/create.mjs ../my-storybook
+cd ../my-storybook
+npm run storybook
+```
+
+The destination must not exist. The command creates a standalone project, packs the framework into its `vendor/` directory, and installs that tarball alongside the tested dependencies. For repeat installs, preserve the tarball and generated lockfile together and use `npm ci`. Nothing is linked back to the checkout.
+
+Open the URL printed in the terminal. Try **Examples → Counter → Default**. The story runs a click assertion when it opens. After that, change the label in Controls: the label changes, but the View’s current count stays. See `src/counter.stories.js` for the adapter and its `update` callback.
+
+```sh
+npm run build-storybook
+npm exec -- playwright install chromium
+npm test
+```
+
+On Linux, use `npm exec -- playwright install --with-deps chromium` if the browser needs system libraries.
+
+## Add Storybook to an existing app
+
+In a clone of this repository, pack the framework into a directory inside your app:
+
+```sh
+mkdir -p /path/to/your-app/vendor
+npm pack --workspace package --ignore-scripts --pack-destination /path/to/your-app/vendor
+```
+
+In your app, use the filename npm printed (shown below for the source prerelease). Use a compatible Marionette version in the app; the tested version is 5.2.0.
+
+```sh
+npm install -D ./vendor/storybook-framework-marionette-vite-11.0.0-alpha.0.tgz \
+  storybook@11.0.2 @storybook/html@11.0.2 @storybook/html-vite@11.0.2 \
+  @storybook/addon-docs@11.0.2 vite@8.3.7
+```
+
+Use this configuration in `.storybook/main.js` for an ESM JavaScript project, or use the same contents in `.storybook/main.ts` for TypeScript:
+
+```js
+import { defineMain } from 'storybook-framework-marionette-vite/node';
+
+export default defineMain({
+  framework: 'storybook-framework-marionette-vite',
+  stories: ['../src/**/*.stories.@(js|ts)'],
+  addons: ['@storybook/addon-docs'],
+});
+```
+
+Add [the starter preview](../starter/template/.storybook/preview.js), or merge its `definePreview` call into your existing setup. Keep your app’s Vite config rather than copying one into `.storybook`. Storybook's Vite builder loads the project config; use Storybook’s [`viteFinal` hook](https://storybook.js.org/docs/api/main-config/main-config-vite-final) for Storybook-only adjustments. Match the tested peer versions before trying this with an existing app configuration.
+
+Copy the [Counter View](../starter/template/src/counter.js) and [JavaScript story](../starter/template/src/counter.stories.js) into `src/`. For TypeScript, use the same pattern with a typed arg and View, for example:
+
+```ts
+import { View } from 'marionette';
+import { marionetteStory } from 'storybook-framework-marionette-vite';
+
+interface MessageArgs {
+  title: string;
+}
+
+class MessageView extends View {
+  setTitle(title: string) {
+    this.el.textContent = title;
+  }
+}
+
+export default {
+  title: 'Examples/Message',
+  render: marionetteStory({
+    create(args: MessageArgs) {
+      const view = new MessageView();
+      view.setTitle(args.title);
+      return view;
+    },
+    update: (view, args) => view.setTitle(args.title),
+  }),
+};
+
+export const Default = { args: { title: 'Welcome' } };
+```
+
+```sh
+npm exec -- storybook dev --port 6006
+npm exec -- storybook build
+```
+
+Add `@storybook/addon-vitest` for browser story tests (see the [starter configuration](../starter/template/vitest.config.js)). See the [framework guide](../package/README.md) for optional typed metadata, Docs snippets, and MCP.
+
+A story mounts one View per canvas. The adapter uses a Region to destroy the View and release its listeners when the story leaves. Provide `update(view, args)` for live Controls; without it, args configure only the initial mount. See the [compatibility checklist](compatibility.md) for the verified versions and limits.

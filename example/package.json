@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "storybook build --output-dir dist/storybook",
-    "test": "npm run build && playwright test && vitest run",
+    "test": "npm run build && playwright test && vitest run && vitest run --config portable-testing/vitest.config.js",
     "dev": "storybook dev --host 127.0.0.1 --port 6006"
   },
   "dependencies": {

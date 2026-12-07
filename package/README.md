@@ -80,16 +80,33 @@ This package does not auto-detect through `storybook init`.
 
 ## Generate Controls, Docs, and component metadata from typed story args
 
-This is an opt-in Storybook 11.0.2 experiment. Install `typescript@6.0.3`, include your `.stories.ts` files, and set the framework option:
+Docgen is experimental and automatically enabled when the optional TypeScript peer is installed. With TypeScript 6.0.3, include your `.stories.ts` files and put an imported View class with a typed first constructor parameter in `meta.component`. Typed functions with a first args parameter still work. For example:
+
+```ts
+import { marionetteStory } from 'storybook-framework-marionette-vite';
+import { ChoicePanel } from './choice.js';
+
+export default {
+  component: ChoicePanel,
+  tags: ['autodocs'],
+  render: marionetteStory({
+    create: (args: ConstructorParameters<typeof ChoicePanel>[0]) => new ChoicePanel(args),
+  }),
+};
+```
+
+This describes the public story args, not every attribute on a View or Model. String, number, boolean, and literal unions get inferred Controls; callbacks do not. Use JSDoc for descriptions and explicit Storybook `argTypes` to override Canvas and Docs Controls or to document JavaScript stories without TypeScript. Constructor inference does not inspect `create`, `update`, or a template to infer an API. See the [typed choice example](../example/docgen/choice.stories.ts).
+
+To opt out even when TypeScript is installed, set:
 
 ```js
 framework: {
   name: 'storybook-framework-marionette-vite',
-  options: { docgen: true },
+  options: { docgen: false },
 },
 ```
 
-Set `meta.component` to an identifier for a function with a typed first argument. This describes the public **story args**, not every attribute on a View or Model. String, number, boolean, and literal unions get inferred Controls; callbacks do not. Use JSDoc for descriptions and `argTypes` to override inference. See the [typed choice example](../example/docgen/choice.stories.ts). Add `@storybook/addon-mcp@11.0.2` to your dev dependencies and Storybook add-ons to expose that metadata through its local MCP server.
+For typed documentation in MCP, install and register both `@storybook/addon-docs@11.0.2` and `@storybook/addon-mcp@11.0.2`. Start Storybook in dev mode and inspect `/manifests/components.json` for the component catalog, `/services/core/docgen/<component-id>.json` for inferred args, and `/mcp` for the MCP endpoint. Use `parameters.docs.source.code` to give browser Docs and MCP the same authored example; live, Controls-dependent transforms remain browser-only.
 
 ## Show a real Marionette usage snippet
 

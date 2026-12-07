@@ -1,0 +1,36 @@
+# Storybook demo and consumer pilot
+
+The [Storybook demo artifact workflow](../.github/workflows/demo.yml) builds the public repository's example for pull requests and manual runs. It does not publish a site. The live demo and a successful pilot outside this repository are tracked in [#3](https://github.com/marionettejs/storybook/issues/3).
+
+## Preview a pull request's demo
+
+Open the **Storybook demo artifact** check, then download and extract the `storybook-demo-<sha>` artifact from the run summary. GitHub requires sign-in to download it, and it expires after seven days. From the directory containing the extracted `index.html`, run `python3 -m http.server 6006 --bind 127.0.0.1` and open <http://localhost:6006>. Storybook loads its assets over HTTP, so don't open the HTML file directly.
+
+To build the same files yourself, use Node 24 and run from the repository root:
+
+```sh
+npm ci
+npm run build --workspace example
+python3 -m http.server 6006 --bind 127.0.0.1 --directory example/dist/storybook
+```
+
+- In **Draft Editor → Blank**, type a draft, then change the title in Controls. The title should change without replacing the draft. Save and inspect the Save action.
+- Switch to another story and back to Blank. It should open a new blank View. The [browser tests](../example/test/storybook.spec.js) check teardown more directly.
+- Open **Draft Editor → Docs** and show its code. The usage example should show a Marionette View and Region, not the preview host element.
+- Use **Status Notice** to try a story with an interaction test. Run `npm exec --workspace example -- vitest run` locally after installing Playwright Chromium (`npm exec -- playwright install chromium`), or see the packed consumer CI check for the full suite. A static build does not run Vitest or serve the MCP development endpoint.
+- **Mount Failure** contains intentional failures for regression testing. Those are expected in preview artifacts, not a sign that the ordinary examples failed.
+
+## Before a public deployment
+
+After the maintainers approve a hosting destination, add a separate deploy job for a verified `main` build. A pull request artifact should never deploy directly. Exclude or clearly separate intentional failure fixtures from the public navigation, and review all shipped files and sample data for public suitability. Use the project's normal CI on the same revision, then check the public URL and the Draft Editor, Status Notice, Docs, and iframe links at the actual hosting path, including any URL prefix. Link the URL from the README only after the smoke check passes. Re-run those checks on deploys so breakage appears in CI.
+
+## Pilot in a separate consumer
+
+Pick one real, standalone Marionette View, such as a widget with a few display states and an editable or actionable element. Use only synthetic data and substitute the consumer's dependencies with small fakes where needed. Keep any private consumer code, fixtures, and screenshots in that consumer's repo.
+
+1. Record the consumer commit and Node, Storybook, Vite and Marionette versions. Build the framework tarball with `npm pack --workspace package --pack-destination /tmp` from an exact integration commit. Install the archive in the consumer instead of linking this workspace. Follow the package's [setup guide](../package/README.md).
+2. Write one typed or JavaScript story with a real Marionette View, Controls updating an input, and a user-visible action. A typed draft or selection should survive a Controls update. Include one empty or error/loading variant if the component has that state.
+3. Run an interaction test asserting the user-visible effect and action payload. Switch away and back and verify the old View is destroyed, its subscription is released, and the new story starts fresh. Use a test fake to observe subscription counts if the original service is not suitable for a story.
+4. Run a static build and smoke-test the published output locally. Record the commands, time from clean checkout to the first working story, workarounds, and gaps. Record only a non-sensitive summary in [#3](https://github.com/marionettejs/storybook/issues/3) and file concrete follow-ups.
+
+The pilot is evidence for a community listing later; it is not a listing submission.
