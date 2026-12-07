@@ -32,7 +32,8 @@ test('docgen can be disabled and does not require TypeScript for JavaScript stor
   const location = new URL('docgen-preset.js', import.meta.resolve('storybook-framework-marionette-vite/preset'));
   const installed = await import(location.href);
   const options = docgen => ({ presets: { apply: async () => ({ options: { docgen } }) } });
-  expect(await installed.features({}, options(undefined))).toMatchObject({ docgenServer: true, componentsManifest: true });
+  expect(await installed.features({}, options(undefined))).toEqual({});
+  expect(await installed.features({}, options(true))).toMatchObject({ docgenServer: true, componentsManifest: true });
   expect(await installed.features({ existing: true }, options(false))).toEqual({ existing: true });
 
   // This preset lives outside the consumer's module tree and cannot resolve its TypeScript peer.

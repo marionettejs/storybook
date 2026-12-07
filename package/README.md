@@ -10,7 +10,7 @@ There is no npm release yet. From a clone of this repository, run:
 npm pack --workspace package --ignore-scripts
 ```
 
-In your app, install the tarball and the following tested versions. This prerelease pins its framework peers to this combination. Include `@storybook/addon-docs` for Docs and example galleries.
+In your app, install the tarball and the following tested versions. This is the tested baseline combination. Keep the Storybook packages on one patch; [mixed versions are unverified](../docs/compatibility.md). Include `@storybook/addon-docs` for Docs and example galleries.
 
 ```sh
 npm install --save-dev /path/to/storybook/storybook-framework-marionette-vite-11.0.0-alpha.0.tgz storybook@11.0.2 @storybook/html@11.0.2 @storybook/html-vite@11.0.2 @storybook/addon-docs@11.0.2 vite@8.3.7
@@ -80,7 +80,13 @@ This package does not auto-detect through `storybook init`.
 
 ## Generate Controls, Docs, and component metadata from typed story args
 
-Docgen is experimental and automatically enabled when the optional TypeScript peer is installed. With TypeScript 6.0.3, include your `.stories.ts` files and put an imported View class with a typed first constructor parameter in `meta.component`. Typed functions with a first args parameter still work. For example:
+Docgen is experimental and off by default. Install the tested TypeScript version:
+
+```sh
+npm install --save-dev typescript@6.0.3
+```
+
+Enable `framework.options.docgen` as shown below. Include your `.stories.ts` files and put a View class with a typed first constructor parameter in `meta.component`. Typed functions with a first args parameter also work. For example:
 
 ```ts
 import { marionetteStory } from 'storybook-framework-marionette-vite';
@@ -97,12 +103,12 @@ export default {
 
 This describes the public story args, not every attribute on a View or Model. String, number, boolean, and literal unions get inferred Controls; callbacks do not. Use JSDoc for descriptions and explicit Storybook `argTypes` to override Canvas and Docs Controls or to document JavaScript stories without TypeScript. Constructor inference does not inspect `create`, `update`, or a template to infer an API. See the [typed choice example](../example/docgen/choice.stories.ts).
 
-To opt out even when TypeScript is installed, set:
+To opt in, set:
 
 ```js
 framework: {
   name: 'storybook-framework-marionette-vite',
-  options: { docgen: false },
+  options: { docgen: true },
 },
 ```
 

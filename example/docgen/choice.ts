@@ -11,11 +11,35 @@ type ChoiceArgs = {
   selected?: number;
   /** Called when a selection is made. */
   onSelect?: (id: string) => void;
-}
+};
 
 /** A small Marionette View driven by typed Storybook args. */
 export class ChoicePanel extends View {
-  constructor({ heading }: ChoiceArgs) {
-    super({ template: () => 'A choice panel', attributes: { 'aria-label': heading } });
+  private args: ChoiceArgs;
+
+  constructor(args: ChoiceArgs) {
+    super({
+      template: () => '<h2></h2><button type="button">Select option</button><output aria-label="Selected items"></output>',
+      ui: { heading: 'h2', select: 'button', count: 'output' },
+      triggers: { 'click @ui.select': 'select' },
+    });
+    this.args = args;
+  }
+
+  onRender() {
+    this.updateArgs(this.args);
+  }
+
+  updateArgs(args: ChoiceArgs) {
+    this.args = args;
+    const heading = this.getUI('heading')![0] as HTMLHeadingElement;
+    heading.textContent = args.heading;
+    heading.style.fontWeight = args.emphasis === 'strong' ? 'bold' : 'normal';
+    (this.getUI('select')![0] as HTMLButtonElement).disabled = !args.enabled;
+    (this.getUI('count')![0] as HTMLOutputElement).value = String(args.selected ?? 0);
+  }
+
+  onSelect() {
+    this.args.onSelect?.('option');
   }
 }

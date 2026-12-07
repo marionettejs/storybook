@@ -5,24 +5,33 @@ import { fileURLToPath } from 'node:url';
 
 const [destination, ...extra] = process.argv.slice(2);
 if (!destination || extra.length || destination.startsWith('-')) {
-  console.error('Usage: node starter/create.mjs <new-directory>');
+  console.error('Usage: npm run create:starter -- <new-directory>');
   process.exit(1);
 }
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const target = resolve(destination);
+const target = resolve(process.env.INIT_CWD ?? process.cwd(), destination);
 const npmCli = process.env.npm_execpath;
-const npm = npmCli ? process.execPath : 'npm';
+if (!npmCli) {
+  console.error('Run this starter through npm run create:starter -- <new-directory>.');
+  process.exit(1);
+}
 function runNpm(args, cwd, capture = false) {
-  return execFileSync(npm, npmCli ? [npmCli, ...args] : args, {
+  return execFileSync(process.execPath, [npmCli, ...args], {
     cwd,
     encoding: 'utf8',
     stdio: capture ? ['ignore', 'pipe', 'inherit'] : 'inherit',
   });
 }
 
-// Never overwrite a project. Leave a generated project in place if npm install fails.
-mkdirSync(target);
+// mkdir is also the exclusive claim on the destination; never overwrite a project.
+try {
+  mkdirSync(target);
+} catch (error) {
+  console.error(error.code === 'EEXIST' ? `Destination already exists: ${target}` : error.message);
+  process.exit(1);
+}
+// Leave a generated project in place if npm install fails.
 const vendor = join(target, 'vendor');
 try {
   cpSync(join(root, 'starter', 'template'), target, { recursive: true });

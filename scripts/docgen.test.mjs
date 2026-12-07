@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { pathToFileURL } from 'node:url';
+
+import ts from 'typescript';
+import { inferArgTypes } from '../package/docgen-worker.js';
+
+test('only object-shaped arguments can contribute Controls', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'marionette-args-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, 'args.ts');
+  writeFileSync(file, `
+    enum Choice { Quiet = 'quiet', Strong = 'strong' }
+    declare function booleanArg(args: boolean): void;
+    declare function literalArg(args: 'quiet' | 'strong'): void;
+    declare function scalarUnion(args: string | number): void;
+    declare function enumArg(args: Choice): void;
+    declare function arrayArg(args: readonly string[]): void;
+    declare function tupleArg(args: [string, number]): void;
+    declare function mixedArg(args: { title: string } | string[]): void;
+    declare function recordArg(args: { title: string; enabled: boolean; tone?: 'quiet' | 'strong' }): void;
+    declare function unionArg(args: { title: string } | { title: string; enabled: boolean }): void;
+    declare function intersectionArg(args: { title: string } & { enabled: boolean }): void;
+  `);
+  const program = ts.createProgram([file], { strict: true, types: [] });
+  const source = program.getSourceFile(file);
+  const checker = program.getTypeChecker();
+  const controls = Object.fromEntries(source.statements.filter(ts.isFunctionDeclaration).map(declaration => [
+    declaration.name.text,
+    inferArgTypes(checker, checker.getSignatureFromDeclaration(declaration), declaration),
+  ]));
+  for (const name of ['booleanArg', 'literalArg', 'scalarUnion', 'enumArg', 'arrayArg', 'tupleArg', 'mixedArg']) {
+    assert.deepEqual(controls[name], {}, name);
+  }
+  assert.equal(controls.recordArg.enabled.type.name, 'boolean');
+  assert.deepEqual(controls.recordArg.tone.type.value, ['quiet', 'strong']);
+  assert.deepEqual(Object.keys(controls.unionArg), ['title']);
+  assert.deepEqual(Object.keys(controls.intersectionArg), ['title', 'enabled']);
+});
+
+test('docgen is opt-in and checks the optional peer before loading the compiler', async t => {
+  const preset = new URL('../package/docgen-preset.js', import.meta.url);
+  function options(docgen) {
+    return { presets: { apply: async key => key === 'framework'
+      ? { options: { docgen } }
+      : { docgenServer: true, componentsManifest: true } } };
+  }
+  for (const [version, enabled] of [[null, false], ['5.9.3', false], ['6.0.2', false], ['6.0.3-rc.1', false], ['6.0.3', true], ['6.1.0', true], ['7.0.0', false]]) {
+    const dir = mkdtempSync(join(tmpdir(), 'marionette-docgen-peer-'));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const file = join(dir, 'preset.mjs');
+    copyFileSync(preset, file);
+    if (version) {
+      const pkg = join(dir, 'node_modules', 'typescript');
+      mkdirSync(pkg, { recursive: true });
+      writeFileSync(join(pkg, 'package.json'), JSON.stringify({ version, main: 'index.js' }));
+      writeFileSync(join(pkg, 'index.js'), 'throw new Error("Do not load the compiler during preset discovery");');
+    }
+    const { isDocgenProviderEnabled, features, experimental_docgenProvider, experimental_manifests } = await import(pathToFileURL(file));
+    assert.equal(await isDocgenProviderEnabled(undefined, options()), false);
+    assert.equal(await isDocgenProviderEnabled(undefined, options(false)), false);
+    assert.deepEqual(await experimental_docgenProvider([], options()), []);
+    assert.deepEqual(await experimental_manifests({}, options()), {});
+    if (enabled) {
+      assert.deepEqual(await features({}, options(true)), { docgenServer: true, componentsManifest: true });
+      assert.equal((await experimental_docgenProvider([], options(true))).length, 1);
+    } else {
+      await assert.rejects(isDocgenProviderEnabled(undefined, options(true)), /needs TypeScript \^6\.0\.3/);
+    }
+  }
+});

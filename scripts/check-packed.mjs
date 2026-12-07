@@ -11,10 +11,11 @@ const npm = process.env.npm_execpath;
 assert(npm, 'Run this check through npm run test:packed');
 const args = process.argv.slice(2);
 assert(
-  !args.length || (args.length === 2 && args[0] === '--tarball' && args[1]),
-  'Usage: npm run test:packed -- [--tarball path/to/package.tgz]',
+  !args.length || (args.length === 4 && args[0] === '--tarball' && args[1] &&
+    args[2] === '--integrity' && /^sha512-[A-Za-z0-9+/]{86}==$/.test(args[3])),
+  'Usage: npm run test:packed -- [--tarball path/to/package.tgz --integrity sha512-…]',
 );
-const sourceArchive = args.length ? resolve(args[1]) : null;
+const sourceArchive = args.length ? resolve(process.env.INIT_CWD ?? process.cwd(), args[1]) : null;
 const temp = mkdtempSync(join(tmpdir(), 'marionette-storybook-pack-'));
 const fixture = join(temp, 'consumer');
 
@@ -39,6 +40,11 @@ const current = {
 };
 try {
   assert(['baseline', 'current'].includes(profile), `Unknown consumer profile: ${profile}`);
+  const expectedIntegrity = args[3];
+  if (sourceArchive) {
+    const sourceIntegrity = 'sha512-' + createHash('sha512').update(readFileSync(sourceArchive)).digest('base64');
+    assert.equal(sourceIntegrity, expectedIntegrity, 'Archive bytes do not match the expected release integrity');
+  }
   const packArgs = sourceArchive
     ? [sourceArchive, '--dry-run']
     : ['--workspace', 'package', '--pack-destination', temp];
@@ -50,7 +56,7 @@ try {
   const archive = join(temp, packed.filename);
   if (sourceArchive) cpSync(sourceArchive, archive);
   const integrity = 'sha512-' + createHash('sha512').update(readFileSync(archive)).digest('base64');
-  assert.equal(integrity, packed.integrity, 'Archive bytes do not match npm pack metadata');
+  assert.equal(integrity, expectedIntegrity ?? packed.integrity, 'Packed bytes do not match the expected integrity');
   const allowed = /^(?:[\w.-]+\.(?:[cm]?js|d\.[cm]?ts)|LICENSE|README\.md|package\.json)$/;
   for (const file of packed.files) {
     assert(allowed.test(file.path), `Unexpected packed file: ${file.path}`);

@@ -6,7 +6,7 @@ This project uses the [Solid community framework](https://github.com/solidjs-com
 | --- | --- |
 | Author and typecheck CSF 3 and CSF 4 | The Draft Editor and Status Notice use both formats. The framework supplies typed preview configuration and portable composition. |
 | Change args, use Actions, and add a decorator | Edit the title or mode through Controls without losing the local draft. The decorator keeps the story's host in place. |
-| Document a View or a screen with children | Autodocs covers inline stories, iframed stories, and subcomponents. When TypeScript is installed, explicit View constructor args or typed function args supply Controls and descriptions. JavaScript stories can declare their Controls directly. |
+| Document a View or a screen with children | Autodocs covers inline stories, iframed stories, and subcomponents. When docgen is enabled with TypeScript, explicit View constructor args or typed function args supply Controls and descriptions. JavaScript stories can declare their Controls directly. |
 | Read Marionette usage in Docs | A declared View import can generate live Region and View usage; Controls update the snippet. Explicit author code wins. |
 | Use agent tools to discover documented components | Storybook's standard MCP add-on reads the component manifest. The test calls `docs-list`, `docs-show`, and `docs-show-story` and checks inferred API text and an authored Marionette snippet for the same typed example. |
 | Reuse stories in browser tests | The browser suite exercises `play` and composes CSF 3 and CSF 4 outside the normal canvas. The official Vitest add-on runs the examples and a native CSF 4 story test in Chromium. |
@@ -18,7 +18,7 @@ Node 24.15.0 is the minimum for the source alpha. Packed CI exercises Node 24 at
 
 | Packed CI profile | Node | Storybook and addons | Vite | Marionette |
 | --- | --- | --- | --- | --- |
-| Baseline (example lockfile) | 24.15.0 | 11.0.2 | 8.3.7 | 5.2.0 |
+| Baseline (example pins) | 24.15.0 | 11.0.2 | 8.3.7 | 5.2.0 |
 | Current | Latest 26.x | 11.0.3 | 8.4.1 | 5.2.0 |
 
 Both jobs install the framework tarball into a fresh consumer outside the workspace. They check dependency resolutions, imports and declarations, then run a static build, Chromium interaction and MCP tests, and Storybook's Vitest tests. The matrix verifies these combinations, not every mix of the listed versions. Other versions are unverified; older Storybook majors are not supported.

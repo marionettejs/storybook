@@ -1,13 +1,13 @@
 # Get started with Marionette Storybook
 
-Use Node 24 for the tested setup. The framework package is source-only for now. These paths install a tarball created from this repository, not an npm release.
+Use Node 24.15.0 or later (see the [tested versions](compatibility.md)). The framework package is source-only for now. These paths install a tarball created from this repository, not an npm release.
 
 ## Start a new project
 
 From the root of a clone of this repository:
 
 ```sh
-node starter/create.mjs ../my-storybook
+npm run create:starter -- ../my-storybook
 cd ../my-storybook
 npm run storybook
 ```
@@ -101,6 +101,14 @@ npm exec -- storybook dev --port 6006
 npm exec -- storybook build
 ```
 
-Add `@storybook/addon-vitest` for browser story tests (see the [starter configuration](../starter/template/vitest.config.js)). See the [framework guide](../package/README.md) for optional typed metadata, Docs snippets, and MCP.
+For browser story tests on the baseline versions above, add `@storybook/addon-vitest` to `addons` in `.storybook/main.js` and install the test dependencies:
+
+```sh
+npm install -D @storybook/addon-vitest@11.0.2 vitest@5.1.0 \
+  @vitest/browser@5.1.0 @vitest/browser-playwright@5.1.0 playwright@1.65.1
+npm exec -- playwright install chromium
+```
+
+Use the [starter's Vitest configuration](../starter/template/vitest.config.js) and run `npm exec -- vitest run`. See the [framework guide](../package/README.md) for optional typed metadata, Docs snippets, and MCP.
 
 A story mounts one View per canvas. The adapter uses a Region to destroy the View and release its listeners when the story leaves. Provide `update(view, args)` for live Controls; without it, args configure only the initial mount. See the [compatibility checklist](compatibility.md) for the verified versions and limits.

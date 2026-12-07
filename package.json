@@ -12,6 +12,8 @@
     "test": "npm run typecheck && npm run test --workspace example",
     "typecheck": "tsc --strict --skipLibCheck --noEmit --module nodenext --target es2022 example/types.mts",
     "storybook": "npm run dev --workspace example",
+    "create:starter": "node starter/create.mjs",
+    "test:docgen": "node --test scripts/docgen.test.mjs",
     "test:packed": "node scripts/check-packed.mjs"
   },
   "devDependencies": {

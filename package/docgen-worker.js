@@ -40,6 +40,15 @@ function describeType(type, summary) {
   return { type: { name: 'other', value: summary }, control: false };
 }
 
+function isArgsObject(checker, type) {
+  if (type.isUnionOrIntersection()) {
+    return type.types.every(member => isArgsObject(checker, member));
+  }
+  return Boolean(type.flags & ts.TypeFlags.Object) &&
+    !checker.isArrayType(type) && !checker.isTupleType(type) &&
+    !type.getCallSignatures().length && !type.getConstructSignatures().length;
+}
+
 export function inferArgTypes(checker, signature, binding) {
   const param = signature.parameters[0];
   const declaration = param?.valueDeclaration;
@@ -47,8 +56,7 @@ export function inferArgTypes(checker, signature, binding) {
   const argsType = checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(param, binding));
   // A list or scalar is not a Storybook args object. Listing its properties would
   // turn Array/String prototype methods into controls.
-  if (!(argsType.flags & (ts.TypeFlags.Object | ts.TypeFlags.Intersection | ts.TypeFlags.Union)) ||
-      checker.isArrayType(argsType) || checker.isTupleType(argsType)) {return {};}
+  if (!isArgsObject(checker, argsType)) {return {};}
   return Object.fromEntries(argsType.getProperties().map(prop => {
     const name = prop.getName();
     const valueType = checker.getTypeOfSymbolAtLocation(prop, binding);

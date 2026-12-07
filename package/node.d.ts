@@ -5,7 +5,7 @@ type HtmlFramework = Exclude<HtmlViteConfig['framework'], string>;
 export type StorybookConfig = Omit<HtmlViteConfig, 'framework'> & {
   framework: Extract<HtmlViteConfig['framework'], string> | (Omit<HtmlFramework, 'options'> & {
     options: HtmlFramework['options'] & {
-      /** Defaults to true when the optional TypeScript peer can be resolved. */
+      /** Opt in to experimental docgen. Requires TypeScript ^6.0.3. */
       docgen?: boolean;
     };
   });

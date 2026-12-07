@@ -44,7 +44,7 @@ release_version=$(node -p 'require(process.argv[1])[0].version' "$release_dir/pa
 expected_integrity=$(node -p 'require(process.argv[1])[0].integrity' "$release_dir/pack.json")
 archive="$release_dir/$archive_name"
 
-npm run test:packed -- --tarball "$archive"
+npm run test:packed -- --tarball "$archive" --integrity "$expected_integrity"
 ```
 
 The check installs that archive, not a repack, outside the workspace. It verifies
@@ -95,7 +95,7 @@ npm view "$release_name" dist-tags --json --registry "$registry"
 
 registry_dir=$(mktemp -d)
 npm pack "$release_name@$release_version" --ignore-scripts --pack-destination "$registry_dir"
-npm run test:packed -- --tarball "$registry_dir/$archive_name"
+npm run test:packed -- --tarball "$registry_dir/$archive_name" --integrity "$expected_integrity"
 ```
 
 Run the documented install and first-story instructions in a clean consumer

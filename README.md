@@ -10,7 +10,7 @@ Build, document, and test Marionette Views in Storybook. Change a View’s input
 
 ## Try the example
 
-Use Node 24.15 or newer in the Node 24 line, and npm:
+Install Node.js 24.15.0 or newer and npm:
 
 ```sh
 git clone https://github.com/marionettejs/storybook.git
