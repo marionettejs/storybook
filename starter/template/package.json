@@ -9,7 +9,7 @@
     "storybook": "storybook dev --port 6006",
     "build-storybook": "storybook build",
     "test": "vitest run",
-    "test:build": "node --test test/storybook.test.mjs"
+    "test:build": "node --test test/storybook.smoke.mjs"
   },
   "dependencies": {
     "marionette": "5.2.0"

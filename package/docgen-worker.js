@@ -43,7 +43,7 @@ function describeType(type, summary) {
 function isArgsObject(checker, type) {
   if (type.flags & ts.TypeFlags.TypeParameter) {
     const constraint = checker.getBaseConstraintOfType(type);
-    return Boolean(constraint && constraint !== type && isArgsObject(checker, constraint));
+    return Boolean(constraint && constraint !== type && isArgsObject(checker, checker.getNonNullableType(constraint)));
   }
   if (type.isUnionOrIntersection()) {
     return type.types.every(member => isArgsObject(checker, member));
@@ -57,7 +57,9 @@ export function inferArgTypes(checker, signature, binding) {
   const param = signature.parameters[0];
   const declaration = param?.valueDeclaration;
   if (!declaration || !ts.isParameter(declaration) || declaration.dotDotDotToken) {return {};}
-  const argsType = checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(param, binding));
+  const paramType = checker.getTypeOfSymbolAtLocation(param, binding);
+  const constraint = paramType.flags & ts.TypeFlags.TypeParameter ? checker.getBaseConstraintOfType(paramType) : undefined;
+  const argsType = checker.getNonNullableType(constraint ?? paramType);
   // A list or scalar is not a Storybook args object. Listing its properties would
   // turn Array/String prototype methods into controls.
   if (!isArgsObject(checker, argsType)) {return {};}
