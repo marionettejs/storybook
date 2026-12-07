@@ -66,8 +66,20 @@ interface MessageArgs {
 }
 
 class MessageView extends View {
+  title: string;
+
+  constructor(title: string) {
+    super({ template: () => '' });
+    this.title = title;
+  }
+
+  onRender() {
+    this.el.textContent = this.title;
+  }
+
   setTitle(title: string) {
-    this.el.textContent = title;
+    this.title = title;
+    if (this.isRendered()) this.el.textContent = title;
   }
 }
 
@@ -75,9 +87,7 @@ export default {
   title: 'Examples/Message',
   render: marionetteStory({
     create(args: MessageArgs) {
-      const view = new MessageView();
-      view.setTitle(args.title);
-      return view;
+      return new MessageView(args.title);
     },
     update: (view, args) => view.setTitle(args.title),
   }),
