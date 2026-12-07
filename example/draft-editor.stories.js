@@ -1,7 +1,7 @@
 import { fn } from 'storybook/test';
 
 import { DraftEditor } from './draft-editor.js';
-import { marionetteStory } from 'storybook-framework-marionette-vite';
+import { marionetteStory, marionetteSource } from 'storybook-framework-marionette-vite';
 
 const editorStory = () => marionetteStory({
   create({ title, initialDraft, onSave }) {
@@ -15,6 +15,7 @@ const editorStory = () => marionetteStory({
 });
 
 export default {
+  ...marionetteSource({ view: 'DraftEditor', from: './draft-editor.js', args: ['title', 'initialDraft'] }),
   title: 'Examples/Draft Editor',
   tags: ['autodocs'],
   argTypes: {
@@ -31,5 +32,6 @@ export const Blank = {
 
 export const Prefilled = {
   render: editorStory(),
+  parameters: { docs: { source: { code: 'const saved = new DraftEditor({ title: \'Continue editing\', initialDraft: \'An existing draft\' });' } } },
   args: { title: 'Continue editing', initialDraft: 'An existing draft', onSave: fn() },
 };

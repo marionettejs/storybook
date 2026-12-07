@@ -1,6 +1,7 @@
 name: CI
 on:
   push:
+    branches: [main]
   pull_request:
 permissions:
   contents: read
@@ -20,5 +21,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm exec -- playwright install --with-deps chromium
-      - run: npm pack --workspace package --ignore-scripts --dry-run
-      - run: npm test
+      - run: npm run test:packed

@@ -1,5 +1,5 @@
 import { defineMain } from 'storybook-framework-marionette-vite/node';
-import { marionetteStory } from 'storybook-framework-marionette-vite';
+import { definePreview, marionetteStory } from 'storybook-framework-marionette-vite';
 import { View } from 'marionette';
 
 declare class MessageView extends View {
@@ -14,3 +14,12 @@ render({title:'test'}, {canvasElement:document.body});
 // @ts-expect-error -- required story arg stays typed
 render({title:123}, {canvasElement:document.body});
 defineMain({framework:'storybook-framework-marionette-vite', stories:['../*.stories.js']});
+
+const preview = definePreview({ addons: [] });
+const meta = preview.type<{ args: { title: string } }>().meta({
+  title: 'Typed CSF4',
+  render,
+});
+meta.story({ args: { title: 'hello' } });
+// @ts-expect-error -- fluent stories retain the View factory's arg contract
+meta.story({ args: { title: 123 } });

@@ -18,3 +18,16 @@ Open the address printed by Storybook. The Draft Editor demonstrates Controls, A
 ## Try it in your app
 
 Read the [framework install and story guide](package/README.md) for a local tarball install and copyable configuration. The open-source package, example, and browser tests are kept together; no changes to Marionette core are required.
+
+
+See the [compatibility checklist](docs/compatibility.md) for the working Storybook 11 features and the alpha’s limits.
+
+## Verify the packaged framework
+
+```sh
+npm ci
+npm exec -- playwright install chromium
+npm run test:packed
+```
+
+This packs the framework into a temporary directory, installs that exact tarball into a fresh consumer outside the workspace, checks its runtime import and TypeScript declarations, and runs the example's Playwright and Storybook Vitest suites. CI uses the same command. Use `npm test` for a faster check while editing the workspace.

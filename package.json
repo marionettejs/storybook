@@ -1,12 +1,20 @@
 {
   "name": "marionette-storybook",
   "private": true,
-  "workspaces": ["package", "example"],
-  "engines": { "node": ">=24" },
+  "workspaces": [
+    "package",
+    "example"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "test": "npm run typecheck && npm run test --workspace example",
     "typecheck": "tsc --strict --skipLibCheck --noEmit --module nodenext --target es2022 example/types.mts",
-    "storybook": "npm run dev --workspace example"
+    "storybook": "npm run dev --workspace example",
+    "test:packed": "node scripts/check-packed.mjs"
   },
-  "devDependencies": { "typescript": "6.0.3" }
+  "devDependencies": {
+    "typescript": "6.0.3"
+  }
 }

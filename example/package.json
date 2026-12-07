@@ -4,18 +4,25 @@
   "type": "module",
   "scripts": {
     "build": "storybook build --output-dir dist/storybook",
-    "test": "npm run build && playwright test",
+    "test": "npm run build && playwright test && vitest run",
     "dev": "storybook dev --host 127.0.0.1 --port 6006"
   },
   "dependencies": {
     "marionette": "5.2.0",
-    "storybook-framework-marionette-vite": "11.0.0-alpha.0"
+    "storybook-framework-marionette-vite": "11.0.0-alpha.0",
+    "@mnjs/data": "5.2.0"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
     "@storybook/addon-docs": "11.0.2",
+    "@storybook/addon-mcp": "11.0.2",
+    "@storybook/addon-vitest": "11.0.2",
     "@storybook/html-vite": "11.0.2",
+    "@vitest/browser": "5.1.0",
+    "@vitest/browser-playwright": "5.1.0",
     "storybook": "11.0.2",
-    "vite": "8.3.7"
+    "typescript": "6.0.3",
+    "vite": "8.3.7",
+    "vitest": "5.1.0"
   }
 }

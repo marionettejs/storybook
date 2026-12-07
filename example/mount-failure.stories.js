@@ -1,6 +1,6 @@
 import { View } from 'marionette';
 import { marionetteStory } from 'storybook-framework-marionette-vite';
-export default { title: 'Examples/Mount Failure', tags: ['!autodocs'] };
+export default { title: 'Examples/Mount Failure', tags: ['!autodocs', '!test'] };
 export const CreateFails = {
   render: marionetteStory({
     create() { throw new Error('Example create failure'); },

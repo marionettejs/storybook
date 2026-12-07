@@ -1,47 +1,106 @@
 # Storybook for Marionette with Vite
 
-Experimental source-only prerelease. Tested with Node 24, Marionette 5.2.0, Storybook 11.0.2 and Vite 8.3.7. No Marionette-specific renderer or compiler. The package supplies a framework preset and a View lifecycle adapter; Storybook supplies rendering, Controls, Actions, and Docs.
+Experimental source-only prerelease. Tested with Node 24, Marionette 5.2.0, Storybook 11.0.2, and Vite 8.3.7. The framework uses Storybook’s stock HTML renderer and Vite. Marionette Views mount and tear down through Marionette Regions.
 
 ## Install into an existing app
 
-There is no npm release yet. From a clone of this repository, make a tarball:
+There is no npm release yet. From a clone of this repository, run:
 
 ```sh
 npm pack --workspace package --ignore-scripts
 ```
 
-From your app, install that tarball and the compatible peer dependencies. If your app already has compatible Marionette or Vite versions, keep them.
+In your app, install the tarball and the following tested versions. This prerelease pins its framework peers to this combination. Include `@storybook/addon-docs` for Docs and example galleries.
 
 ```sh
-npm install --save-dev /path/to/storybook/storybook-framework-marionette-vite-11.0.0-alpha.0.tgz storybook@11.0.2 @storybook/html-vite@11.0.2 vite@8.3.7
+npm install --save-dev /path/to/storybook/storybook-framework-marionette-vite-11.0.0-alpha.0.tgz storybook@11.0.2 @storybook/html@11.0.2 @storybook/html-vite@11.0.2 @storybook/addon-docs@11.0.2 vite@8.3.7
 npm install marionette@5.2.0
 ```
-
-Create the configuration and story below, then run `npm exec -- storybook dev --port 6006`.
 
 ```js
 // .storybook/main.js
 import { defineMain } from 'storybook-framework-marionette-vite/node';
+
 export default defineMain({
   framework: 'storybook-framework-marionette-vite',
   stories: ['../src/**/*.stories.js'],
+  addons: ['@storybook/addon-docs'],
 });
+```
+
+```js
+// .storybook/preview.js
+import { definePreview } from 'storybook-framework-marionette-vite';
+
+export default definePreview({ addons: [] });
 ```
 
 ```js
 // src/message.stories.js
 import { marionetteStory } from 'storybook-framework-marionette-vite';
+import preview from '../.storybook/preview.js';
 import { MessageView } from './message.js';
 
-export default { title: 'Examples/Message' };
-
-export const Default = {
-  args: { title: 'Welcome' },
+const meta = preview.meta({
+  title: 'Examples/Message',
+  tags: ['autodocs'],
+  argTypes: { title: { control: 'text' } },
   render: marionetteStory({
     create: args => new MessageView(args),
     update: (view, args) => view.setTitle(args.title),
   }),
-};
+});
+
+export const Default = meta.story({ args: { title: 'Welcome' } });
 ```
 
-Use a separate adapter invocation for each story that creates a fresh View. The adapter's Region mounts in the canvas and destroys its View on teardown. Use explicit Controls updates rather than replacing the View and losing its local state. Docs canvases can show independent copies. Use explicit argTypes for otherwise untyped View options. App-level bootstrapping, framework-specific docgen and CLI auto-detection are not part of the prototype.
+Use a separate adapter invocation for stories that need different View factories or updates. Controls update the existing View instead of losing local state; different canvases get different Views. The same render adapter works with CSF 3’s default metadata and named story exports.
+
+Run `npm exec -- storybook dev --port 6006` to open the workshop.
+
+## Reuse a story in browser tests
+
+```js
+import { composeStories } from 'storybook-framework-marionette-vite';
+import * as stories from './message.stories.js';
+
+const { Default } = composeStories(stories);
+const canvasElement = document.body.appendChild(document.createElement('div'));
+try {
+  await Default.run({ args: { title: 'Test title' }, canvasElement });
+  // Assert against the mounted View in canvasElement.
+} finally {
+  canvasElement.remove(); // Tears down the Region and its View.
+}
+```
+
+`composeStory(story, meta)` composes a single CSF 3 story with its metadata; for CSF 4, use `composeStory(story)`. CSF 4 carries its preview annotations. For CSF 3 outside Storybook, call `setProjectAnnotations` once in your test setup when stories need global decorators or parameters. Storybook’s Vitest addon applies those annotations itself.
+
+This package does not auto-detect through `storybook init`.
+
+## Generate Controls, Docs, and component metadata from typed story args
+
+This is an opt-in Storybook 11.0.2 experiment. Install `typescript@6.0.3`, include your `.stories.ts` files, and set the framework option:
+
+```js
+framework: {
+  name: 'storybook-framework-marionette-vite',
+  options: { docgen: true },
+},
+```
+
+Set `meta.component` to an identifier for a function with a typed first argument. This describes the public **story args**, not every attribute on a View or Model. String, number, boolean, and literal unions get inferred Controls; callbacks do not. Use JSDoc for descriptions and `argTypes` to override inference. See the [typed choice example](../example/docgen/choice.stories.ts). Add `@storybook/addon-mcp@11.0.2` to your dev dependencies and Storybook add-ons to expose that metadata through its local MCP server.
+
+## Show a real Marionette usage snippet
+
+With the Docs add-on and `parameters.docs.codePanel: true`, spread this opt-in helper into the story's metadata:
+
+```js
+...marionetteSource({
+  view: 'MessageView',
+  from: './message.js',
+  args: ['title'],
+}),
+```
+
+It displays the selected, serializable args as View options and mounts the View through a Region. It updates with Controls. You can supply a function returning your own snippet for more involved setup, or set `parameters.docs.source.code` to override it. Live snippets are for browser Docs and Code; the component manifest carries static descriptions, arg metadata, and authored snippets.

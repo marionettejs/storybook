@@ -18,8 +18,7 @@ test('Controls update the View and keep its draft; Save reaches Actions', async(
 
   await frame.getByRole('button', { name: 'Save draft' }).click();
   await page.getByRole('tab', { name: /^Actions/ }).click();
-  await expect(page.getByText(/onSave/).last()).toBeVisible();
-  await expect(page.getByText(/Keep this draft/).last()).toBeVisible();
+  await expect(page.getByRole('treeitem', { name: /onSave:.*Keep this draft/ })).toBeVisible();
 });
 
 test('switching stories destroys the old View and releases its Radio subscription', async({ page }) => {
