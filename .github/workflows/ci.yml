@@ -15,7 +15,7 @@ jobs:
           - profile: baseline
             node: '24.15.0'
           - profile: current
-            node: '24'
+            node: '26'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:

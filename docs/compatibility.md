@@ -14,16 +14,16 @@ This project uses the [Solid community framework](https://github.com/solidjs-com
 
 ## Supported combinations
 
-The source alpha targets Node 24.15.0 or later within the Node 24 release line, following Marionette 5.2.0’s Node 24 floor. Keep `storybook`, `@storybook/html`, `@storybook/html-vite`, and the Storybook addons on the same patch within either row.
+Node 24.15.0 is the minimum for the source alpha. Packed CI exercises Node 24 at that floor and Node 26 with the current consumer profile. Keep `storybook`, `@storybook/html`, `@storybook/html-vite`, and the Storybook addons on the same patch within either row.
 
 | Packed CI profile | Node | Storybook and addons | Vite | Marionette |
 | --- | --- | --- | --- | --- |
 | Baseline (example lockfile) | 24.15.0 | 11.0.2 | 8.3.7 | 5.2.0 |
-| Current | Latest 24.x | 11.0.3 | 8.4.1 | 5.2.0 |
+| Current | Latest 26.x | 11.0.3 | 8.4.1 | 5.2.0 |
 
 Both jobs install the framework tarball into a fresh consumer outside the workspace. They check dependency resolutions, imports and declarations, then run a static build, Chromium interaction and MCP tests, and Storybook's Vitest tests. The matrix verifies these combinations, not every mix of the listed versions. Other versions are unverified; older Storybook majors are not supported.
 
-With the repo installed and Chromium available, repeat the baseline with `npm run test:packed` or run `STORYBOOK_CONSUMER_PROFILE=current npm run test:packed` for the current profile. Use the matching Node version for either run. The [packed framework guide](../package/README.md) shows the baseline install; to move to the current profile, update the Storybook packages together and Vite to the version above, then rerun your build and story tests.
+With the repo installed and Chromium available, repeat the baseline with `npm run test:packed` on Node 24.15.0, or run `STORYBOOK_CONSUMER_PROFILE=current npm run test:packed` on Node 26. The [packed framework guide](../package/README.md) shows the baseline install; to move to the current profile, update the Storybook packages together and Vite to the version above, then rerun your build and story tests.
 
 ## Scope
 
