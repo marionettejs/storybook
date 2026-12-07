@@ -1,0 +1,60 @@
+.github/workflows/ci.yml
+  h_0f06c286dda36f 1-24
+.gitignore
+  h_0f06c286dda36f 1-6
+LICENSE
+  h_0f06c286dda36f 1-21
+README.md
+  h_0f06c286dda36f 1-20
+example/.storybook/main.js
+  h_0f06c286dda36f 1-7
+example/.storybook/preview.css
+  h_0f06c286dda36f 1-13
+example/.storybook/preview.js
+  h_0f06c286dda36f 1-5
+example/draft-editor.js
+  h_0f06c286dda36f 1-64
+example/draft-editor.stories.js
+  h_0f06c286dda36f 1-35
+example/mount-failure.stories.js
+  h_0f06c286dda36f 1-17
+example/package.json
+  h_0f06c286dda36f 1-21
+example/playwright.config.js
+  h_0f06c286dda36f 1-15
+example/test/storybook.spec.js
+  h_0f06c286dda36f 1-88
+example/types.mts
+  h_0f06c286dda36f 1-16
+package-lock.json
+  h_0f06c286dda36f 1-2498
+package.json
+  h_0f06c286dda36f 1-12
+package/LICENSE
+  h_0f06c286dda36f 1-21
+package/README.md
+  h_0f06c286dda36f 1-47
+package/index.d.ts
+  h_0f06c286dda36f 1-7
+package/index.js
+  h_0f06c286dda36f 1-68
+package/node.d.ts
+  h_0f06c286dda36f 1
+package/node.js
+  h_0f06c286dda36f 1
+package/package.json
+  h_0f06c286dda36f 1-47
+package/preset.js
+  h_0f06c286dda36f 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2a418fe203ecfa043be5b098532028bbd83d51d7",
+  "prompts": {},
+  "humans": {
+    "h_0f06c286dda36f": {
+      "author": "Paul Falgout <paul.falgout@roundingwell.com>"
+    }
+  }
+}
