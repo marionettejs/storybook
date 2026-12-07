@@ -1,13 +1,20 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, join } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const npm = process.env.npm_execpath;
 assert(npm, 'Run this check through npm run test:packed');
+const args = process.argv.slice(2);
+assert(
+  !args.length || (args.length === 2 && args[0] === '--tarball' && args[1]),
+  'Usage: npm run test:packed -- [--tarball path/to/package.tgz]',
+);
+const sourceArchive = args.length ? resolve(args[1]) : null;
 const temp = mkdtempSync(join(tmpdir(), 'marionette-storybook-pack-'));
 const fixture = join(temp, 'consumer');
 
@@ -20,10 +27,18 @@ function run(args, cwd, capture = false) {
 }
 
 try {
-  const [packed] = JSON.parse(run([
-    'pack', '--workspace', 'package', '--ignore-scripts', '--json',
-    '--pack-destination', temp,
-  ], root, true));
+  const packArgs = sourceArchive
+    ? [sourceArchive, '--dry-run']
+    : ['--workspace', 'package', '--pack-destination', temp];
+  const [packed] = JSON.parse(run(['pack', ...packArgs, '--ignore-scripts', '--json'], root, true));
+  const expected = JSON.parse(readFileSync(join(root, 'package/package.json'), 'utf8'));
+  assert.equal(packed.name, expected.name);
+  assert.equal(packed.version, expected.version);
+
+  const archive = join(temp, packed.filename);
+  if (sourceArchive) cpSync(sourceArchive, archive);
+  const integrity = 'sha512-' + createHash('sha512').update(readFileSync(archive)).digest('base64');
+  assert.equal(integrity, packed.integrity, 'Archive bytes do not match npm pack metadata');
   const allowed = /^(?:[\w.-]+\.(?:[cm]?js|d\.[cm]?ts)|LICENSE|README\.md|package\.json)$/;
   for (const file of packed.files) {
     assert(allowed.test(file.path), `Unexpected packed file: ${file.path}`);
