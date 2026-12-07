@@ -1,0 +1,21 @@
+{
+  "name": "marionette-storybook-packed-consumer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "storybook build --output-dir dist/storybook",
+    "test": "npm run build && playwright test",
+    "dev": "storybook dev --host 127.0.0.1 --port 6006"
+  },
+  "dependencies": {
+    "marionette": "5.2.0",
+    "storybook-framework-marionette-vite": "11.0.0-alpha.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@storybook/addon-docs": "11.0.2",
+    "@storybook/html-vite": "11.0.2",
+    "storybook": "11.0.2",
+    "vite": "8.3.7"
+  }
+}
