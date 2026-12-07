@@ -62,3 +62,5 @@ jobs:
         working-directory: ${{ runner.temp }}/marionette-starter
       - run: npm test
         working-directory: ${{ runner.temp }}/marionette-starter
+      - run: npm run test:build
+        working-directory: ${{ runner.temp }}/marionette-starter

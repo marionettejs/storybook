@@ -20,6 +20,7 @@ Open the URL printed in the terminal. Try **Examples → Counter → Default**. 
 npm run build-storybook
 npm exec -- playwright install chromium
 npm test
+npm run test:build
 ```
 
 On Linux, use `npm exec -- playwright install --with-deps chromium` if the browser needs system libraries.

@@ -21,6 +21,10 @@ test('only object-shaped arguments can contribute Controls', t => {
     declare function arrayArg(args: readonly string[]): void;
     declare function tupleArg(args: [string, number]): void;
     declare function mixedArg(args: { title: string } | string[]): void;
+    declare function genericArg<T extends { title: string }>(args: T): void;
+    declare function genericScalar<T extends boolean | 'quiet'>(args: T): void;
+    declare function genericArray<T extends readonly string[]>(args: T): void;
+    declare function unconstrained<T>(args: T): void;
     declare function recordArg(args: { title: string; enabled: boolean; tone?: 'quiet' | 'strong' }): void;
     declare function unionArg(args: { title: string } | { title: string; enabled: boolean }): void;
     declare function intersectionArg(args: { title: string } & { enabled: boolean }): void;
@@ -32,9 +36,10 @@ test('only object-shaped arguments can contribute Controls', t => {
     declaration.name.text,
     inferArgTypes(checker, checker.getSignatureFromDeclaration(declaration), declaration),
   ]));
-  for (const name of ['booleanArg', 'literalArg', 'scalarUnion', 'enumArg', 'arrayArg', 'tupleArg', 'mixedArg']) {
+  for (const name of ['booleanArg', 'literalArg', 'scalarUnion', 'enumArg', 'arrayArg', 'tupleArg', 'mixedArg', 'genericScalar', 'genericArray', 'unconstrained']) {
     assert.deepEqual(controls[name], {}, name);
   }
+  assert.deepEqual(Object.keys(controls.genericArg), ['title']);
   assert.equal(controls.recordArg.enabled.type.name, 'boolean');
   assert.deepEqual(controls.recordArg.tone.type.value, ['quiet', 'strong']);
   assert.deepEqual(Object.keys(controls.unionArg), ['title']);

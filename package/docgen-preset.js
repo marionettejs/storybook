@@ -18,7 +18,7 @@ export const isDocgenProviderEnabled = async (_previous, { presets }) => {
   // Match the optional peer's stable caret range without importing the compiler.
   const match = /^6\.(\d+)\.(\d+)(?:\+[\w.+-]+)?$/.exec(version);
   if (!match || (Number(match[1]) === 0 && Number(match[2]) < 3)) {
-    throw new Error(`Marionette Storybook docgen needs TypeScript ${supportedTypeScript}; found ${version}. Upgrade it or remove docgen: true.`);
+    throw new Error(`Marionette Storybook docgen needs TypeScript ${supportedTypeScript}; found ${version}. Install a supported version or remove docgen: true.`);
   }
   return true;
 };

@@ -41,6 +41,10 @@ function describeType(type, summary) {
 }
 
 function isArgsObject(checker, type) {
+  if (type.flags & ts.TypeFlags.TypeParameter) {
+    const constraint = checker.getBaseConstraintOfType(type);
+    return Boolean(constraint && constraint !== type && isArgsObject(checker, constraint));
+  }
   if (type.isUnionOrIntersection()) {
     return type.types.every(member => isArgsObject(checker, member));
   }

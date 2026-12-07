@@ -14,8 +14,8 @@ export default {
 
 export const Default = {
   args: { label: 'Clicks' },
-  async play({ canvas, userEvent }) {
-    await userEvent.click(canvas.getByRole('button', { name: 'Clicks: 0' }));
-    await expect(canvas.getByRole('button', { name: 'Clicks: 1' })).toBeVisible();
+  async play({ args, canvas, userEvent }) {
+    await userEvent.click(canvas.getByRole('button', { name: `${args.label}: 0` }));
+    await expect(canvas.getByRole('button', { name: `${args.label}: 1` })).toBeVisible();
   },
 };

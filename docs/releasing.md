@@ -94,7 +94,7 @@ test "$actual_integrity" = "$expected_integrity"
 npm view "$release_name" dist-tags --json --registry "$registry"
 
 registry_dir=$(mktemp -d)
-npm pack "$release_name@$release_version" --ignore-scripts --pack-destination "$registry_dir"
+npm pack "$release_name@$release_version" --ignore-scripts --registry "$registry" --pack-destination "$registry_dir"
 npm run test:packed -- --tarball "$registry_dir/$archive_name" --integrity "$expected_integrity"
 ```
 

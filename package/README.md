@@ -10,7 +10,7 @@ There is no npm release yet. From a clone of this repository, run:
 npm pack --workspace package --ignore-scripts
 ```
 
-In your app, install the tarball and the following tested versions. This is the tested baseline combination. Keep the Storybook packages on one patch; [mixed versions are unverified](../docs/compatibility.md). Include `@storybook/addon-docs` for Docs and example galleries.
+In your app, install the tarball with this tested baseline combination. Keep the Storybook packages on one patch; see the [compatibility table](https://github.com/marionettejs/storybook/blob/main/docs/compatibility.md) for the newer tested combination. Include `@storybook/addon-docs` for Docs and example galleries.
 
 ```sh
 npm install --save-dev /path/to/storybook/storybook-framework-marionette-vite-11.0.0-alpha.0.tgz storybook@11.0.2 @storybook/html@11.0.2 @storybook/html-vite@11.0.2 @storybook/addon-docs@11.0.2 vite@8.3.7
@@ -101,7 +101,7 @@ export default {
 };
 ```
 
-This describes the public story args, not every attribute on a View or Model. String, number, boolean, and literal unions get inferred Controls; callbacks do not. Use JSDoc for descriptions and explicit Storybook `argTypes` to override Canvas and Docs Controls or to document JavaScript stories without TypeScript. Constructor inference does not inspect `create`, `update`, or a template to infer an API. See the [typed choice example](../example/docgen/choice.stories.ts).
+This describes the public story args, not every attribute on a View or Model. String, number, boolean, and literal unions get inferred Controls; callbacks do not. Use JSDoc for descriptions and explicit Storybook `argTypes` to override Canvas and Docs Controls or to document JavaScript stories without TypeScript. Constructor inference does not inspect `create`, `update`, or a template to infer an API. See the [typed choice example](https://github.com/marionettejs/storybook/blob/main/example/docgen/choice.stories.ts).
 
 To opt in, set:
 
@@ -112,7 +112,7 @@ framework: {
 },
 ```
 
-For typed documentation in MCP, install and register both `@storybook/addon-docs@11.0.2` and `@storybook/addon-mcp@11.0.2`. Start Storybook in dev mode and inspect `/manifests/components.json` for the component catalog, `/services/core/docgen/<component-id>.json` for inferred args, and `/mcp` for the MCP endpoint. Use `parameters.docs.source.code` to give browser Docs and MCP the same authored example; live, Controls-dependent transforms remain browser-only.
+For typed documentation in MCP, install and register both `@storybook/addon-docs@11.0.2` and `@storybook/addon-mcp@11.0.2`. Start Storybook in dev mode and connect to `/mcp` to browse the component catalog and docs. To inspect the underlying JSON, build Storybook and open `manifests/components.json` for the catalog and `services/core/docgen/<component-id>.json` for inferred args in the output directory. Use `parameters.docs.source.code` to give browser Docs and MCP the same authored example; live, Controls-dependent transforms remain browser-only.
 
 ## Show a real Marionette usage snippet
 
