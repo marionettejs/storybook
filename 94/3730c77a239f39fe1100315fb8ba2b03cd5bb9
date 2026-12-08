@@ -1,0 +1,18 @@
+docs/compatibility.md
+  h_0f06c286dda36f 9,30
+package/docgen-worker.js
+  h_0f06c286dda36f 48,51-58,107-108,113
+scripts/docgen.test.mjs
+  h_0f06c286dda36f 9,33-38,47,56-94
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "943730c77a239f39fe1100315fb8ba2b03cd5bb9",
+  "prompts": {},
+  "humans": {
+    "h_0f06c286dda36f": {
+      "author": "Paul Falgout <paul.falgout@roundingwell.com>"
+    }
+  }
+}
