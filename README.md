@@ -60,7 +60,7 @@ Storybook uses its HTML renderer and Vite; Marionette Regions mount and destroy 
 
 ## Add to your app
 
-This is a **source-only alpha**. It isn’t published to npm or available through Storybook’s automatic framework picker. The [getting-started guide](docs/getting-started.md) shows how to create a starter or install the locally packed framework into an existing Vite app. Check the [compatibility table](docs/compatibility.md) for tested versions and limits.
+This integration is in beta preparation and isn’t available through Storybook’s automatic framework picker. The [getting-started guide](docs/getting-started.md) shows how to create a starter or install the locally packed framework into an existing Vite app. Check the [compatibility table](docs/compatibility.md) for tested versions and limits.
 
 ## Contribute
 

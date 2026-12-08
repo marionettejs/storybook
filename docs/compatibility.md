@@ -14,7 +14,7 @@ This project uses the [Solid community framework](https://github.com/solidjs-com
 
 ## Supported combinations
 
-Node 24.15.0 is the minimum for the source alpha. Packed CI exercises Node 24 at that floor and Node 26 with the current consumer profile. Keep `storybook`, `@storybook/html`, `@storybook/html-vite`, and the Storybook addons on the same patch within either row.
+Node 24.15.0 is the minimum for this framework. Packed CI exercises Node 24 at that floor and Node 26 with the current consumer profile. Keep `storybook`, `@storybook/html`, `@storybook/html-vite`, and the Storybook addons on the same patch within either row.
 
 | Packed CI profile | Node | Storybook and addons | Vite | Marionette |
 | --- | --- | --- | --- | --- |
@@ -29,4 +29,4 @@ With the repo installed and Chromium available, repeat the baseline with `npm ru
 
 This integration doesn't reproduce JSX, Solid-specific directives, previous Storybook release tracks, or Solid's CLI auto-detection. Docgen is experimental and limited to typed story args. Inherited constructors don't supply args. It isn't a full inventory of View/Model options or an exhaustive TypeScript extractor. Live snippets are driven by explicit usage metadata in the browser, not reconstructed from arbitrary View factories or exported as dynamic MCP snippets.
 
-This framework isn't on npm or the official Storybook community list yet.
+This framework isn't on the official Storybook community list.

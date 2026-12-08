@@ -1,7 +1,6 @@
 {
   "name": "storybook-framework-marionette-vite",
-  "version": "11.0.0-alpha.0",
-  "private": true,
+  "version": "11.0.0-beta.0",
   "description": "Storybook for Marionette Views using Storybook's HTML renderer and Vite",
   "keywords": [
     "storybook",

@@ -1,6 +1,6 @@
 # Releasing the Marionette Storybook framework
 
-The framework is source-only. This is a manual release runbook, not a publish
+This is a manual release runbook, not a publish
 workflow. Packing and testing are safe to do now; publishing needs separate
 maintainer approval. Opening or merging a PR never publishes a package.
 
@@ -12,7 +12,7 @@ maintainer approval. Opening or merging a PR never publishes a package.
   account can publish. If the name changes, update the workspace dependency,
   framework config and imports, docs, and lockfile together.
 - Use Storybook's major for the corresponding framework release line. Start
-  with an alpha and use the `next` npm tag rather than declaring it stable.
+  with a beta and use the `next` npm tag rather than declaring it stable.
   Advertise only the peer combinations verified in
   [compatibility](compatibility.md).
 - In a release PR, set the framework version and remove `private` from

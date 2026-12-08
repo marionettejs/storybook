@@ -1,6 +1,6 @@
 # Get started with Marionette Storybook
 
-Use Node 24.15.0 or later (see the [tested versions](compatibility.md)). The framework package is source-only for now. These paths install a tarball created from this repository, not an npm release.
+Use Node 24.15.0 or later (see the [tested versions](compatibility.md)). These instructions use a tarball packed from this repository. For registry installation once the beta is available, see the [package guide](../package/README.md).
 
 ## Start a new project
 
@@ -34,10 +34,10 @@ mkdir -p /path/to/your-app/vendor
 npm pack --workspace package --ignore-scripts --pack-destination /path/to/your-app/vendor
 ```
 
-In your app, use the filename npm printed (shown below for the source prerelease). Use a compatible Marionette version in the app; the tested version is 5.2.0.
+In your app, use the filename npm printed (shown below for the beta candidate). Use a compatible Marionette version in the app; the tested version is 5.2.0.
 
 ```sh
-npm install -D ./vendor/storybook-framework-marionette-vite-11.0.0-alpha.0.tgz \
+npm install -D ./vendor/storybook-framework-marionette-vite-11.0.0-beta.0.tgz \
   storybook@11.0.2 @storybook/html@11.0.2 @storybook/html-vite@11.0.2 \
   @storybook/addon-docs@11.0.2 vite@8.3.7
 ```

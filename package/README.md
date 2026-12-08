@@ -1,21 +1,19 @@
 # Storybook for Marionette with Vite
 
-Experimental source-only prerelease. Tested with Node 24, Marionette 5.2.0, Storybook 11.0.2, and Vite 8.3.7. The framework uses Storybook’s stock HTML renderer and Vite. Marionette Views mount and tear down through Marionette Regions.
+Experimental framework for Storybook 11. It uses Storybook’s stock HTML renderer and Vite. Marionette Views mount and tear down through Marionette Regions.
 
 ## Install into an existing app
 
-There is no npm release yet. From a clone of this repository, run:
+Use Node 24.15.0 or later. Keep the Storybook packages on the same patch; see the [compatibility table](https://github.com/marionettejs/storybook/blob/main/docs/compatibility.md) for the tested combinations. Include `@storybook/addon-docs` for Docs and example galleries.
+
+Once the beta is available on npm, install it explicitly with this tested baseline:
 
 ```sh
-npm pack --workspace package --ignore-scripts
-```
-
-In your app, install the tarball with this tested baseline combination. Keep the Storybook packages on one patch; see the [compatibility table](https://github.com/marionettejs/storybook/blob/main/docs/compatibility.md) for the newer tested combination. Include `@storybook/addon-docs` for Docs and example galleries.
-
-```sh
-npm install --save-dev /path/to/storybook/storybook-framework-marionette-vite-11.0.0-alpha.0.tgz storybook@11.0.2 @storybook/html@11.0.2 @storybook/html-vite@11.0.2 @storybook/addon-docs@11.0.2 vite@8.3.7
+npm install --save-dev storybook-framework-marionette-vite@11.0.0-beta.0 storybook@11.0.2 @storybook/html@11.0.2 @storybook/html-vite@11.0.2 @storybook/addon-docs@11.0.2 vite@8.3.7
 npm install marionette@5.2.0
 ```
+
+For an unpublished checkout, run `npm pack --workspace package --ignore-scripts` in the framework repo and substitute the path to the resulting tarball for `storybook-framework-marionette-vite@11.0.0-beta.0`.
 
 ```js
 // .storybook/main.js
