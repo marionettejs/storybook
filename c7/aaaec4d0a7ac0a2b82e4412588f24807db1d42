@@ -1,0 +1,14 @@
+README.md
+  h_0f06c286dda36f 35-37,39-43,51-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c7aaaec4d0a7ac0a2b82e4412588f24807db1d42",
+  "prompts": {},
+  "humans": {
+    "h_0f06c286dda36f": {
+      "author": "Paul Falgout <paul.falgout@roundingwell.com>"
+    }
+  }
+}
