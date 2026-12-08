@@ -1,0 +1,33 @@
+docs/releasing.md
+  h_0f06c286dda36f 15
+  h_0f06c286dda36f 3
+package/package.json
+  h_0f06c286dda36f 3
+package-lock.json
+  h_0f06c286dda36f 24,3168
+docs/compatibility.md
+  h_0f06c286dda36f 17
+  h_0f06c286dda36f 32
+example/package.json
+  h_0f06c286dda36f 12
+CHANGELOG.md
+  h_0f06c286dda36f 1-17
+docs/getting-started.md
+  h_0f06c286dda36f 3
+  h_0f06c286dda36f 37,40
+README.md
+  h_0f06c286dda36f 63
+package/README.md
+  h_0f06c286dda36f 3,7,9,12,16-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e06fbc1ce3aea175e3ece8dc74dbd7597de0ed19",
+  "prompts": {},
+  "humans": {
+    "h_0f06c286dda36f": {
+      "author": "Paul Falgout <paul.falgout@roundingwell.com>"
+    }
+  }
+}
