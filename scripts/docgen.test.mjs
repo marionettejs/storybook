@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 import ts from 'typescript';
-import { inferArgTypes } from '../package/docgen-worker.js';
+import { extractDocgen, inferArgTypes } from '../package/docgen-worker.js';
 
 test('only object-shaped arguments can contribute Controls', t => {
   const dir = mkdtempSync(join(tmpdir(), 'marionette-args-'));
@@ -30,6 +30,12 @@ test('only object-shaped arguments can contribute Controls', t => {
     declare function recordArg(args: { title: string; enabled: boolean; tone?: 'quiet' | 'strong' }): void;
     declare function unionArg(args: { title: string } | { title: string; enabled: boolean }): void;
     declare function intersectionArg(args: { title: string } & { enabled: boolean }): void;
+    declare function genericIntersection<T>(args: T & { heading: string }): void;
+    declare function genericUnion<T>(args: T | { heading: string }): void;
+    declare function intersectArray<T extends readonly string[]>(args: T & { heading: string }): void;
+    declare function intersectTuple<T extends [string, number]>(args: T & { heading: string }): void;
+    declare function intersectCallable<T extends () => void>(args: T & { heading: string }): void;
+    declare function intersectScalar<T extends string>(args: T & { heading: string }): void;
   `);
   const program = ts.createProgram([file], { strict: true, types: [] });
   const source = program.getSourceFile(file);
@@ -38,7 +44,7 @@ test('only object-shaped arguments can contribute Controls', t => {
     declaration.name.text,
     inferArgTypes(checker, checker.getSignatureFromDeclaration(declaration), declaration),
   ]));
-  for (const name of ['booleanArg', 'literalArg', 'scalarUnion', 'enumArg', 'arrayArg', 'tupleArg', 'mixedArg', 'genericScalar', 'nullableScalar', 'genericArray', 'unconstrained']) {
+  for (const name of ['booleanArg', 'literalArg', 'scalarUnion', 'enumArg', 'arrayArg', 'tupleArg', 'mixedArg', 'genericScalar', 'nullableScalar', 'genericArray', 'unconstrained', 'genericUnion', 'intersectArray', 'intersectTuple', 'intersectCallable', 'intersectScalar']) {
     assert.deepEqual(controls[name], {}, name);
   }
   assert.deepEqual(Object.keys(controls.genericArg), ['title']);
@@ -47,6 +53,45 @@ test('only object-shaped arguments can contribute Controls', t => {
   assert.deepEqual(controls.recordArg.tone.type.value, ['quiet', 'strong']);
   assert.deepEqual(Object.keys(controls.unionArg), ['title']);
   assert.deepEqual(Object.keys(controls.intersectionArg), ['title', 'enabled']);
+  assert.deepEqual(Object.keys(controls.genericIntersection), ['heading']);
+});
+
+test('docgen describes explicit constructors on class declarations and expressions, not inherited constructors', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'marionette-docgen-class-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, 'components.ts'), `
+    class View { constructor(args: { el: HTMLElement }) {} }
+    interface Args {
+      /** Visible card title. */
+      heading: string;
+    }
+    /** A declared card. */
+    export class DeclaredCard extends View {
+      constructor(args: Args) { super({ el: document.body }); }
+    }
+    /** An assigned card. */
+    export const Card = class extends View {
+      constructor(args: Args) { super({ el: document.body }); }
+    };
+    export class BaseOnly extends View {}
+  `);
+  function extract(component) {
+    const importPath = `./${component}.stories.ts`;
+    writeFileSync(join(dir, importPath), `
+      import { ${component} } from './components.js';
+      export default { title: 'Card', component: ${component} };
+      export const Default = {};
+    `);
+    return extractDocgen({ entry: { type: 'story', importPath, title: 'Card', id: 'card--default' }, detail: 'enhanced' }, dir);
+  }
+  for (const [component, description] of [['DeclaredCard', 'A declared card.'], ['Card', 'An assigned card.']]) {
+    const result = extract(component);
+    assert.equal(result?.description, description);
+    assert.deepEqual(Object.keys(result?.argTypes ?? {}), ['heading']);
+    assert.equal(result.argTypes.heading.type.name, 'string');
+    assert.equal(result.argTypes.heading.description, 'Visible card title.');
+  }
+  assert.equal(extract('BaseOnly'), undefined);
 });
 
 test('docgen is opt-in and checks the optional peer before loading the compiler', async t => {

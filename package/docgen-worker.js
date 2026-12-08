@@ -45,8 +45,16 @@ function isArgsObject(checker, type) {
     const constraint = checker.getBaseConstraintOfType(type);
     return Boolean(constraint && constraint !== type && isArgsObject(checker, checker.getNonNullableType(constraint)));
   }
-  if (type.isUnionOrIntersection()) {
+  if (type.isUnion()) {
     return type.types.every(member => isArgsObject(checker, member));
+  }
+  if (type.isIntersection()) {
+    // An unconstrained T adds no known fields to T & { ... }; validate the
+    // known members. Keep rejecting known scalar, array, and callable parts.
+    const known = type.types.filter(member =>
+      !(member.flags & ts.TypeFlags.TypeParameter) || checker.getBaseConstraintOfType(member),
+    );
+    return known.length > 0 && known.every(member => isArgsObject(checker, member));
   }
   return Boolean(type.flags & ts.TypeFlags.Object) &&
     !checker.isArrayType(type) && !checker.isTupleType(type) &&
@@ -96,11 +104,13 @@ export function extractDocgen(input, cwd = process.cwd()) {
   if (!binding) {return;}
   const component = binding.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(binding) : binding;
   const componentType = checker.getTypeOfSymbolAtLocation(component, source);
+  // The value binding can be a variable; its type symbol owns the class expression.
+  const classDeclarations = componentType.getSymbol()?.declarations;
   // Only describe an explicit constructor on this component, not its base View's options.
   const constructor = componentType.getConstructSignatures().find(candidate => {
     const declaration = candidate.getDeclaration();
     return declaration && ts.isConstructorDeclaration(declaration) &&
-      component.declarations?.includes(declaration.parent) && declaration.parameters[0]?.type;
+      classDeclarations?.includes(declaration.parent) && declaration.parameters[0]?.type;
   });
   const signature = constructor ?? componentType.getCallSignatures()[0];
   if (!signature) {return;}
