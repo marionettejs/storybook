@@ -33,3 +33,19 @@ jobs:
           path: example/dist/storybook/
           if-no-files-found: error
           retention-days: 7
+      - name: Build the curated public demo
+        working-directory: example
+        env:
+          STORYBOOK_PUBLIC_DEMO: '1'
+        run: npm exec -- storybook build --output-dir dist/demo-site/storybook
+      - run: npm exec -- playwright install --with-deps chromium
+      - name: Smoke-test the public demo at a project-site prefix
+        working-directory: example
+        run: npm exec -- playwright test --config public-demo/playwright.config.js
+      - name: Upload the curated demo for review
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: storybook-public-demo-${{ github.sha }}
+          path: example/dist/demo-site/storybook/
+          if-no-files-found: error
+          retention-days: 7

@@ -20,6 +20,28 @@ python3 -m http.server 6006 --bind 127.0.0.1 --directory example/dist/storybook
 - Use **Status Notice** to try a story with an interaction test. Run `npm exec --workspace example -- vitest run` locally after installing Playwright Chromium (`npm exec -- playwright install chromium`), or see the packed consumer CI check for the full suite. A static build does not run Vitest or serve the MCP development endpoint.
 - **Mount Failure** contains intentional failures for regression testing. Those are expected in preview artifacts, not a sign that the ordinary examples failed.
 
+## Test the curated public build
+
+The same workflow also uploads a separate `storybook-public-demo-<sha>` artifact.
+It contains only Draft Editor, Status Notice, and Typed Choice; the intentionally
+broken fixtures stay in the test artifact. To exercise the public artifact path
+locally after installing Chromium, run from `example/`:
+
+```sh
+STORYBOOK_PUBLIC_DEMO=1 npm exec -- storybook build --output-dir dist/demo-site/storybook
+npm exec -- playwright test --config public-demo/playwright.config.js
+```
+
+The smoke test serves the artifact under `/storybook/`, as a project site would,
+rather than testing only the domain root. Neither artifact deploys a site.
+
+Verify these paths relative to the deployed demo directory before adding a link
+to the README:
+
+- `?path=/story/examples-draft-editor--blank` (landing story)
+- `?path=/story/examples-status-notice--interaction`
+- `?path=/docs/examples-draft-editor--docs`
+
 ## Before a public deployment
 
 After the maintainers approve a hosting destination, add a separate deploy job for a verified `main` build. A pull request artifact should never deploy directly. Exclude or clearly separate intentional failure fixtures from the public navigation, and review all shipped files and sample data for public suitability. Use the project's normal CI on the same revision, then check the public URL and the Draft Editor, Status Notice, Docs, and iframe links at the actual hosting path, including any URL prefix. Link the URL from the README only after the smoke check passes. Re-run those checks on deploys so breakage appears in CI.

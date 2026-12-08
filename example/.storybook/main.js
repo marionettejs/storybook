@@ -1,6 +1,13 @@
 import { defineMain } from 'storybook-marionette-vite/node';
+
+const publicDemo = process.env.STORYBOOK_PUBLIC_DEMO === '1';
+
 export default defineMain({
-  stories: ['../*.stories.js', '../docgen/*.stories.ts'],
+  // Ship only the curated examples. The ordinary CI build still includes
+  // intentional mount failures and the dedicated portable testing stories.
+  stories: publicDemo
+    ? ['../draft-editor.stories.js', '../status-notice.stories.js', '../docgen/choice.stories.ts']
+    : ['../*.stories.js', '../docgen/*.stories.ts'],
   addons: ['@storybook/addon-docs', '@storybook/addon-mcp', '@storybook/addon-vitest'],
   core: { disableTelemetry: true },
   framework: { name: 'storybook-marionette-vite', options: { docgen: true } },
