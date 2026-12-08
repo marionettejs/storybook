@@ -7,7 +7,44 @@ permissions:
   contents: read
 jobs:
   verify:
+    name: ${{ matrix.profile == 'baseline' && 'verify' || 'verify (current)' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: baseline
+            node: '24.15.0'
+          - profile: current
+            node: '26'
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      STORYBOOK_DISABLE_TELEMETRY: '1'
+      STORYBOOK_CONSUMER_PROFILE: ${{ matrix.profile }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm exec -- playwright install --with-deps chromium
+      - run: npm run test:docgen
+      - if: matrix.profile == 'baseline'
+        name: Test a relative archive path from a subdirectory
+        run: |
+          npm pack --workspace package --ignore-scripts --json > "$RUNNER_TEMP/storybook-pack.json"
+          archive="$(node -p 'require(process.argv[1])[0].filename' "$RUNNER_TEMP/storybook-pack.json")"
+          integrity="$(node -p 'require(process.argv[1])[0].integrity' "$RUNNER_TEMP/storybook-pack.json")"
+          cd example
+          npm --prefix .. run test:packed -- --tarball "../$archive" --integrity "$integrity"
+      - if: matrix.profile == 'current'
+        run: npm run test:packed
+  starter:
+    name: Verify generated starter on Windows
+    runs-on: windows-latest
     timeout-minutes: 15
     env:
       STORYBOOK_DISABLE_TELEMETRY: '1'
@@ -17,8 +54,13 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm exec -- playwright install --with-deps chromium
-      - run: npm run test:packed
+          node-version: '24.15.0'
+      - run: npm run create:starter -- "${{ runner.temp }}/marionette-starter"
+      - run: npm run build-storybook
+        working-directory: ${{ runner.temp }}/marionette-starter
+      - run: npm exec -- playwright install chromium
+        working-directory: ${{ runner.temp }}/marionette-starter
+      - run: npm test
+        working-directory: ${{ runner.temp }}/marionette-starter
+      - run: npm run test:build
+        working-directory: ${{ runner.temp }}/marionette-starter

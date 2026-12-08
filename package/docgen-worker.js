@@ -40,10 +40,37 @@ function describeType(type, summary) {
   return { type: { name: 'other', value: summary }, control: false };
 }
 
+function isArgsObject(checker, type) {
+  if (type.flags & ts.TypeFlags.TypeParameter) {
+    const constraint = checker.getBaseConstraintOfType(type);
+    return Boolean(constraint && constraint !== type && isArgsObject(checker, checker.getNonNullableType(constraint)));
+  }
+  if (type.isUnion()) {
+    return type.types.every(member => isArgsObject(checker, member));
+  }
+  if (type.isIntersection()) {
+    // An unconstrained T adds no known fields to T & { ... }; validate the
+    // known members. Keep rejecting known scalar, array, and callable parts.
+    const known = type.types.filter(member =>
+      !(member.flags & ts.TypeFlags.TypeParameter) || checker.getBaseConstraintOfType(member),
+    );
+    return known.length > 0 && known.every(member => isArgsObject(checker, member));
+  }
+  return Boolean(type.flags & ts.TypeFlags.Object) &&
+    !checker.isArrayType(type) && !checker.isTupleType(type) &&
+    !type.getCallSignatures().length && !type.getConstructSignatures().length;
+}
+
 export function inferArgTypes(checker, signature, binding) {
   const param = signature.parameters[0];
-  if (!param) {return {};}
-  const argsType = checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(param, binding));
+  const declaration = param?.valueDeclaration;
+  if (!declaration || !ts.isParameter(declaration) || declaration.dotDotDotToken) {return {};}
+  const paramType = checker.getTypeOfSymbolAtLocation(param, binding);
+  const constraint = paramType.flags & ts.TypeFlags.TypeParameter ? checker.getBaseConstraintOfType(paramType) : undefined;
+  const argsType = checker.getNonNullableType(constraint ?? paramType);
+  // A list or scalar is not a Storybook args object. Listing its properties would
+  // turn Array/String prototype methods into controls.
+  if (!isArgsObject(checker, argsType)) {return {};}
   return Object.fromEntries(argsType.getProperties().map(prop => {
     const name = prop.getName();
     const valueType = checker.getTypeOfSymbolAtLocation(prop, binding);
@@ -76,7 +103,16 @@ export function extractDocgen(input, cwd = process.cwd()) {
     .find(symbol => symbol.getName() === name);
   if (!binding) {return;}
   const component = binding.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(binding) : binding;
-  const signature = checker.getTypeOfSymbolAtLocation(component, source).getCallSignatures()[0];
+  const componentType = checker.getTypeOfSymbolAtLocation(component, source);
+  // The value binding can be a variable; its type symbol owns the class expression.
+  const classDeclarations = componentType.getSymbol()?.declarations;
+  // Only describe an explicit constructor on this component, not its base View's options.
+  const constructor = componentType.getConstructSignatures().find(candidate => {
+    const declaration = candidate.getDeclaration();
+    return declaration && ts.isConstructorDeclaration(declaration) &&
+      classDeclarations?.includes(declaration.parent) && declaration.parameters[0]?.type;
+  });
+  const signature = constructor ?? componentType.getCallSignatures()[0];
   if (!signature) {return;}
   const description = ts.displayPartsToString(component.getDocumentationComment(checker));
   const argTypes = input.detail === 'basic' ? undefined : inferArgTypes(checker, signature, source);

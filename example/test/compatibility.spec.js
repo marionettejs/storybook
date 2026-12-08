@@ -38,6 +38,10 @@ test('CSF4 typed Controls update a decorated view in place', async({ page }) => 
   await frame.getByRole('button', { name: 'Acknowledge' }).click();
   await expect(status).toHaveText('Yes');
   await page.getByRole('tab', { name: /^Controls/ }).click();
+  const controls = page.getByRole('tabpanel').filter({ has: page.locator('#control-title') });
+  await expect(controls.getByText('pending', { exact: true })).toBeVisible();
+  await expect(controls.getByText('concat', { exact: true })).toHaveCount(0);
+  await expect(controls.getByText(/^__@iterator/)).toHaveCount(0);
   await page.locator('#control-title').fill('New queue');
   await expect(frame.getByRole('heading', { name: 'New queue' })).toBeVisible();
   await expect(status).toHaveText('Yes');

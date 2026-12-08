@@ -1,10 +1,16 @@
-# Storybook for Marionette with Vite
+# Storybook for Marionette
 
-Build and test Marionette Views in Storybook. This framework uses Storybook's HTML renderer and Vite. Marionette still owns the View lifecycle: each story mounts through a Region, an optional `update` handler applies Controls to the existing View, and teardown destroys the View and its subscriptions.
+[![CI](https://github.com/marionettejs/storybook/actions/workflows/ci.yml/badge.svg)](https://github.com/marionettejs/storybook/actions/workflows/ci.yml)
 
-**Status: experimental, source-only prerelease.** No npm package has been published. Storybook does not yet list this as a community framework, and `storybook init` does not detect it. The current tested combination is Node 24, Storybook 11.0.2, Marionette 5.2.0, and Vite 8.3.7.
+Build, document, and test Marionette Views in Storybook. Change a View’s inputs with Controls, see its events in Actions, and test its interactions in the browser without starting your whole app.
 
-## Run the example
+![Status Notice in Storybook: a Marionette View preview above Controls for its title, pending count, and acknowledgment button.](docs/images/status-notice-storybook.png)
+
+[Try the example](#try-the-example) · [Write a story](#write-a-story) · [Add to your app](#add-to-your-app) · [Compatibility](docs/compatibility.md) · [Testing](docs/testing.md) · [Contribute](#contribute)
+
+## Try the example
+
+Install Node.js 24.15.0 or newer and npm:
 
 ```sh
 git clone https://github.com/marionettejs/storybook.git
@@ -13,21 +19,53 @@ npm ci
 npm run storybook
 ```
 
-Open the address printed by Storybook. The Draft Editor demonstrates Controls, Actions, and independent copies in Docs. For the Chromium integration suite, run `npm exec -- playwright install chromium`, then `npm test`.
+Open the URL printed by Storybook. In **Draft Editor**, type a draft and then change its title in Controls. Your draft should stay put. Save to see the event in Actions, or switch stories to see a fresh View. **Status Notice** shows child Views, Docs, and an interaction test.
 
-## Try it in your app
+## Write a story
 
-Read the [framework install and story guide](package/README.md) for a local tarball install and copyable configuration. The open-source package, example, and browser tests are kept together; no changes to Marionette core are required.
+A story creates an ordinary Marionette View. It can also define how new args update that same View, instead of creating a new one on every Controls change.
 
+```js
+import { View } from 'marionette';
+import { marionetteStory } from 'storybook-framework-marionette-vite';
 
-See the [compatibility checklist](docs/compatibility.md) for the working Storybook 11 features and the alpha’s limits.
+const NoticeView = View.extend({
+  tagName: 'p',
+  template: () => '',
+  initialize({ title }) {
+    this.title = title;
+  },
+  onRender() {
+    this.el.textContent = this.title;
+  },
+  setTitle(title) {
+    this.title = title;
+    this.el.textContent = title;
+  },
+});
 
-## Verify the packaged framework
+export default {
+  title: 'Examples/Notice',
+  argTypes: { title: { control: 'text' } },
+  render: marionetteStory({
+    create: ({ title }) => new NoticeView({ title }),
+    update: (view, { title }) => view.setTitle(title),
+  }),
+};
 
-```sh
-npm ci
-npm exec -- playwright install chromium
-npm run test:packed
+export const Default = { args: { title: 'Ready for review' } };
 ```
 
-This packs the framework into a temporary directory, installs that exact tarball into a fresh consumer outside the workspace, checks its runtime import and TypeScript declarations, and runs the example's Playwright and Storybook Vitest suites. CI uses the same command. On a fresh Linux host, use `npm exec -- playwright install --with-deps chromium` to install the browser's OS dependencies too. Use `npm test` for a faster check while editing the workspace.
+Storybook uses its HTML renderer and Vite; Marionette Regions mount and destroy the Views. The [full Status Notice example](example/status-notice.stories.js) shows CSF 4, Docs, and browser tests. The [Draft Editor](example/draft-editor.stories.js) shows state preservation and Actions.
+
+## Add to your app
+
+This is a **source-only alpha**. It isn’t published to npm or available through Storybook’s automatic framework picker. The [getting-started guide](docs/getting-started.md) shows how to create a starter or install the locally packed framework into an existing Vite app. Check the [compatibility table](docs/compatibility.md) for tested versions and limits.
+
+## Contribute
+
+Use `npm test` for workspace checks or `npm run test:packed` to install and test the exact tarball in a clean consumer. Install the browser first with `npm exec -- playwright install chromium` (add `--with-deps` on a fresh Linux host). CI runs the packed check, including types, browser interactions, Storybook’s Vitest addon, and MCP.
+
+See the [testing guide](docs/testing.md) for browser and portable-story recipes, the [demo and pilot guide](docs/pilot.md) for release-preview artifacts, and the [release runbook](docs/releasing.md) for package verification.
+
+See the [adoption roadmap](https://github.com/marionettejs/storybook/issues/9) for the current priorities.

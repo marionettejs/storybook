@@ -13,6 +13,8 @@
 .draft-editor p { margin-bottom: 0; }
 
 .story-card {
+  max-width: 38rem;
+  font: 1rem/1.5 system-ui, sans-serif;
   border: 1px solid #a9b6c4;
   border-radius: .5rem;
   padding: 1rem;
@@ -27,8 +29,11 @@
 .status-notice {
   background: #fff;
   border-inline-start: .35rem solid currentColor;
-  padding-inline: .85rem;
+  padding: .25rem .85rem .65rem;
 }
+
+.status-notice h2 { margin: 0 0 .25rem; font-size: 1.35rem; }
+.status-notice button { margin-top: .5rem; padding: .25rem .65rem; font: inherit; }
 
 .status-notice[data-tone='warning'] {
   color: #a35202;
