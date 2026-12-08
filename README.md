@@ -26,16 +26,21 @@ Open the URL printed by Storybook. In **Draft Editor**, type a draft and then ch
 A story creates an ordinary Marionette View. It can also define how new args update that same View, instead of creating a new one on every Controls change.
 
 ```js
-import { Model } from '@mnjs/data';
 import { View } from 'marionette';
 import { marionetteStory } from 'storybook-framework-marionette-vite';
 
 const NoticeView = View.extend({
   tagName: 'p',
   template: () => '',
-  modelEvents: { 'change:title': 'onRender' },
+  initialize({ title }) {
+    this.title = title;
+  },
   onRender() {
-    this.el.textContent = this.model.get('title');
+    this.el.textContent = this.title;
+  },
+  setTitle(title) {
+    this.title = title;
+    this.el.textContent = title;
   },
 });
 
@@ -43,8 +48,8 @@ export default {
   title: 'Examples/Notice',
   argTypes: { title: { control: 'text' } },
   render: marionetteStory({
-    create: ({ title }) => new NoticeView({ model: new Model({ title }) }),
-    update: (view, { title }) => view.model.set('title', title),
+    create: ({ title }) => new NoticeView({ title }),
+    update: (view, { title }) => view.setTitle(title),
   }),
 };
 
