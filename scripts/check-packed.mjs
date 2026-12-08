@@ -36,7 +36,7 @@ const current = {
   '@storybook/addon-vitest': '11.0.3',
   '@storybook/html-vite': '11.0.3',
   storybook: '11.0.3',
-  vite: '8.4.1',
+  vite: '8.4.2',
 };
 try {
   assert(['baseline', 'current'].includes(profile), `Unknown consumer profile: ${profile}`);
@@ -81,7 +81,7 @@ try {
 
   run(['install', '--no-audit', '--no-fund'], fixture);
   const installLock = JSON.parse(readFileSync(join(fixture, 'package-lock.json'), 'utf8'));
-  for (const name of ['storybook', '@storybook/html-vite', '@storybook/html', 'vite', 'marionette', 'playwright']) {
+  for (const name of ['storybook', '@storybook/html-vite', '@storybook/html', '@storybook/addon-docs', '@storybook/addon-mcp', '@storybook/addon-vitest', 'vite', 'marionette', 'playwright']) {
     assert.equal(installLock.packages[`node_modules/${name}`].version, consumer.devDependencies[name] ?? consumer.dependencies[name]);
   }
   assert.equal(installLock.packages[`node_modules/${packed.name}`].integrity, packed.integrity);

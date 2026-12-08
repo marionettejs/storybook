@@ -30,11 +30,11 @@
     "LICENSE"
   ],
   "peerDependencies": {
-    "@storybook/html-vite": "11.0.2 || 11.0.3",
-    "marionette": "5.2.0",
-    "storybook": "11.0.2 || 11.0.3",
-    "vite": "8.3.7 || 8.4.1",
-    "@storybook/html": "11.0.2 || 11.0.3",
+    "@storybook/html-vite": "~11.0.2",
+    "marionette": "~5.2.0",
+    "storybook": "~11.0.2",
+    "vite": "~8.3.7 || ~8.4.1",
+    "@storybook/html": "~11.0.2",
     "typescript": "^6.0.3"
   },
   "homepage": "https://github.com/marionettejs/storybook",

@@ -19,9 +19,9 @@ Node 24.15.0 is the minimum for the source alpha. Packed CI exercises Node 24 at
 | Packed CI profile | Node | Storybook and addons | Vite | Marionette |
 | --- | --- | --- | --- | --- |
 | Baseline (example pins) | 24.15.0 | 11.0.2 | 8.3.7 | 5.2.0 |
-| Current | Latest 26.x | 11.0.3 | 8.4.1 | 5.2.0 |
+| Current | Latest 26.x | 11.0.3 | 8.4.2 | 5.2.0 |
 
-Both jobs install the framework tarball into a fresh consumer outside the workspace. They check dependency resolutions, imports and declarations, then run a static build, Chromium interaction and MCP tests, and Storybook's Vitest tests. The matrix verifies these combinations, not every mix of the listed versions. Other versions are unverified; older Storybook majors are not supported.
+Both jobs install the framework tarball into a fresh consumer outside the workspace. They check dependency resolutions, imports and declarations, then run a static build, Chromium interaction and MCP tests, and Storybook's Vitest tests. The matrix verifies these combinations, not every mix of the listed versions. The npm peer ranges admit compatible patches on the 11.0 Storybook line (starting at 11.0.2), the Vite 8.3 and 8.4 lines (starting at 8.3.7 and 8.4.1), and Marionette 5.2. Only the rows above are verified in CI. New Storybook minor releases and prereleases are not automatically supported.
 
 With the repo installed and Chromium available, repeat the baseline with `npm run test:packed` on Node 24.15.0, or run `STORYBOOK_CONSUMER_PROFILE=current npm run test:packed` on Node 26. The [packed framework guide](../package/README.md) shows the baseline install; to move to the current profile, update the Storybook packages together and Vite to the version above, then rerun your build and story tests.
 
