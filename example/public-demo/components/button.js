@@ -1,22 +1,17 @@
+import { html } from '@mnjs/html';
+import HtmlDomApi from '@mnjs/html/marionette';
 import { View } from 'marionette';
-import { escapeText } from '../../demo-text.js';
 
 export const ButtonView = View.extend({
-  tagName: 'button',
-  className: 'demo-button',
-  attributes: { type: 'button' },
-  template: ({ label }) => escapeText(label),
-  events: { click: 'press' },
+  template: ({ label, variant, size, disabled }) => html`
+    <button type="button" class="demo-button"
+      data-variant=${variant} data-size=${size} ?disabled=${disabled}>${label}</button>
+  `,
+  ui: { button: 'button' },
+  events: { 'click @ui.button': 'press' },
 
   initialize(options) {
     this.templateContext = options;
-  },
-
-  onRender() {
-    const { variant, size, disabled } = this.templateContext;
-    this.el.dataset.variant = variant;
-    this.el.dataset.size = size;
-    this.el.disabled = disabled;
   },
 
   press() {
@@ -27,4 +22,4 @@ export const ButtonView = View.extend({
     this.templateContext = options;
     this.render();
   },
-});
+}).setDomApi(HtmlDomApi);

@@ -1,50 +1,50 @@
 import { DataApi, Model } from '@mnjs/data';
 import { View } from 'marionette';
-import { escapeText } from './demo-text.js';
+import { html } from '@mnjs/html';
+import HtmlDomApi from '@mnjs/html/marionette';
 
 export const NoticeHeading = View.extend({
   tagName: 'h2',
   modelEvents: { 'change:title': 'render' },
-  template: ({ title }) => escapeText(title),
-}).setDataApi(DataApi);
+  template: ({ title }) => html`${title}`,
+}).setDataApi(DataApi).setDomApi(HtmlDomApi);
 
 const NoticeTone = View.extend({
   tagName: 'p',
   attributes: { 'data-tone-label': '' },
   modelEvents: { 'change:tone': 'render' },
-  template: ({ tone }) => tone === 'warning' ? 'Warning' : 'Information',
-}).setDataApi(DataApi);
+  template: ({ tone }) => html`
+    <span data-tone=${tone === 'warning' ? 'warning' : 'info'}>${tone === 'warning' ? 'Warning' : 'Information'}</span>
+  `,
+}).setDataApi(DataApi).setDomApi(HtmlDomApi);
 
 const NoticePending = View.extend({
   tagName: 'strong',
   modelEvents: { 'change:pending': 'render' },
-  template: ({ pending }) => String(Number(pending) || 0),
-}).setDataApi(DataApi);
+  template: ({ pending }) => html`${Number(pending) || 0}`,
+}).setDataApi(DataApi).setDomApi(HtmlDomApi);
 
 const NoticeAcknowledgment = View.extend({
   tagName: 'output',
   attributes: { 'aria-label': 'Acknowledged' },
   modelEvents: { 'change:acknowledged': 'render' },
-  template: ({ acknowledged }) => acknowledged ? 'Yes' : 'No',
-}).setDataApi(DataApi);
+  template: ({ acknowledged }) => html`<span ?data-acknowledged=${acknowledged}>${acknowledged ? 'Yes' : 'No'}</span>`,
+}).setDataApi(DataApi).setDomApi(HtmlDomApi);
 
 export const NoticeActions = View.extend({
   triggers: { 'click @ui.acknowledge': 'acknowledge' },
   ui: { acknowledge: '[data-acknowledge]' },
-  template: () => '<button type="button" class="demo-button" data-acknowledge>Acknowledge</button>',
-  modelEvents: { 'change:allowAcknowledge': 'syncDisabled', 'change:acknowledged': 'syncDisabled' },
-  onRender() {
-    this.syncDisabled();
-  },
-  syncDisabled() {
-    this.getUI('acknowledge')[0].disabled = !this.model.get('allowAcknowledge') || this.model.get('acknowledged');
-  },
-});
+  template: ({ allowAcknowledge, acknowledged }) => html`
+    <button type="button" class="demo-button" data-acknowledge
+      ?disabled=${!allowAcknowledge || acknowledged}>Acknowledge</button>
+  `,
+  modelEvents: { 'change:allowAcknowledge': 'render', 'change:acknowledged': 'render' },
+}).setDataApi(DataApi).setDomApi(HtmlDomApi);
 
 export const StatusNotice = View.extend({
   tagName: 'article',
   className: 'status-notice',
-  template: () => `
+  template: () => html`
     <div class="notice-heading">
       <div data-tone></div>
       <div data-heading></div>
@@ -63,7 +63,6 @@ export const StatusNotice = View.extend({
     actions: '[data-actions]',
   },
   childViewEvents: { acknowledge: 'acknowledge' },
-  modelEvents: { 'change:tone': 'syncAppearance', 'change:acknowledged': 'syncAppearance' },
   onRender() {
     const { model } = this;
     this.showChildView('tone', new NoticeTone({ model }));
@@ -71,17 +70,12 @@ export const StatusNotice = View.extend({
     this.showChildView('pending', new NoticePending({ model }));
     this.showChildView('acknowledgment', new NoticeAcknowledgment({ model }));
     this.showChildView('actions', new NoticeActions({ model }));
-    this.syncAppearance();
-  },
-  syncAppearance() {
-    this.el.dataset.tone = this.model.get('tone') === 'warning' ? 'warning' : 'info';
-    this.el.toggleAttribute('data-acknowledged', this.model.get('acknowledged'));
   },
   acknowledge() {
     this.model.set('acknowledged', true);
     this.trigger('acknowledge');
   },
-});
+}).setDomApi(HtmlDomApi);
 
 export function createNotice({ onAcknowledge, ...attributes }) {
   const view = new StatusNotice({ model: new Model({ ...attributes, acknowledged: false }) });

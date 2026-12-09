@@ -1,3 +1,5 @@
+import { html } from '@mnjs/html';
+import HtmlDomApi from '@mnjs/html/marionette';
 import { View } from 'marionette';
 
 type ChoiceArgs = {
@@ -16,38 +18,35 @@ type ChoiceArgs = {
 /** A small Marionette View driven by typed Storybook args. */
 export class ChoicePanel extends View {
   private args: ChoiceArgs;
+  private selections = 0;
 
   constructor(args: ChoiceArgs) {
     super({
       className: 'choice-panel',
-      template: () => `
-        <h2></h2>
-        <p class="demo-hint">Selected items: <output data-count aria-label="Selected items"></output></p>
-        <button type="button" class="demo-button">Select option</button>
-        <p class="demo-result">Selections made here <output data-selections aria-label="Selections made here">0</output></p>
+      templateContext(this: ChoicePanel) {
+        return { ...this.args, selections: this.selections };
+      },
+      template: ({ heading, emphasis, enabled, selected, selections }: ChoiceArgs & { selections: number }) => html`
+        <h2 class=${emphasis === 'strong' ? 'choice-heading-strong' : 'choice-heading-quiet'}>${heading}</h2>
+        <p class="demo-hint">Selected items: <output aria-label="Selected items">${selected ?? 0}</output></p>
+        <button type="button" class="demo-button" ?disabled=${!enabled}>Select option</button>
+        <p class="demo-result">Selections made here <output aria-label="Selections made here">${selections}</output></p>
       `,
-      ui: { heading: 'h2', select: 'button', count: '[data-count]', selections: '[data-selections]' },
+      ui: { select: 'button' },
       triggers: { 'click @ui.select': 'select' },
     });
     this.args = args;
   }
 
-  onRender() {
-    this.updateArgs(this.args);
-  }
-
   updateArgs(args: ChoiceArgs) {
     this.args = args;
-    const heading = this.getUI('heading')![0] as HTMLHeadingElement;
-    heading.textContent = args.heading;
-    heading.style.fontWeight = args.emphasis === 'strong' ? 'bold' : 'normal';
-    (this.getUI('select')![0] as HTMLButtonElement).disabled = !args.enabled;
-    (this.getUI('count')![0] as HTMLOutputElement).value = String(args.selected ?? 0);
+    this.render();
   }
 
   onSelect() {
-    const count = this.getUI('selections')![0] as HTMLOutputElement;
-    count.value = String(Number(count.value) + 1);
+    this.selections += 1;
+    this.render();
     this.args.onSelect?.('option');
   }
 }
+ChoicePanel.setDomApi(HtmlDomApi);

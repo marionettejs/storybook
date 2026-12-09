@@ -12,6 +12,7 @@
     "test:build": "node --test test/storybook.smoke.mjs"
   },
   "dependencies": {
+    "@mnjs/html": "1.0.0",
     "marionette": "5.2.0"
   },
   "devDependencies": {

@@ -110,6 +110,7 @@ for (const [story, view, declaration, wiring] of [
     const implementation = frame.locator('pre:visible').filter({ hasText: declaration }).first();
     await expect(implementation).toBeVisible();
     await expect(implementation).toContainText('template');
+    await expect(implementation).toContainText("from '@mnjs/html'");
     await expect(implementation).not.toContainText('textContent');
     await expect(implementation).not.toContainText('innerHTML');
 
@@ -123,9 +124,16 @@ test('text Controls render as literal copy and do not replace the native button 
   const frame = page.frameLocator('#storybook-preview-iframe');
   const label = 'A <strong>literal</strong> & safe label';
   await page.goto(`${root}?path=/story/${buttonStory}`);
-  const oldButton = await frame.getByRole('button', { name: 'Continue' }).elementHandle();
-  await page.locator('#control-label').fill(label);
-  await expect(frame.getByRole('button', { name: label })).toBeVisible();
+  const button = frame.getByRole('button', { name: 'Continue' });
+  await button.press('Space');
+  await expect(button).toBeFocused();
+  const oldButton = await button.elementHandle();
+  // Update the manager's Control without moving focus away from the canvas.
+  await page.locator('#control-label').evaluate((input, next) => {
+    Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), 'value').set.call(input, next);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }, label);
+  await expect(frame.getByRole('button', { name: label })).toBeFocused();
   expect(await oldButton.evaluate(node => node.isConnected && !node.querySelector('strong'))).toBe(true);
 
   await page.goto(`${root}?path=/story/${draftStory}`);
@@ -243,11 +251,13 @@ test('Accordion uses native Enter and Space, keeps panel state on Controls updat
   await expect(shippingPanel.locator('..')).toHaveAttribute('id', await shipping.getAttribute('aria-controls'));
   await expect(returnsPanel.locator('..')).toHaveAttribute('id', await returns.getAttribute('aria-controls'));
 
+  const focusedRowButton = await returns.elementHandle();
   await returns.press('Enter');
   await expect(returns).toHaveAttribute('aria-expanded', 'true');
   await expect(shippingPanel).toBeHidden();
   await expect(returnsPanel).toBeVisible();
   await expect(returns).toBeFocused();
+  expect(await focusedRowButton.evaluate(el => el.ownerDocument.activeElement === el)).toBe(true);
 
   await page.getByRole('tab', { name: /^Controls/ }).click();
   await page.locator('#control-heading').fill('Order information');

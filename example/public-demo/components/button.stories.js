@@ -3,7 +3,6 @@ import { marionetteStory } from 'storybook-marionette-vite';
 import { ButtonPreview } from './button-preview.js';
 import implementation from './button.js?raw';
 import harness from './button-preview.js?raw';
-import textHelpers from '../../demo-text.js?raw';
 import { viewDocs } from '../view-docs.js';
 
 export default {
@@ -20,9 +19,7 @@ export default {
       'A native Button View emits a press event. The preview harness handles the activation counter separately.',
       `${implementation}
 // button-preview.js (demo harness)
-${harness}
-// demo-text.js
-${textHelpers}`,
+${harness}`,
       `import { Region } from 'marionette';
 import { ButtonView } from './button.js';
 

@@ -1,8 +1,9 @@
+import { html } from '@mnjs/html';
+import HtmlDomApi from '@mnjs/html/marionette';
 import { View } from 'marionette';
 
 export const CounterView = View.extend({
-  template: () => '<button type="button"></button>',
-
+  template: ({ label, count }) => html`<button type="button">${label}: ${count}</button>`,
   ui: { button: 'button' },
   events: { 'click @ui.button': 'increment' },
 
@@ -11,21 +12,17 @@ export const CounterView = View.extend({
     this.count = 0;
   },
 
-  onRender() {
-    this.updateButton();
+  templateContext() {
+    return { label: this.label, count: this.count };
   },
 
   setLabel(label) {
     this.label = label;
-    this.updateButton();
+    this.render();
   },
 
   increment() {
     this.count += 1;
-    this.updateButton();
+    this.render();
   },
-
-  updateButton() {
-    this.getUI('button')[0].textContent = `${this.label}: ${this.count}`;
-  },
-});
+}).setDomApi(HtmlDomApi);

@@ -10,6 +10,8 @@
   font: 1rem/1.5 system-ui, sans-serif;
 }
 .button-preview { max-width: 25rem; }
+.choice-heading-quiet { font-weight: 400; }
+.choice-heading-strong { font-weight: 700; }
 
 .draft-editor h2, .choice-panel h2, .status-notice h2, .button-preview h2, .demo-accordion h2, .notification-preferences h2 {
   margin: 0 0 .65rem;
@@ -122,7 +124,7 @@
   border-radius: .35rem;
   padding: .85rem;
 }
-.status-notice[data-tone='warning'] { --notice-accent: #8f430a; background: #fff4df; }
+.status-notice:has([data-tone='warning']) { --notice-accent: #8f430a; background: #fff4df; }
 .status-notice [data-tone-label] {
   margin: 0 0 .35rem;
   color: var(--notice-accent);
@@ -132,7 +134,7 @@
 }
 .status-notice [data-status] { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-bottom: .8rem; }
 .status-notice [data-status] output { font-weight: 700; }
-.status-notice[data-acknowledged] [data-status] output { color: #16633c; }
+.status-notice [data-status] [data-acknowledged] { color: #16633c; }
 
 .demo-overview-links {
   display: flex;

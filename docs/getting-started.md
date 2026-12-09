@@ -7,13 +7,14 @@ picker does not install it; configure it manually as shown below.
 ## Add Storybook to an existing app
 
 In your Vite app, install the beta and use these tested versions. Keep all
-Storybook packages on the same patch.
+Storybook packages on the same patch. The examples below use `@mnjs/html` for
+rendering; the framework itself doesn't require a particular template renderer.
 
 ```sh
 npm install --save-dev --save-exact storybook-marionette-vite@next \
   storybook@11.0.2 @storybook/html@11.0.2 @storybook/html-vite@11.0.2 \
   @storybook/addon-docs@11.0.2 vite@8.3.7
-npm install --save-exact marionette@5.2.0
+npm install --save-exact marionette@5.2.0 @mnjs/html@1.0.0
 ```
 
 Use this configuration in `.storybook/main.js` for an ESM JavaScript project, or use the same contents in `.storybook/main.ts` for TypeScript:
@@ -33,6 +34,8 @@ Add [the starter preview](../starter/template/.storybook/preview.js), or merge i
 Copy the [Counter View](../starter/template/src/counter.js) and [JavaScript story](../starter/template/src/counter.stories.js) into `src/`. For TypeScript, use the same pattern with a typed arg and View, for example:
 
 ```ts
+import { html } from '@mnjs/html';
+import HtmlDomApi from '@mnjs/html/marionette';
 import { View } from 'marionette';
 import { marionetteStory } from 'storybook-marionette-vite';
 
@@ -44,19 +47,19 @@ class MessageView extends View {
   title: string;
 
   constructor(title: string) {
-    super({ template: () => '' });
+    super({
+      templateContext(this: MessageView) { return { title: this.title }; },
+      template: ({ title }: MessageArgs) => html`<p>${title}</p>`,
+    });
     this.title = title;
-  }
-
-  onRender() {
-    this.el.textContent = this.title;
   }
 
   setTitle(title: string) {
     this.title = title;
-    if (this.isRendered()) this.el.textContent = title;
+    this.render();
   }
 }
+MessageView.setDomApi(HtmlDomApi);
 
 export default {
   title: 'Examples/Message',

@@ -1,3 +1,5 @@
+import { html } from '@mnjs/html';
+import HtmlDomApi from '@mnjs/html/marionette';
 import { DataApi, Model } from '@mnjs/data';
 import { Radio, View } from 'marionette';
 import { TextHeading } from './demo-text.js';
@@ -9,21 +11,24 @@ const SaveStatus = View.extend({
   className: 'demo-result',
   attributes: { role: 'status', 'data-save-status': '' },
   modelEvents: { 'change:saved': 'render' },
-  template: ({ saved }) => saved ? 'Draft save confirmed.' : '',
-}).setDataApi(DataApi);
+  template: ({ saved }) => html`${saved ? 'Draft save confirmed.' : ''}`,
+}).setDataApi(DataApi).setDomApi(HtmlDomApi);
 
 const RefreshCount = View.extend({
   tagName: 'output',
   attributes: { 'aria-label': 'Refreshes received' },
   modelEvents: { 'change:refreshes': 'render' },
-  template: ({ refreshes }) => String(refreshes),
-}).setDataApi(DataApi);
+  template: ({ refreshes }) => html`${refreshes}`,
+}).setDataApi(DataApi).setDomApi(HtmlDomApi);
 
 export const DraftEditor = View.extend({
   className: 'draft-editor',
-  template: () => `
+  templateContext() {
+    return { initialDraft: this.initialDraft };
+  },
+  template: ({ initialDraft }) => html`
     <div data-title></div>
-    <label>Draft <textarea rows="3"></textarea></label>
+    <label>Draft <textarea rows="3" .value=${initialDraft}></textarea></label>
     <div class="demo-actions">
       <button type="button" class="demo-button" data-save>Save draft</button>
       <button type="button" class="demo-button" data-variant="secondary" data-notify>Send refresh signal</button>
@@ -49,7 +54,6 @@ export const DraftEditor = View.extend({
     this.showChildView('title', new TextHeading({ title: this.title }));
     this.showChildView('feedback', new SaveStatus({ model: this.feedback }));
     this.showChildView('refreshes', new RefreshCount({ model: this.feedback }));
-    this.getUI('draft')[0].value = this.initialDraft;
   },
 
   onAttach() {
@@ -81,4 +85,4 @@ export const DraftEditor = View.extend({
   onRefresh() {
     this.feedback.set('refreshes', this.feedback.get('refreshes') + 1);
   },
-});
+}).setDomApi(HtmlDomApi);

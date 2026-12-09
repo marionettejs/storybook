@@ -20,7 +20,7 @@ export default {
   }),
   parameters: {
     docs: viewDocs(
-      'Two Regions own the accordion items. The parent keeps track of the open section; native buttons handle keyboard activation.',
+      'A Region owns the CollectionView; the CollectionView owns each disclosure row. The parent tracks the open section, and native buttons handle keyboard activation.',
       `${implementation}
 // demo-text.js
 ${textHelpers}`,
