@@ -35,12 +35,13 @@ point before constructing any Views. It requires `@mnjs/html` and `@mnjs/data`.
 
 ```js
 // setup.js
-import { DataApi } from '@mnjs/data';
+import { DataApi, StateApi } from '@mnjs/data';
 import HtmlDomApi from '@mnjs/html/marionette';
-import { setDataApi, setDomApi } from 'marionette';
+import { setDataApi, setDomApi, setStateApi } from 'marionette';
 
 setDataApi(DataApi);
 setDomApi(HtmlDomApi);
+setStateApi(StateApi);
 ```
 
 [Framework documentation](https://github.com/marionettejs/storybook#readme) · [npm package](https://www.npmjs.com/package/storybook-marionette-vite)

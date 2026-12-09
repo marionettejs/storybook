@@ -45,10 +45,10 @@ setDomApi(HtmlDomApi);
 
 For examples built on `@mnjs/data` Models or Collections, install
 `@mnjs/data@5.2.0` as well, then call `setDataApi(DataApi)` in that same module,
-with `setDataApi` from `marionette` and `DataApi` from `@mnjs/data`. The
-[demo setup](../example/.storybook/setup.js) shows both calls. For standalone
-use, import that setup in the app entry point before constructing Views,
-instead of configuring each example class.
+with `setDataApi` from `marionette` and `DataApi` from `@mnjs/data`. For examples that observe owned or borrowed state, also call
+`setStateApi(StateApi)`, with `StateApi` from `@mnjs/data`. The
+[demo setup](../example/.storybook/setup.js) shows all three calls. For standalone
+use, import the setup at the app entry point before constructing Views.
 
 Keep your app’s Vite config rather than copying one into `.storybook`.
 Storybook's Vite builder loads the project config; use Storybook’s [`viteFinal`

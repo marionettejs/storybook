@@ -20,7 +20,7 @@ export default {
   }),
   parameters: {
     docs: viewDocs(
-      'A Region owns the CollectionView; the CollectionView owns each disclosure row. The list owns the selected section, and native buttons handle keyboard activation.',
+      'A Region owns the CollectionView; the CollectionView owns each disclosure row. The list owns the selected section as observable state. Rows borrow that state, and native buttons handle keyboard activation.',
       `${implementation}
 // demo-text.js
 ${textHelpers}`,

@@ -29,7 +29,7 @@ test('the project site opens its introduction and story links leave the Docs ifr
   await expect(page).toHaveURL(/path=\/docs\/start-here--docs/);
   await expect(frame.getByRole('heading', { name: 'Marionette Storybook' })).toBeVisible();
   await expect(frame.getByRole('heading', { name: 'Configure Marionette once' })).toBeVisible();
-  await expect(frame.locator('pre:visible').filter({ hasText: 'setDomApi(HtmlDomApi);' }).first()).toBeVisible();
+  await expect(frame.locator('pre:visible').filter({ hasText: 'setDomApi(HtmlDomApi);' }).first()).toContainText('setStateApi(StateApi);');
   await pressWithPointer(page, frame.getByRole('link', { name: 'Try Notification Preferences' }));
   await expect(page).toHaveURL(/path=\/story\/examples-notification-preferences--default/);
   await expect(frame.getByRole('checkbox', { name: 'Include a short summary' })).toBeVisible();
@@ -111,6 +111,11 @@ for (const [story, view, declaration, wiring] of [
     await expect(implementation).not.toContainText('innerHTML');
     await expect(implementation).not.toContainText('setDomApi');
     await expect(implementation).not.toContainText('setDataApi');
+    await expect(implementation).not.toContainText('setStateApi');
+    if (view === 'AccordionView') {
+      await expect(implementation).toContainText('createState(');
+      await expect(implementation).toContainText('stateEvents:');
+    }
 
     await page.goto(`${root}?path=/story/${story}`);
     await page.getByRole('tab', { name: 'Code', exact: true }).click();

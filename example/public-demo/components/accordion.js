@@ -15,7 +15,7 @@ const AccordionItem = View.extend({
       label: this.label,
       text: this.text,
       panelId: `${this.cid}-panel`,
-      open: this.model.get('openId') === this.section,
+      open: this.getState().get('openId') === this.section,
     };
   },
   template: ({ label, text, panelId, open }) => html`
@@ -24,34 +24,35 @@ const AccordionItem = View.extend({
   `,
   ui: { button: 'button' },
   triggers: { 'click @ui.button': 'toggle' },
-  modelEvents: { 'change:openId': 'render' },
+  stateEvents: { 'change:openId': 'render' },
 });
 
 const AccordionItems = CollectionView.extend({
   childViewEvents: { toggle: 'toggleSection' },
 
-  initialize({ initialOpen }) {
-    this.selection = new Model({ openId: initialOpen });
+  createState({ initialOpen }) {
+    return new Model({ openId: initialOpen });
   },
 
   onRender() {
+    const state = this.getState();
     this.addChildView(new AccordionItem({
-      model: this.selection, section: 'shipping', label: 'Shipping',
+      state, section: 'shipping', label: 'Shipping',
       text: 'Orders ship in two business days. Tracking is sent when the order leaves.',
     }));
     this.addChildView(new AccordionItem({
-      model: this.selection, section: 'returns', label: 'Returns',
+      state, section: 'returns', label: 'Returns',
       text: 'Unused items can be returned within 30 days of delivery.',
     }));
   },
 
-  toggleSection({ section }) {
-    const expanded = this.selection.get('openId') !== section;
-    this.selection.set('openId', expanded ? section : null);
+  toggleSection(item) {
+    const { section } = item;
+    const state = this.getState();
+    const expanded = state.get('openId') !== section;
+    state.set('openId', expanded ? section : null);
     this.trigger('section:toggle', { section, expanded });
   },
-
-  onDestroy() { this.selection.destroy(); },
 });
 
 export const AccordionView = View.extend({
