@@ -1,0 +1,18 @@
+example/.storybook/preview.css
+  h_0f06c286dda36f 214,261
+example/public-demo/components/notification-preferences.ts
+  h_0f06c286dda36f 1,15-51,55-56,59,61,64,71,74-75,77,79,83-85,88-90,97-98,101-104
+example/public-demo/public-demo.spec.js
+  h_0f06c286dda36f 268,270-275,277-278,280-281,286,289,292-293,308-309
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "eec5f9dba631b4855fac310ef1795e5982a52a67",
+  "prompts": {},
+  "humans": {
+    "h_0f06c286dda36f": {
+      "author": "Paul Falgout <paul.falgout@roundingwell.com>"
+    }
+  }
+}
