@@ -1,0 +1,18 @@
+example/portable-testing/abort.browser.js
+  h_0f06c286dda36f 1-115
+example/test/storybook.spec.js
+  h_0f06c286dda36f 49-65
+package/index.js
+  h_0f06c286dda36f 49-50,56-66,68-71,73,75,96-98,102,115
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a5043dce4969c6713abdc7bf5ad121b1d4f1f9df",
+  "prompts": {},
+  "humans": {
+    "h_0f06c286dda36f": {
+      "author": "Paul Falgout <paul.falgout@roundingwell.com>"
+    }
+  }
+}
