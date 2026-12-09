@@ -4,7 +4,8 @@ const root = '/storybook/';
 const draftStory = 'examples-draft-editor--blank';
 const noticeStory = 'examples-status-notice--interaction';
 const docsStory = 'examples-draft-editor--docs';
-const choiceStory = 'examples-typed-choice--default';
+const preferencesId = 'examples-notification-preferences';
+const preferencesStory = `${preferencesId}--default`;
 const overview = 'start-here--docs';
 const buttonStory = 'components-button--default';
 const accordionStory = 'components-accordion--default';
@@ -13,13 +14,13 @@ test('only curated stories are included in the public artifact', async ({ reques
   const response = await request.get(`${root}index.json`);
   expect(response.ok()).toBe(true);
   const { entries } = await response.json();
-  expect(Object.keys(entries)).toEqual(expect.arrayContaining([draftStory, noticeStory, docsStory, choiceStory, overview, buttonStory, accordionStory]));
+  expect(Object.keys(entries)).toEqual(expect.arrayContaining([draftStory, noticeStory, docsStory, preferencesStory, overview, buttonStory, accordionStory]));
   expect([...new Set(Object.values(entries).map(({ title }) => title))].sort()).toEqual([
     'Components/Accordion',
     'Components/Button',
     'Integration Examples/Draft Editor',
+    'Integration Examples/Notification Preferences',
     'Integration Examples/Status Notice',
-    'Integration Examples/Typed Choice',
     'Start here',
   ]);
 });
@@ -80,7 +81,6 @@ test('the public links render under a project-site prefix', async ({ page }) => 
 for (const [story, ctor, event] of [
   [draftStory, 'DraftEditor', "view.on('save'"],
   [noticeStory, 'StatusNotice', "view.on('acknowledge'"],
-  [choiceStory, 'ChoicePanel', 'onSelect:'],
   [buttonStory, 'ButtonView', "button.on('press'"],
   [accordionStory, 'AccordionView', "accordion.on('toggle'"],
 ]) {
@@ -222,7 +222,7 @@ test('Accordion uses native Enter and Space, keeps panel state on Controls updat
   expect(await oldReturns.evaluate(node => node.isConnected)).toBe(false);
 });
 
-test('Draft Editor, Status Notice and Typed Choice respond visibly and emit the expected events', async ({ page }) => {
+test('Draft Editor and Status Notice respond visibly and emit the expected events', async ({ page }) => {
   const frame = page.frameLocator('#storybook-preview-iframe');
 
   await page.goto(`${root}?path=/story/${draftStory}`);
@@ -246,19 +246,58 @@ test('Draft Editor, Status Notice and Typed Choice respond visibly and emit the 
   await page.getByRole('tab', { name: /^Actions/ }).click();
   await expect(page.getByRole('treeitem', { name: /onAcknowledge/ })).toBeVisible();
 
-  await page.goto(`${root}?path=/story/${choiceStory}`);
-  const count = frame.getByRole('status', { name: 'Selections made here' });
-  const select = frame.getByRole('button', { name: 'Select option' });
-  await expect(count).toHaveText('0');
-  await pressWithPointer(page, select);
-  await expect(count).toHaveText('1');
-  await expect(frame.getByRole('status', { name: 'Selected items' })).toHaveText('2');
+
+});
+
+test('Notification Preferences renders inferred controls and preserves a local checkbox', async ({ page, request }) => {
+  const response = await request.get(`${root}services/core/docgen/${preferencesId}.json`);
+  expect(response.ok()).toBe(true);
+  const { components } = await response.json();
+  const { argTypes } = components[preferencesId];
+  expect(argTypes.enabled.type.name).toBe('boolean');
+  expect(argTypes.channel.type).toMatchObject({ name: 'enum', value: ['email', 'in-app'] });
+  expect(argTypes.frequency.type).toMatchObject({ name: 'enum', value: ['daily', 'weekly'] });
+
+  await page.goto(`${root}?path=/story/${preferencesStory}`);
+  const frame = page.frameLocator('#storybook-preview-iframe');
+  const preview = frame.getByRole('status', { name: 'Delivery preview' });
+  const summary = frame.getByRole('checkbox', { name: 'Include a short summary' });
+  await expect(preview).toHaveText('A weekly email would arrive in your inbox. No summary included.');
+  await summary.press('Space');
+  await expect(summary).toBeChecked();
+  await expect(preview).toContainText('Includes a short summary.');
+  await page.getByRole('radio', { name: 'in-app', exact: true }).check();
+  await page.getByRole('radio', { name: 'daily', exact: true }).check();
+  await expect(preview).toHaveText('A daily notification would appear in your in-app inbox. Includes a short summary.');
+  await expect(summary).toBeChecked();
+
+  const enabled = page.locator('label[for=control-enabled]');
+  await enabled.click();
+  await expect(preview).toContainText('Notifications are paused.');
+  await expect(summary).toBeDisabled();
+  await enabled.click();
+  await expect(summary).toBeEnabled();
+  await expect(summary).toBeChecked();
   await page.getByRole('tab', { name: /^Actions/ }).click();
-  await expect(page.getByRole('treeitem', { name: /onSelect:.*option/ })).toBeVisible();
-  await page.getByRole('tab', { name: /^Controls/ }).click();
-  await page.locator('label[for=control-enabled]').click();
-  await expect(select).toBeDisabled();
-  await expect(count).toHaveText('1');
+  await expect(page.getByRole('treeitem', { name: /onSummaryChange:.*true/ })).toBeVisible();
+});
+
+test('Notification Preferences exposes the actual View in Show code and separate mount usage', async ({ page }) => {
+  const frame = page.frameLocator('#storybook-preview-iframe');
+  await page.goto(`${root}?path=/docs/${preferencesId}--docs`);
+  await expect(frame.getByRole('heading', { name: 'Mount the View' })).toBeVisible();
+  await expect(frame.locator('pre:visible').filter({ hasText: 'region.show(preferences);' }).first()).toBeVisible();
+  await frame.getByRole('switch', { name: /Show code/i }).first().click();
+  const implementation = frame.locator('pre:visible').filter({ hasText: 'class NotificationPreferences extends View' }).first();
+  await expect(implementation).toBeVisible();
+  await expect(implementation).toContainText('type Preferences =');
+  await expect(implementation).toContainText('onChangeSummary()');
+
+  await page.goto(`${root}?path=/story/${preferencesStory}`);
+  await page.getByRole('tab', { name: 'Code', exact: true }).click();
+  const panel = page.getByRole('tabpanel');
+  await expect(panel).toContainText('type Preferences =');
+  await expect(panel).toContainText('class NotificationPreferences extends View');
 });
 
 test('Accordion shows pointer states and a keyboard focus ring', async ({ page }) => {
@@ -299,12 +338,19 @@ test.describe('mobile', () => {
 
     await page.goto(`${root}?path=/story/${noticeStory}`);
     await expect(frame.getByRole('status', { name: 'Acknowledged' })).toHaveText('Yes');
-    await page.goto(`${root}?path=/story/${choiceStory}`);
-    await expect(frame.getByRole('status', { name: 'Selected items' })).toHaveText('2');
-    const option = frame.getByRole('button', { name: 'Select option' });
-    expect((await option.boundingBox()).height).toBeGreaterThanOrEqual(44);
-    await option.tap();
-    await expect(frame.getByRole('status', { name: 'Selections made here' })).toHaveText('1');
+    await page.goto(`${root}?path=/story/${preferencesStory}`);
+    const summary = frame.getByRole('checkbox', { name: 'Include a short summary' });
+    const summaryLabel = frame.locator('.preferences-summary');
+    expect((await summaryLabel.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await summaryLabel.tap();
+    await expect(summary).toBeChecked();
+    await expect(frame.getByRole('status', { name: 'Delivery preview' })).toContainText('Includes a short summary.');
+    await page.getByRole('button', { name: 'Open addon panel' }).tap();
+    await page.getByRole('radio', { name: 'in-app', exact: true }).check();
+    await page.getByRole('button', { name: 'Close addon panel' }).tap();
+    await expect(summary).toBeChecked();
+    await expect(frame.getByRole('status', { name: 'Delivery preview' })).toContainText('in-app inbox');
+
     await page.goto(`${root}?path=/story/${buttonStory}`);
     const button = frame.getByRole('button', { name: 'Continue' });
     expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);

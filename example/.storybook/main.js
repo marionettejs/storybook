@@ -12,7 +12,7 @@ export default defineMain({
       '../public-demo/components/accordion.stories.js',
       '../draft-editor.stories.js',
       '../status-notice.stories.js',
-      '../docgen/choice.stories.ts',
+      '../public-demo/components/notification-preferences.stories.ts',
     ]
     : ['../*.stories.js', '../docgen/*.stories.ts'],
   addons: ['@storybook/addon-docs', '@storybook/addon-mcp', '@storybook/addon-vitest'],

@@ -1,4 +1,4 @@
-.draft-editor, .choice-panel, .story-card, .button-preview, .demo-accordion {
+.draft-editor, .choice-panel, .story-card, .button-preview, .demo-accordion, .notification-preferences {
   box-sizing: border-box;
   width: 100%;
   max-width: 34rem;
@@ -11,7 +11,7 @@
 }
 .button-preview { max-width: 25rem; }
 
-.draft-editor h2, .choice-panel h2, .status-notice h2, .button-preview h2, .demo-accordion h2 {
+.draft-editor h2, .choice-panel h2, .status-notice h2, .button-preview h2, .demo-accordion h2, .notification-preferences h2 {
   margin: 0 0 .65rem;
   font-size: 1.3rem;
   line-height: 1.3;
@@ -190,4 +190,75 @@
 .sbdocs-content :has(> .docblock-argstable) {
   max-width: 100%;
   overflow-x: auto;
+}
+
+
+.notification-preferences { max-width: 30rem; }
+.preferences-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .25rem .75rem;
+  margin-bottom: .5rem;
+}
+.preferences-heading h2 { margin: 0; }
+.preferences-heading [data-delivery-state] {
+  padding: .2rem .55rem;
+  border-radius: .35rem;
+  background: #e5f3eb;
+  color: #16633c;
+  font-size: .8rem;
+  font-weight: 700;
+}
+.notification-preferences[data-paused] [data-delivery-state] {
+  background: #edf2f8;
+  color: #465c78;
+}
+.preferences-delivery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  gap: .5rem;
+  margin: 0 0 .75rem;
+}
+.preferences-delivery > div {
+  padding: .55rem .75rem;
+  border: 1px solid #dce5f1;
+  border-radius: .45rem;
+}
+.preferences-delivery dt { color: #465c78; font-size: .85rem; }
+.preferences-delivery dd { margin: 0; font-weight: 700; }
+.preferences-summary {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 2.75rem;
+  padding: .5rem .65rem;
+  border-radius: .45rem;
+  cursor: pointer;
+}
+.preferences-summary input {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  margin: 0;
+  flex: none;
+  accent-color: #2256a6;
+}
+.preferences-summary:has(:focus-visible) { outline: 2px solid #2256a6; outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .preferences-summary:not(:has(:disabled)):hover { background: #eef5ff; }
+}
+.preferences-summary:has(:disabled) { color: #465c78; cursor: not-allowed; }
+.preferences-message {
+  margin-top: .75rem;
+  padding: .65rem .75rem;
+  border-inline-start: .25rem solid #2256a6;
+  border-radius: .35rem;
+  background: #eef5ff;
+}
+.preferences-message p { margin: .15rem 0 0; }
+.notification-preferences[data-paused] .preferences-message {
+  border-color: #8698b0;
+  background: #f6f8fc;
 }
