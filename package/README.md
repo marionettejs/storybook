@@ -9,18 +9,18 @@ Use Node 24.15.0 or later. Keep the Storybook packages on the same patch; see th
 Once the beta is available on npm, install it explicitly with this tested baseline:
 
 ```sh
-npm install --save-dev storybook-framework-marionette-vite@11.0.0-beta.0 storybook@11.0.2 @storybook/html@11.0.2 @storybook/html-vite@11.0.2 @storybook/addon-docs@11.0.2 vite@8.3.7
+npm install --save-dev storybook-marionette-vite@11.0.0-beta.0 storybook@11.0.2 @storybook/html@11.0.2 @storybook/html-vite@11.0.2 @storybook/addon-docs@11.0.2 vite@8.3.7
 npm install marionette@5.2.0
 ```
 
-For an unpublished checkout, run `npm pack --workspace package --ignore-scripts` in the framework repo and substitute the path to the resulting tarball for `storybook-framework-marionette-vite@11.0.0-beta.0`.
+For an unpublished checkout, run `npm pack --workspace package --ignore-scripts` in the framework repo and substitute the path to the resulting tarball for `storybook-marionette-vite@11.0.0-beta.0`.
 
 ```js
 // .storybook/main.js
-import { defineMain } from 'storybook-framework-marionette-vite/node';
+import { defineMain } from 'storybook-marionette-vite/node';
 
 export default defineMain({
-  framework: 'storybook-framework-marionette-vite',
+  framework: 'storybook-marionette-vite',
   stories: ['../src/**/*.stories.js'],
   addons: ['@storybook/addon-docs'],
 });
@@ -28,14 +28,14 @@ export default defineMain({
 
 ```js
 // .storybook/preview.js
-import { definePreview } from 'storybook-framework-marionette-vite';
+import { definePreview } from 'storybook-marionette-vite';
 
 export default definePreview({ addons: [] });
 ```
 
 ```js
 // src/message.stories.js
-import { marionetteStory } from 'storybook-framework-marionette-vite';
+import { marionetteStory } from 'storybook-marionette-vite';
 import preview from '../.storybook/preview.js';
 import { MessageView } from './message.js';
 
@@ -59,7 +59,7 @@ Run `npm exec -- storybook dev --port 6006` to open the workshop.
 ## Reuse a story in browser tests
 
 ```js
-import { composeStories } from 'storybook-framework-marionette-vite';
+import { composeStories } from 'storybook-marionette-vite';
 import * as stories from './message.stories.js';
 
 const { Default } = composeStories(stories);
@@ -87,7 +87,7 @@ npm install --save-dev typescript@6.0.3
 Enable `framework.options.docgen` as shown below. Include your `.stories.ts` files and put a View class with a typed first constructor parameter in `meta.component`. Typed functions with a first args parameter also work. For example:
 
 ```ts
-import { marionetteStory } from 'storybook-framework-marionette-vite';
+import { marionetteStory } from 'storybook-marionette-vite';
 import { ChoicePanel } from './choice.js';
 
 export default {
@@ -105,7 +105,7 @@ To opt in, set:
 
 ```js
 framework: {
-  name: 'storybook-framework-marionette-vite',
+  name: 'storybook-marionette-vite',
   options: { docgen: true },
 },
 ```

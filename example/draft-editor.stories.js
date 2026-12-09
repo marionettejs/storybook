@@ -1,7 +1,7 @@
 import { fn } from 'storybook/test';
 
 import { DraftEditor } from './draft-editor.js';
-import { marionetteStory, marionetteSource } from 'storybook-framework-marionette-vite';
+import { marionetteStory, marionetteSource } from 'storybook-marionette-vite';
 
 const editorStory = () => marionetteStory({
   create({ title, initialDraft, onSave }) {

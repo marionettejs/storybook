@@ -1,5 +1,5 @@
 import { expect } from 'storybook/test';
-import { marionetteStory } from 'storybook-framework-marionette-vite';
+import { marionetteStory } from 'storybook-marionette-vite';
 import { CounterView } from './counter.js';
 
 export default {

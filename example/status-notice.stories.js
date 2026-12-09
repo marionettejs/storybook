@@ -1,5 +1,5 @@
 import { expect, fn } from 'storybook/test';
-import { marionetteStory } from 'storybook-framework-marionette-vite';
+import { marionetteStory } from 'storybook-marionette-vite';
 
 import preview, { inWorkspace } from './.storybook/preview.js';
 import { NoticeActions, NoticeHeading, StatusNotice, createNotice, updateNotice } from './status-notice.js';

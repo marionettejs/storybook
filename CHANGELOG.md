@@ -2,7 +2,7 @@
 
 ## 11.0.0-beta.0 (unreleased)
 
-First public beta candidate for `storybook-framework-marionette-vite` on npm's
+First public beta candidate for `storybook-marionette-vite` on npm's
 `next` tag. There is no previous registry release to migrate from.
 
 - Write CSF 3 and CSF 4 stories for Marionette Views using Storybook's HTML

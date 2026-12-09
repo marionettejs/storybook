@@ -6,11 +6,9 @@ maintainer approval. Opening or merging a PR never publishes a package.
 
 ## Prepare the first release
 
-- Confirm the public npm name with the maintainers. The current candidate is
-  `storybook-framework-marionette-vite`; check its public registry record and
-  ownership before relying on it. A 404 is not a reservation or proof that the
-  account can publish. If the name changes, update the workspace dependency,
-  framework config and imports, docs, and lockfile together.
+- The framework publishes as `storybook-marionette-vite`. Check the public
+  registry record and confirm publishing access. A 404 is not a reservation
+  or proof that the account can publish.
 - Use Storybook's major for the corresponding framework release line. Start
   with a beta and use the `next` npm tag rather than declaring it stable.
   Advertise only the peer combinations verified in

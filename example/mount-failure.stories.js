@@ -1,5 +1,5 @@
 import { View } from 'marionette';
-import { marionetteStory } from 'storybook-framework-marionette-vite';
+import { marionetteStory } from 'storybook-marionette-vite';
 import { DraftEditor } from './draft-editor.js';
 export default { title: 'Examples/Mount Failure', tags: ['!autodocs', '!test'] };
 export const CreateFails = {

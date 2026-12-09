@@ -27,7 +27,7 @@ A story creates an ordinary Marionette View. It can also define how new args upd
 
 ```js
 import { View } from 'marionette';
-import { marionetteStory } from 'storybook-framework-marionette-vite';
+import { marionetteStory } from 'storybook-marionette-vite';
 
 const NoticeView = View.extend({
   tagName: 'p',

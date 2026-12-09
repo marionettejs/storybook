@@ -1,6 +1,6 @@
 import { View } from 'marionette';
 import { expect, fn } from 'storybook/test';
-import { composeStories, marionetteStory } from 'storybook-framework-marionette-vite';
+import { composeStories, marionetteStory } from 'storybook-marionette-vite';
 import * as draftStories from './draft-editor.stories.js';
 import * as noticeStories from './status-notice.stories.js';
 

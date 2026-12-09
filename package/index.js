@@ -3,7 +3,7 @@ import { Region } from 'marionette';
 export { composeStories, composeStory, definePreview, setProjectAnnotations } from './preview.js';
 
 const tag = 'marionette-vite-storybook-host';
-const hostType = Symbol.for('storybook-framework-marionette-vite.host');
+const hostType = Symbol.for('storybook-marionette-vite.host');
 
 // The browser tells us when each HTML story's host is actually inserted or
 // removed. In particular, Region.show must not run in the detached render callback.

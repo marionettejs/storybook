@@ -1,5 +1,5 @@
 import { expect, fn, userEvent, within } from 'storybook/test';
-import { composeStories } from 'storybook-framework-marionette-vite';
+import { composeStories } from 'storybook-marionette-vite';
 import { test } from 'vitest';
 
 import * as stories from '../draft-editor.stories.js';
