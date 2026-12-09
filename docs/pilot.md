@@ -36,6 +36,8 @@ npm exec -- playwright test --config public-demo/playwright.config.js
 
 The smoke test serves the artifact under `/storybook/`, as a project site would,
 rather than testing only the domain root. Neither artifact deploys a site.
+In the curated Docs, **Show code** reveals the actual View implementation;
+**Mount the View** shows standalone setup and event wiring separately.
 
 Verify these paths relative to the deployed demo directory before adding a link
 to the README:

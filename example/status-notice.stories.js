@@ -1,5 +1,8 @@
 import { expect, fn } from 'storybook/test';
 import { marionetteStory } from 'storybook-marionette-vite';
+import implementation from './status-notice.js?raw';
+import textHelpers from './demo-text.js?raw';
+import { viewDocs } from './public-demo/view-docs.js';
 
 import preview, { inWorkspace } from './.storybook/preview.js';
 import { NoticeActions, NoticeHeading, StatusNotice, createNotice, updateNotice } from './status-notice.js';
@@ -13,8 +16,7 @@ const defaultArgs = { title: 'Review queue', tone: 'info', pending: 3, allowAckn
 
 function noticeSource(overrides = {}) {
   const attrs = { ...defaultArgs, ...overrides, acknowledged: false };
-  return {
-    docs: { source: { code: `import { Model } from '@mnjs/data';
+  const usage = `import { Model } from '@mnjs/data';
 import { Region } from 'marionette';
 import { StatusNotice } from './status-notice.js';
 
@@ -23,7 +25,17 @@ const view = new StatusNotice({ model });
 view.on('acknowledge', () => console.log('Acknowledged'));
 
 const region = new Region({ el: '#app' });
-region.show(view);` } },
+region.show(view);`;
+  return {
+    docs: import.meta.env.STORYBOOK_PUBLIC_DEMO
+      ? viewDocs(
+        'Status Notice shares one model across its Region-owned Views. The acknowledgment event updates that model.',
+        `${implementation}
+// demo-text.js
+${textHelpers}`,
+        usage,
+      )
+      : { source: { code: usage } },
   };
 }
 

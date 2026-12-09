@@ -1,18 +1,22 @@
 import { View } from 'marionette';
+import { escapeText } from '../../demo-text.js';
 
 export const ButtonView = View.extend({
   tagName: 'button',
   className: 'demo-button',
   attributes: { type: 'button' },
-  template: () => '',
+  template: ({ label }) => escapeText(label),
   events: { click: 'press' },
 
   initialize(options) {
-    this.buttonArgs = options;
+    this.templateContext = options;
   },
 
   onRender() {
-    this.update(this.buttonArgs);
+    const { variant, size, disabled } = this.templateContext;
+    this.el.dataset.variant = variant;
+    this.el.dataset.size = size;
+    this.el.disabled = disabled;
   },
 
   press() {
@@ -20,10 +24,7 @@ export const ButtonView = View.extend({
   },
 
   update(options) {
-    this.buttonArgs = options;
-    this.el.textContent = options.label;
-    this.el.dataset.variant = options.variant;
-    this.el.dataset.size = options.size;
-    this.el.disabled = options.disabled;
+    this.templateContext = options;
+    this.render();
   },
 });

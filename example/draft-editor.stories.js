@@ -1,6 +1,9 @@
 import { fn } from 'storybook/test';
 
 import { DraftEditor } from './draft-editor.js';
+import implementation from './draft-editor.js?raw';
+import textHelpers from './demo-text.js?raw';
+import { viewDocs } from './public-demo/view-docs.js';
 import { marionetteStory, marionetteSource } from 'storybook-marionette-vite';
 
 const editorStory = () => marionetteStory({
@@ -25,8 +28,18 @@ const region = new Region({ el: '#app' });
 region.show(view);`;
 }
 
+const publicDocs = viewDocs(
+  'A Draft Editor keeps its textarea mounted while its heading and feedback render in separate Regions.',
+  `${implementation}
+// demo-text.js
+${textHelpers}`,
+  draftSource({ title: 'New draft', initialDraft: '' }),
+);
+
 export default {
-  ...marionetteSource(draftSource),
+  ...(import.meta.env.STORYBOOK_PUBLIC_DEMO
+    ? { parameters: { docs: publicDocs } }
+    : marionetteSource(draftSource)),
   title: 'Integration Examples/Draft Editor',
   id: 'examples-draft-editor',
   tags: ['autodocs'],
@@ -62,3 +75,8 @@ region.show(saved);`,
   },
   args: { ...prefilled, onSave: fn() },
 };
+
+// Keep the literal fixture available to the internal static story-docs extractor.
+if (import.meta.env.STORYBOOK_PUBLIC_DEMO) {
+  Prefilled.parameters.docs = publicDocs;
+}

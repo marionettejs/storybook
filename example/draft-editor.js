@@ -1,30 +1,38 @@
+import { DataApi, Model } from '@mnjs/data';
 import { Radio, View } from 'marionette';
+import { TextHeading } from './demo-text.js';
 
 const channel = Radio.channel('storybook-draft-editor');
 
+const SaveStatus = View.extend({
+  tagName: 'p',
+  className: 'demo-result',
+  attributes: { role: 'status', 'data-save-status': '' },
+  modelEvents: { 'change:saved': 'render' },
+  template: ({ saved }) => saved ? 'Draft save confirmed.' : '',
+}).setDataApi(DataApi);
+
+const RefreshCount = View.extend({
+  tagName: 'output',
+  attributes: { 'aria-label': 'Refreshes received' },
+  modelEvents: { 'change:refreshes': 'render' },
+  template: ({ refreshes }) => String(refreshes),
+}).setDataApi(DataApi);
+
 export const DraftEditor = View.extend({
   className: 'draft-editor',
-
   template: () => `
-    <h2 data-title></h2>
+    <div data-title></div>
     <label>Draft <textarea rows="3"></textarea></label>
     <div class="demo-actions">
       <button type="button" class="demo-button" data-save>Save draft</button>
       <button type="button" class="demo-button" data-variant="secondary" data-notify>Send refresh signal</button>
     </div>
-    <p class="demo-result" data-save-status role="status"></p>
-    <p class="demo-result">Refreshes received <output aria-label="Refreshes received">0</output></p>
+    <div data-feedback></div>
+    <p class="demo-result">Refreshes received <span data-refreshes></span></p>
   `,
-
-  ui: {
-    title: '[data-title]',
-    draft: 'textarea',
-    save: '[data-save]',
-    saveStatus: '[data-save-status]',
-    notify: '[data-notify]',
-    refreshes: 'output',
-  },
-
+  regions: { title: '[data-title]', feedback: '[data-feedback]', refreshes: '[data-refreshes]' },
+  ui: { draft: 'textarea', save: '[data-save]', notify: '[data-notify]' },
   events: {
     'click @ui.save': 'save',
     'input @ui.draft': 'clearSaveStatus',
@@ -34,10 +42,13 @@ export const DraftEditor = View.extend({
   initialize({ title, initialDraft }) {
     this.title = title;
     this.initialDraft = initialDraft;
+    this.feedback = new Model({ saved: false, refreshes: 0 });
   },
 
   onRender() {
-    this.setTitle(this.title);
+    this.showChildView('title', new TextHeading({ title: this.title }));
+    this.showChildView('feedback', new SaveStatus({ model: this.feedback }));
+    this.showChildView('refreshes', new RefreshCount({ model: this.feedback }));
     this.getUI('draft')[0].value = this.initialDraft;
   },
 
@@ -51,16 +62,16 @@ export const DraftEditor = View.extend({
 
   setTitle(title) {
     this.title = title;
-    this.getUI('title')[0].textContent = title;
+    this.getChildView('title').setTitle(title);
   },
 
   save() {
-    this.getUI('saveStatus')[0].textContent = 'Draft save confirmed.';
+    this.feedback.set('saved', true);
     this.trigger('save', this.getUI('draft')[0].value);
   },
 
   clearSaveStatus() {
-    this.getUI('saveStatus')[0].textContent = '';
+    this.feedback.set('saved', false);
   },
 
   notify() {
@@ -68,7 +79,6 @@ export const DraftEditor = View.extend({
   },
 
   onRefresh() {
-    const output = this.getUI('refreshes')[0];
-    output.value = Number(output.value) + 1;
+    this.feedback.set('refreshes', this.feedback.get('refreshes') + 1);
   },
 });

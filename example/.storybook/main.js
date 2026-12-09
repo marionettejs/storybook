@@ -15,6 +15,10 @@ export default defineMain({
       '../public-demo/components/notification-preferences.stories.ts',
     ]
     : ['../*.stories.js', '../docgen/*.stories.ts'],
+  viteFinal: config => ({
+    ...config,
+    define: { ...config.define, 'import.meta.env.STORYBOOK_PUBLIC_DEMO': JSON.stringify(publicDemo) },
+  }),
   addons: ['@storybook/addon-docs', '@storybook/addon-mcp', '@storybook/addon-vitest'],
   core: { disableTelemetry: true },
   framework: { name: 'storybook-marionette-vite', options: { docgen: true } },

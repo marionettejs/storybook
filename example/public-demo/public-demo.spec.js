@@ -78,21 +78,51 @@ test('the public links render under a project-site prefix', async ({ page }) => 
   await expect(frame.getByRole('textbox', { name: 'Draft' }).first()).toBeVisible();
 });
 
-for (const [story, ctor, event] of [
-  [draftStory, 'DraftEditor', "view.on('save'"],
-  [noticeStory, 'StatusNotice', "view.on('acknowledge'"],
-  [buttonStory, 'ButtonView', "button.on('press'"],
-  [accordionStory, 'AccordionView', "accordion.on('toggle'"],
+for (const [story, view, declaration, wiring] of [
+  [draftStory, 'DraftEditor', 'const DraftEditor = View.extend', 'region.show(view);'],
+  [noticeStory, 'StatusNotice', 'const StatusNotice = View.extend', 'region.show(view);'],
+  [buttonStory, 'ButtonView', 'const ButtonView = View.extend', 'region.show(button);'],
+  [accordionStory, 'AccordionView', 'const AccordionView = View.extend', 'region.show(accordion);'],
+  [preferencesStory, 'NotificationPreferences', 'class NotificationPreferences extends View', 'region.show(preferences);'],
 ]) {
-  test(`${ctor} shows runnable usage instead of adapter internals`, async ({ page }) => {
+  test(`${view} shows the real source and separate mount usage`, async ({ page }) => {
+    const frame = page.frameLocator('#storybook-preview-iframe');
+    const docs = story.replace(/--[^-]+$/, '--docs');
+    await page.goto(`${root}?path=/docs/${docs}`);
+    await expect(frame.getByRole('heading', { name: 'Mount the View' })).toBeVisible();
+    await expect(frame.locator('pre:visible').filter({ hasText: wiring }).first()).toBeVisible();
+
+    await frame.getByRole('switch', { name: /Show code/i }).first().click();
+    const implementation = frame.locator('pre:visible').filter({ hasText: declaration }).first();
+    await expect(implementation).toBeVisible();
+    await expect(implementation).toContainText('template');
+    await expect(implementation).not.toContainText('textContent');
+    await expect(implementation).not.toContainText('innerHTML');
+
     await page.goto(`${root}?path=/story/${story}`);
     await page.getByRole('tab', { name: 'Code', exact: true }).click();
-    const panel = page.getByRole('tabpanel');
-    await expect(panel).toContainText(`new ${ctor}(`);
-    await expect(panel).toContainText('new Region(');
-    await expect(panel).toContainText(event);
+    await expect(page.getByRole('tabpanel')).toContainText(declaration);
   });
 }
+
+test('text Controls render as literal copy and do not replace the native button or draft', async ({ page }) => {
+  const frame = page.frameLocator('#storybook-preview-iframe');
+  const label = 'A <strong>literal</strong> & safe label';
+  await page.goto(`${root}?path=/story/${buttonStory}`);
+  const oldButton = await frame.getByRole('button', { name: 'Continue' }).elementHandle();
+  await page.locator('#control-label').fill(label);
+  await expect(frame.getByRole('button', { name: label })).toBeVisible();
+  expect(await oldButton.evaluate(node => node.isConnected && !node.querySelector('strong'))).toBe(true);
+
+  await page.goto(`${root}?path=/story/${draftStory}`);
+  const draft = frame.getByRole('textbox', { name: 'Draft' });
+  await draft.fill('Keep this draft');
+  const oldDraft = await draft.elementHandle();
+  await page.locator('#control-title').fill(label);
+  await expect(frame.getByRole('heading', { name: label })).toBeVisible();
+  await expect(draft).toHaveValue('Keep this draft');
+  expect(await oldDraft.evaluate(node => node.isConnected)).toBe(true);
+});
 
 function luminance(rgb) {
   const channels = rgb.match(/\d+/g).slice(0, 3).map(value => Number(value) / 255)
@@ -293,26 +323,6 @@ test('Notification Preferences renders inferred controls and preserves a local c
   expect(await originalPreview.evaluate(node => node === node.ownerDocument.querySelector('.preferences-message [role=status]'))).toBe(true);
   await page.getByRole('tab', { name: /^Actions/ }).click();
   await expect(page.getByRole('treeitem', { name: /onSummaryChange:.*true/ })).toBeVisible();
-});
-
-test('Notification Preferences exposes the actual View in Show code and separate mount usage', async ({ page }) => {
-  const frame = page.frameLocator('#storybook-preview-iframe');
-  await page.goto(`${root}?path=/docs/${preferencesId}--docs`);
-  await expect(frame.getByRole('heading', { name: 'Mount the View' })).toBeVisible();
-  await expect(frame.locator('pre:visible').filter({ hasText: 'region.show(preferences);' }).first()).toBeVisible();
-  await frame.getByRole('switch', { name: /Show code/i }).first().click();
-  const implementation = frame.locator('pre:visible').filter({ hasText: 'class NotificationPreferences extends View' }).first();
-  await expect(implementation).toBeVisible();
-  await expect(implementation).toContainText('type Preferences =');
-  await expect(implementation).toContainText('onChangeSummary()');
-  await expect(implementation).toContainText('this.showChildView(');
-  await expect(implementation).not.toContainText('textContent');
-
-  await page.goto(`${root}?path=/story/${preferencesStory}`);
-  await page.getByRole('tab', { name: 'Code', exact: true }).click();
-  const panel = page.getByRole('tabpanel');
-  await expect(panel).toContainText('type Preferences =');
-  await expect(panel).toContainText('class NotificationPreferences extends View');
 });
 
 test('Accordion shows pointer states and a keyboard focus ring', async ({ page }) => {

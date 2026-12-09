@@ -1,21 +1,42 @@
+import { DataApi, Model } from '@mnjs/data';
 import { View } from 'marionette';
-import { Model } from '@mnjs/data';
+import { escapeText } from './demo-text.js';
 
 export const NoticeHeading = View.extend({
   tagName: 'h2',
-  template: () => '',
-  modelEvents: { 'change:title': 'onRender' },
-  onRender() {
-    this.el.textContent = this.model.get('title');
-  },
-});
+  modelEvents: { 'change:title': 'render' },
+  template: ({ title }) => escapeText(title),
+}).setDataApi(DataApi);
+
+const NoticeTone = View.extend({
+  tagName: 'p',
+  attributes: { 'data-tone-label': '' },
+  modelEvents: { 'change:tone': 'render' },
+  template: ({ tone }) => tone === 'warning' ? 'Warning' : 'Information',
+}).setDataApi(DataApi);
+
+const NoticePending = View.extend({
+  tagName: 'strong',
+  modelEvents: { 'change:pending': 'render' },
+  template: ({ pending }) => String(Number(pending) || 0),
+}).setDataApi(DataApi);
+
+const NoticeAcknowledgment = View.extend({
+  tagName: 'output',
+  attributes: { 'aria-label': 'Acknowledged' },
+  modelEvents: { 'change:acknowledged': 'render' },
+  template: ({ acknowledged }) => acknowledged ? 'Yes' : 'No',
+}).setDataApi(DataApi);
 
 export const NoticeActions = View.extend({
   triggers: { 'click @ui.acknowledge': 'acknowledge' },
   ui: { acknowledge: '[data-acknowledge]' },
   template: () => '<button type="button" class="demo-button" data-acknowledge>Acknowledge</button>',
-  modelEvents: { 'change:allowAcknowledge': 'onRender', 'change:acknowledged': 'onRender' },
+  modelEvents: { 'change:allowAcknowledge': 'syncDisabled', 'change:acknowledged': 'syncDisabled' },
   onRender() {
+    this.syncDisabled();
+  },
+  syncDisabled() {
     this.getUI('acknowledge')[0].disabled = !this.model.get('allowAcknowledge') || this.model.get('acknowledged');
   },
 });
@@ -25,36 +46,36 @@ export const StatusNotice = View.extend({
   className: 'status-notice',
   template: () => `
     <div class="notice-heading">
-      <p data-tone-label></p>
+      <div data-tone></div>
       <div data-heading></div>
     </div>
     <div data-status>
-      <div><span>Pending</span> <strong data-count></strong></div>
-      <div><span>Acknowledged</span> <output aria-label="Acknowledged">No</output></div>
+      <div><span>Pending</span> <span data-pending></span></div>
+      <div><span>Acknowledged</span> <span data-acknowledged-value></span></div>
     </div>
     <div data-actions></div>
   `,
-  regions: { heading: '[data-heading]', actions: '[data-actions]' },
-  ui: { count: '[data-count]', acknowledged: 'output', toneLabel: '[data-tone-label]' },
+  regions: {
+    tone: '[data-tone]',
+    heading: '[data-heading]',
+    pending: '[data-pending]',
+    acknowledgment: '[data-acknowledged-value]',
+    actions: '[data-actions]',
+  },
   childViewEvents: { acknowledge: 'acknowledge' },
-  modelEvents: {
-    'change:tone': 'updateStatus',
-    'change:pending': 'updateStatus',
-    'change:acknowledged': 'updateStatus',
-  },
+  modelEvents: { 'change:tone': 'syncAppearance', 'change:acknowledged': 'syncAppearance' },
   onRender() {
-    this.showChildView('heading', new NoticeHeading({ model: this.model }));
-    this.showChildView('actions', new NoticeActions({ model: this.model }));
-    this.updateStatus();
+    const { model } = this;
+    this.showChildView('tone', new NoticeTone({ model }));
+    this.showChildView('heading', new NoticeHeading({ model }));
+    this.showChildView('pending', new NoticePending({ model }));
+    this.showChildView('acknowledgment', new NoticeAcknowledgment({ model }));
+    this.showChildView('actions', new NoticeActions({ model }));
+    this.syncAppearance();
   },
-  updateStatus() {
-    const tone = this.model.get('tone');
-    const acknowledged = this.model.get('acknowledged');
-    this.el.dataset.tone = tone;
-    this.el.toggleAttribute('data-acknowledged', acknowledged);
-    this.getUI('toneLabel')[0].textContent = tone === 'warning' ? 'Warning' : 'Information';
-    this.getUI('count')[0].textContent = this.model.get('pending');
-    this.getUI('acknowledged')[0].value = acknowledged ? 'Yes' : 'No';
+  syncAppearance() {
+    this.el.dataset.tone = this.model.get('tone') === 'warning' ? 'warning' : 'info';
+    this.el.toggleAttribute('data-acknowledged', this.model.get('acknowledged'));
   },
   acknowledge() {
     this.model.set('acknowledged', true);

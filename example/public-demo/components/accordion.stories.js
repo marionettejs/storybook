@@ -1,6 +1,9 @@
 import { fn } from 'storybook/test';
-import { marionetteSource, marionetteStory } from 'storybook-marionette-vite';
+import { marionetteStory } from 'storybook-marionette-vite';
 import { AccordionView } from './accordion.js';
+import implementation from './accordion.js?raw';
+import textHelpers from '../../demo-text.js?raw';
+import { viewDocs } from '../view-docs.js';
 
 export default {
   title: 'Components/Accordion',
@@ -15,14 +18,22 @@ export default {
       view.setHeading(heading);
     },
   }),
-  ...marionetteSource(({ heading, initialOpen }) => `import { Region } from 'marionette';
+  parameters: {
+    docs: viewDocs(
+      'Two Regions own the accordion items. The parent keeps track of the open section; native buttons handle keyboard activation.',
+      `${implementation}
+// demo-text.js
+${textHelpers}`,
+      `import { Region } from 'marionette';
 import { AccordionView } from './accordion.js';
 
-const accordion = new AccordionView(${ JSON.stringify({ heading, initialOpen }, null, 2) });
+const accordion = new AccordionView({ heading: 'Delivery & returns', initialOpen: 'shipping' });
 accordion.on('toggle', ({ section, expanded }) => console.log(section, expanded));
 
 const region = new Region({ el: '#app' });
-region.show(accordion);`),
+region.show(accordion);`,
+    ),
+  },
   args: { heading: 'Delivery & returns', initialOpen: 'shipping', onToggle: fn() },
   argTypes: {
     initialOpen: { table: { disable: true } },
