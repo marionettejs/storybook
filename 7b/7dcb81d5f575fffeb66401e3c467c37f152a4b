@@ -1,0 +1,20 @@
+example/types.mts
+  h_0f06c286dda36f 3,25-26
+package-lock.json
+  h_0f06c286dda36f 3170-3172
+package/package.json
+  h_0f06c286dda36f 13-15,26-29
+scripts/check-packed.mjs
+  h_0f06c286dda36f 100-111
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7b7dcb81d5f575fffeb66401e3c467c37f152a4b",
+  "prompts": {},
+  "humans": {
+    "h_0f06c286dda36f": {
+      "author": "Paul Falgout <paul.falgout@roundingwell.com>"
+    }
+  }
+}
