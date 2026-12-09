@@ -1,0 +1,46 @@
+docs/pilot.md
+  h_0f06c286dda36f 26-27,42-44,54
+example/.storybook/main.js
+  h_0f06c286dda36f 9
+example/.storybook/manager.js
+  h_0f06c286dda36f 1-11
+example/.storybook/preview.css
+  h_0f06c286dda36f 1-9,13-18,20-60,64-65,67,71-75,77-79,81-86,88-93
+example/.storybook/preview.js
+  h_0f06c286dda36f 25
+example/docgen/choice.stories.ts
+  h_0f06c286dda36f 24-31
+example/docgen/choice.ts
+  h_0f06c286dda36f 22-23
+example/draft-editor.js
+  h_0f06c286dda36f 11-14
+example/draft-editor.stories.js
+  h_0f06c286dda36f 17-27,29,44-45,48-62
+example/public-demo/Overview.mdx
+  h_0f06c286dda36f 1-24
+example/public-demo/public-demo.spec.js
+  h_0f06c286dda36f 7-8,14,19,23-32,59-101
+example/status-notice.js
+  h_0f06c286dda36f 29-30
+example/status-notice.stories.js
+  h_0f06c286dda36f 12-29,37,39,55-56,58-60,65
+example/test/compatibility.spec.js
+  h_0f06c286dda36f 93
+example/test/mcp.spec.js
+  h_0f06c286dda36f 37-38,42-44
+example/test/source.spec.js
+  h_0f06c286dda36f 30-36
+example/test/storybook.spec.js
+  h_0f06c286dda36f 31,39,110
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "96fdea29f07805beb6e4c42e8a76d53677142fa5",
+  "prompts": {},
+  "humans": {
+    "h_0f06c286dda36f": {
+      "author": "Paul Falgout <paul.falgout@roundingwell.com>"
+    }
+  }
+}
