@@ -1,0 +1,58 @@
+AGENTS.md
+  h_0f06c286dda36f 25-29
+README.md
+  h_0f06c286dda36f 28-29,45
+docs/getting-started.md
+  h_0f06c286dda36f 32-56
+example/.storybook/preview.js
+  h_0f06c286dda36f 1
+example/.storybook/setup.js
+  h_0f06c286dda36f 1-6
+example/demo-text.js
+  h_0f06c286dda36f 16
+example/draft-editor.js
+  h_0f06c286dda36f 2,14,21,87
+example/mount-failure.stories.js
+  h_0f06c286dda36f 1,12,48
+example/portable-testing/abort.browser.js
+  h_0f06c286dda36f 2,27-36
+example/portable-testing/draft.browser.js
+  h_0f06c286dda36f 1
+example/portable.stories.js
+  h_0f06c286dda36f 10
+example/public-demo/Overview.mdx
+  h_0f06c286dda36f 31-46
+example/public-demo/components/accordion.js
+  h_0f06c286dda36f 1,23,28,60
+example/public-demo/components/button-preview.js
+  h_0f06c286dda36f 2,13,20,56
+example/public-demo/components/button.js
+  h_0f06c286dda36f 24
+example/public-demo/components/notification-preferences.stories.ts
+  h_0f06c286dda36f 18
+example/public-demo/components/notification-preferences.ts
+  h_0f06c286dda36f 1,36,53,69
+example/public-demo/public-demo.spec.js
+  h_0f06c286dda36f 33-34,118-119
+example/public-demo/view-docs.js
+  h_0f06c286dda36f 11
+example/status-notice.js
+  h_0f06c286dda36f 1,9,18,24,31,41,77
+starter/template/.storybook/preview.js
+  h_0f06c286dda36f 1
+starter/template/.storybook/setup.js
+  h_0f06c286dda36f 1-4
+starter/template/src/counter.js
+  h_0f06c286dda36f 27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6ad0e35b9d1513029b03145496edd0bd122fcbaf",
+  "prompts": {},
+  "humans": {
+    "h_0f06c286dda36f": {
+      "author": "Paul Falgout <paul.falgout@roundingwell.com>"
+    }
+  }
+}
