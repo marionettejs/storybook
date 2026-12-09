@@ -1,0 +1,38 @@
+docs/pilot.md
+  h_0f06c286dda36f 17,26-28,47-48
+example/.storybook/preview.css
+  h_0f06c286dda36f 62-70
+example/draft-editor.js
+  h_0f06c286dda36f 3,6-12,22,24-25,27-29,34,39,48-50,53-54
+example/draft-editor.stories.js
+  h_0f06c286dda36f 32
+example/public-demo/Overview.mdx
+  h_0f06c286dda36f 11,18-19,23-24,26,28
+example/public-demo/components/accordion.js
+  h_0f06c286dda36f 1,8-12,14-19,27,31-54,61,65,70
+example/public-demo/components/accordion.stories.js
+  h_0f06c286dda36f 23
+example/public-demo/components/button-preview.js
+  h_0f06c286dda36f 9,12-13,29
+example/public-demo/components/button.stories.js
+  h_0f06c286dda36f 19
+example/public-demo/components/notification-preferences.ts
+  h_0f06c286dda36f 30
+example/public-demo/public-demo.spec.js
+  h_0f06c286dda36f 16,33-35,75,77,85,271,274-277,279-296,366,368-369,377,379,381
+example/radio-lifecycle.stories.js
+  h_0f06c286dda36f 1-29
+example/test/storybook.spec.js
+  h_0f06c286dda36f 28,35-36,44,49,58,126-127
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "688803b09df5427c4fb47afec7cb7cbf0d695a11",
+  "prompts": {},
+  "humans": {
+    "h_0f06c286dda36f": {
+      "author": "Paul Falgout <paul.falgout@roundingwell.com>"
+    }
+  }
+}
