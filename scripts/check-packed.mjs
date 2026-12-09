@@ -118,6 +118,10 @@ try {
     '--target', 'es2022', 'types.mts', 'docgen/choice.stories.ts',
   ], { cwd: fixture, stdio: 'inherit' });
   run(['test'], fixture);
+  if (profile === 'current') {
+    // A consumer that does not opt into docgen can use another compiler major.
+    run(['install', 'typescript@7.0.2', '--dry-run', '--ignore-scripts', '--no-audit', '--no-fund'], fixture);
+  }
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }

@@ -27,6 +27,6 @@ With the repo installed and Chromium available, repeat the baseline with `npm ru
 
 ## Scope
 
-This integration doesn't reproduce JSX, Solid-specific directives, previous Storybook release tracks, or Solid's CLI auto-detection. Docgen is experimental and limited to typed story args. Inherited constructors don't supply args. It isn't a full inventory of View/Model options or an exhaustive TypeScript extractor. Live snippets are driven by explicit usage metadata in the browser, not reconstructed from arbitrary View factories or exported as dynamic MCP snippets.
+This integration doesn't reproduce JSX, Solid-specific directives, previous Storybook release tracks, or Solid's CLI auto-detection. Docgen is experimental and limited to typed story args. It is off by default. Docgen requires TypeScript `^6.0.3`; the framework itself does not require that compiler version to install. Inherited constructors don't supply args. It isn't a full inventory of View/Model options or an exhaustive TypeScript extractor. Live snippets are driven by explicit usage metadata in the browser, not reconstructed from arbitrary View factories or exported as dynamic MCP snippets.
 
 This framework isn't on the official Storybook community list.

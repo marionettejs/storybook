@@ -9,8 +9,8 @@ Use Node 24.15.0 or later. Keep the Storybook packages on the same patch; see th
 Once the beta is available on npm, install it explicitly with this tested baseline:
 
 ```sh
-npm install --save-dev storybook-marionette-vite@11.0.0-beta.0 storybook@11.0.2 @storybook/html@11.0.2 @storybook/html-vite@11.0.2 @storybook/addon-docs@11.0.2 vite@8.3.7
-npm install marionette@5.2.0
+npm install --save-dev --save-exact storybook-marionette-vite@11.0.0-beta.0 storybook@11.0.2 @storybook/html@11.0.2 @storybook/html-vite@11.0.2 @storybook/addon-docs@11.0.2 vite@8.3.7
+npm install --save-exact marionette@5.2.0
 ```
 
 For an unpublished checkout, run `npm pack --workspace package --ignore-scripts` in the framework repo and substitute the path to the resulting tarball for `storybook-marionette-vite@11.0.0-beta.0`.
@@ -81,8 +81,12 @@ This package does not auto-detect through `storybook init`.
 Docgen is experimental and off by default. Install the tested TypeScript version:
 
 ```sh
-npm install --save-dev typescript@6.0.3
+npm install --save-dev --save-exact typescript@6.0.3
 ```
+
+The framework can install without TypeScript 6 when docgen is off. Enabling
+this feature requires a supported TypeScript 6 compiler (`^6.0.3`); TypeScript 7
+docgen is not supported by this beta.
 
 Enable `framework.options.docgen` as shown below. Include your `.stories.ts` files and put a View class with a typed first constructor parameter in `meta.component`. Typed functions with a first args parameter also work. For example:
 
