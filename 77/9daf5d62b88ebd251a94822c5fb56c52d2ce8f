@@ -1,0 +1,18 @@
+docs/compatibility.md
+  h_0f06c286dda36f 24
+docs/releasing.md
+  h_0f06c286dda36f 48-50
+scripts/check-packed.mjs
+  h_0f06c286dda36f 37,79-92,94-98
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "779daf5d62b88ebd251a94822c5fb56c52d2ce8f",
+  "prompts": {},
+  "humans": {
+    "h_0f06c286dda36f": {
+      "author": "Paul Falgout <paul.falgout@roundingwell.com>"
+    }
+  }
+}
