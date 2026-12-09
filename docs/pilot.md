@@ -42,9 +42,13 @@ to the README:
 - `?path=/story/examples-status-notice--interaction`
 - `?path=/docs/examples-draft-editor--docs`
 
-## Before a public deployment
+## Publish the demo to GitHub Pages
 
-After the maintainers approve a hosting destination, add a separate deploy job for a verified `main` build. A pull request artifact should never deploy directly. Exclude or clearly separate intentional failure fixtures from the public navigation, and review all shipped files and sample data for public suitability. Use the project's normal CI on the same revision, then check the public URL and the Draft Editor, Status Notice, Docs, and iframe links at the actual hosting path, including any URL prefix. Link the URL from the README only after the smoke check passes. Re-run those checks on deploys so breakage appears in CI.
+Once GitHub Pages is approved, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. In **Settings → Environments → github-pages**, restrict deployments to the `main` branch.
+
+After the workflow is merged and normal CI is green on `main`, run **Actions → Publish Storybook demo → Run workflow** and select `main` (or run `gh workflow run publish-demo.yml --ref main`). This manual workflow rebuilds the curated demo and smoke-tests it under `/storybook/` before handing the static artifact to Pages. The pull-request workflow remains artifact-only.
+
+Open the deployed URL from the workflow's `github-pages` environment and check the three links above, including the story iframe and assets. Add the README links only after that public check passes. Repeat the hosted checks after subsequent deploys.
 
 ## Pilot in a separate consumer
 
