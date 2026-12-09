@@ -9,7 +9,8 @@ const SavedDraft = View.extend({
     <h3>Last saved</h3>
     <p role="status" aria-label="Last saved draft">${text === null ? 'Nothing saved yet.' : text || '(Empty draft)'}</p>
   `,
-  modelEvents: { 'change:text': 'render' },
+  templateContext() { return this.getState().toObject(); },
+  stateEvents: { 'change:text': 'render' },
 });
 
 const DraftActions = View.extend({
@@ -20,7 +21,8 @@ const DraftActions = View.extend({
       ?disabled=${!canRestore}>Restore last saved</button>
   `,
   triggers: { 'click [data-save]': 'save', 'click [data-restore]': 'restore' },
-  modelEvents: { 'change:canRestore': 'render' },
+  templateContext() { return this.getState().toObject(); },
+  stateEvents: { 'change:canRestore': 'render' },
 });
 
 export const DraftEditor = View.extend({
@@ -43,13 +45,17 @@ export const DraftEditor = View.extend({
   initialize({ title, initialDraft = null }) {
     this.title = title;
     this.initialDraft = initialDraft ?? '';
-    this.snapshot = new Model({ text: initialDraft, canRestore: false });
+  },
+
+  createState({ initialDraft = null }) {
+    return new Model({ text: initialDraft, canRestore: false });
   },
 
   onRender() {
+    const state = this.getState();
     this.showChildView('title', new TextHeading({ title: this.title }));
-    this.showChildView('actions', new DraftActions({ model: this.snapshot }));
-    this.showChildView('snapshot', new SavedDraft({ model: this.snapshot }));
+    this.showChildView('actions', new DraftActions({ state }));
+    this.showChildView('snapshot', new SavedDraft({ state }));
   },
 
   setTitle(title) {
@@ -58,25 +64,23 @@ export const DraftEditor = View.extend({
   },
 
   onDraftInput() {
-    const saved = this.snapshot.get('text');
+    const snapshot = this.getState();
+    const saved = snapshot.get('text');
     const { value } = this.getUI('draft')[0];
-    this.snapshot.set('canRestore', saved !== null && value !== saved);
+    snapshot.set('canRestore', saved !== null && value !== saved);
   },
 
   save() {
     const { value } = this.getUI('draft')[0];
-    this.snapshot.set({ text: value, canRestore: false });
+    this.getState().set({ text: value, canRestore: false });
     this.trigger('save', value);
   },
 
   restore() {
+    const snapshot = this.getState();
     const input = this.getUI('draft')[0];
-    input.value = this.snapshot.get('text');
+    input.value = snapshot.get('text');
     input.focus();
-    this.snapshot.set('canRestore', false);
-  },
-
-  onDestroy() {
-    this.snapshot.destroy();
+    snapshot.set('canRestore', false);
   },
 });

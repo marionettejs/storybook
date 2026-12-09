@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+
 import { expect, test } from '@playwright/test';
 
 const root = '/storybook/';
@@ -45,6 +47,16 @@ test('the branded manager follows system appearance without a theme override', a
   const lightBackground = await body.evaluate(el => getComputedStyle(el).backgroundColor);
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(body).not.toHaveCSS('background-color', lightBackground);
+
+  await page.goto(`${root}?path=/story/${buttonStory}`);
+  await expect(body).not.toHaveCSS('background-color', lightBackground);
+  const frame = page.frameLocator('#storybook-preview-iframe');
+  const button = frame.getByRole('button', { name: 'Continue' });
+  await pressWithPointer(page, button);
+  await frame.getByRole('heading', { name: 'Button preview' }).click();
+  await page.keyboard.press('Tab');
+  await expect(button).toBeFocused();
+  await expect(button).toHaveCSS('outline-style', 'solid');
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(body).toHaveCSS('background-color', lightBackground);
 });
@@ -52,7 +64,8 @@ test('the branded manager follows system appearance without a theme override', a
 test('setup and example source navigate out of the preview iframe', async ({ page }) => {
   for (const [label, url] of [
     ['Install & setup', 'https://github.com/marionettejs/storybook/blob/main/docs/getting-started.md'],
-    ['Example source', 'https://github.com/marionettejs/storybook/tree/main/example'],
+    ['Example source', 'https://github.com/marionettejs/storybook/tree/main/example/public-demo'],
+    ['Draft Editor source', 'https://github.com/marionettejs/storybook/blob/main/example/draft-editor.js'],
   ]) {
     await page.route(url, route => route.fulfill({ body: 'Public GitHub destination' }));
     await page.goto(root);
@@ -85,14 +98,15 @@ test('the public links render under a project-site prefix', async ({ page }) => 
   await expect(draft).toHaveValue('');
   await expect(saveStatus).toHaveText('Nothing saved yet.');
 
-  await page.goto(`${root}?path=/docs/${docsStory}`);
+  await page.getByText('Docs', { exact: true }).click();
+  await expect(page).toHaveURL(url => url.searchParams.get('path') === `/docs/${docsStory}`);
   await expect(frame.getByRole('textbox', { name: 'Draft' }).first()).toBeVisible();
 });
 
-for (const [story, view, declaration, wiring] of [
-  [draftStory, 'DraftEditor', 'const DraftEditor = View.extend', 'region.show(view);'],
-  [buttonStory, 'ButtonView', 'const ButtonView = View.extend', 'region.show(button);'],
-  [accordionStory, 'AccordionView', 'const AccordionView = View.extend', 'region.show(accordion);'],
+for (const [story, view, declaration, wiring, related] of [
+  [draftStory, 'DraftEditor', 'const DraftEditor = View.extend', 'region.show(view);', ['demo-text.js', 'const TextHeading']],
+  [buttonStory, 'ButtonView', 'const ButtonView = View.extend', 'region.show(button);', ['button-preview.js', 'const ButtonPreview']],
+  [accordionStory, 'AccordionView', 'const AccordionView = View.extend', 'region.show(accordion);', ['demo-text.js', 'const TextHeading']],
   [preferencesStory, 'NotificationPreferences', 'class NotificationPreferences extends View', 'region.show(preferences);'],
 ]) {
   test(`${view} shows the real source and separate mount usage`, async ({ page }) => {
@@ -112,7 +126,19 @@ for (const [story, view, declaration, wiring] of [
     await expect(implementation).not.toContainText('setDomApi');
     await expect(implementation).not.toContainText('setDataApi');
     await expect(implementation).not.toContainText('setStateApi');
-    if (view === 'AccordionView') {
+    if (related) {
+      const [filename, helperDeclaration] = related;
+      await expect(frame.locator('h3').filter({ hasText: filename })).toBeVisible();
+      const helper = frame.locator('pre:visible').filter({ hasText: helperDeclaration }).first();
+      await expect(helper).toBeVisible();
+      await expect(implementation).not.toContainText(helperDeclaration);
+      for (const [block, expectedDeclaration] of [[implementation, declaration], [helper, helperDeclaration]]) {
+        const source = await block.innerText();
+        expect(source).toContain(expectedDeclaration);
+        execFileSync(process.execPath, ['--input-type=module', '--check'], { input: source });
+      }
+    }
+    if (view !== 'ButtonView') {
       await expect(implementation).toContainText('createState(');
       await expect(implementation).toContainText('stateEvents:');
     }
@@ -196,8 +222,10 @@ test('both Button variants have distinct pointer, keyboard-focus and disabled st
     await expect(button).toHaveCSS('transition-duration', '0s');
     await pressWithPointer(page, button);
 
+    await expect(button).not.toHaveCSS('outline-style', 'solid');
+    await frame.getByRole('heading', { name: 'Button preview' }).click();
     await page.keyboard.press('Tab');
-    await button.focus();
+    await expect(button).toBeFocused();
     await expect(button).toHaveCSS('outline-style', 'solid');
     const outline = await button.evaluate(el => getComputedStyle(el).outlineColor);
     expect(contrast(outline, 'rgb(246, 249, 254)')).toBeGreaterThanOrEqual(3);
@@ -396,8 +424,12 @@ test('Accordion shows pointer states and a keyboard focus ring', async ({ page }
   await page.mouse.move(1, 1);
   await expect(returns).toHaveAttribute('aria-expanded', 'true');
   expect((await colors(returns)).background).not.toBe(rest.background);
+  await expect(returns).not.toHaveCSS('outline-style', 'solid');
+  await frame.getByRole('heading', { name: 'Delivery & returns' }).click();
   await page.keyboard.press('Tab');
-  await returns.focus();
+  await expect(frame.getByRole('button', { name: 'Shipping' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(returns).toBeFocused();
   await expect(returns).toHaveCSS('outline-style', 'solid');
 });
 

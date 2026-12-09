@@ -21,9 +21,7 @@ export default {
   parameters: {
     docs: viewDocs(
       'A Region owns the CollectionView; the CollectionView owns each disclosure row. The list owns the selected section as observable state. Rows borrow that state, and native buttons handle keyboard activation.',
-      `${implementation}
-// demo-text.js
-${textHelpers}`,
+      implementation,
       `import { Region } from 'marionette';
 import { AccordionView } from './accordion.js';
 
@@ -32,6 +30,7 @@ accordion.on('toggle', ({ section, expanded }) => console.log(section, expanded)
 
 const region = new Region({ el: '#app' });
 region.show(accordion);`,
+      [['demo-text.js', textHelpers]],
     ),
   },
   args: { heading: 'Delivery & returns', initialOpen: 'shipping', onToggle: fn() },

@@ -1,7 +1,7 @@
 import { Model } from '@mnjs/data';
 import { html } from '@mnjs/html';
 import { live } from '@mnjs/html/directives/live.js';
-import { View } from 'marionette';
+import { View, type ViewConfiguration, type ViewInstance } from 'marionette';
 
 type Preferences = {
   /** Whether this example has notification delivery enabled. */
@@ -14,14 +14,17 @@ type Preferences = {
   onSummaryChange?: (includeSummary: boolean) => void;
 };
 
-type PreviewState = Omit<Preferences, 'onSummaryChange'> & { includeSummary: boolean };
+type Delivery = Omit<Preferences, 'onSummaryChange'>;
+type PreviewState = Delivery & { includeSummary: boolean };
+type PreviewOptions = ViewConfiguration & { initialDelivery: Delivery };
+
+function previewContext(this: ViewInstance) {
+  return (this.getState() as Model<PreviewState>).toObject();
+}
 
 const DeliveryDetails = View.extend({
-  modelEvents: {
-    'change:enabled': 'render',
-    'change:channel': 'render',
-    'change:frequency': 'render',
-  },
+  templateContext: previewContext,
+  stateEvents: { change: 'render' },
   template: ({ enabled, channel, frequency }: PreviewState) => html`
     <div class="preferences-heading">
       <h2>Notification preferences</h2>
@@ -38,7 +41,8 @@ const DeliveryDetails = View.extend({
 const DeliveryMessage = View.extend({
   tagName: 'p',
   attributes: { role: 'status', 'aria-label': 'Delivery preview' },
-  modelEvents: { change: 'render' },
+  templateContext: previewContext,
+  stateEvents: { change: 'render' },
   template({ enabled, channel, frequency, includeSummary }: PreviewState) {
     const cadence = frequency === 'daily' ? 'daily' : 'weekly';
     const destination = channel === 'in-app'
@@ -65,18 +69,19 @@ const SummaryOption = View.extend({
       this.trigger('summary:change', (event.target as HTMLInputElement).checked);
     },
   },
-  modelEvents: { 'change:enabled': 'render' },
+  templateContext: previewContext,
+  stateEvents: { 'change:enabled': 'render' },
 });
 
 /** A preferences preview with typed delivery settings and a local summary option. */
 export class NotificationPreferences extends View {
-  declare model: Model<PreviewState>;
+  declare getState: () => Model<PreviewState>;
   private reportSummary: Preferences['onSummaryChange'];
 
   constructor(preferences: Preferences) {
     const { onSummaryChange, ...delivery } = preferences;
-    super({
-      model: new Model({ ...delivery, includeSummary: false }),
+    const options: PreviewOptions = {
+      initialDelivery: delivery,
       className: 'notification-preferences',
       template: () => html`
         <div data-details></div>
@@ -88,23 +93,29 @@ export class NotificationPreferences extends View {
       `,
       regions: { details: '[data-details]', summary: '[data-summary]', message: '[data-message]' },
       childViewEvents: { 'summary:change': 'onChangeSummary' },
-    });
+    };
+    super(options);
     this.reportSummary = onSummaryChange;
   }
 
+  createState({ initialDelivery }: PreviewOptions) {
+    return new Model<PreviewState>({ ...initialDelivery, includeSummary: false });
+  }
+
   onRender() {
-    this.showChildView('details', new DeliveryDetails({ model: this.model }));
-    this.showChildView('summary', new SummaryOption({ model: this.model }));
-    this.showChildView('message', new DeliveryMessage({ model: this.model }));
+    const state = this.getState();
+    this.showChildView('details', new DeliveryDetails({ state }));
+    this.showChildView('summary', new SummaryOption({ state }));
+    this.showChildView('message', new DeliveryMessage({ state }));
   }
 
   updatePreferences({ onSummaryChange, ...delivery }: Preferences) {
     this.reportSummary = onSummaryChange;
-    this.model.set(delivery);
+    this.getState().set(delivery);
   }
 
   onChangeSummary(includeSummary: boolean) {
-    this.model.set({ includeSummary });
+    this.getState().set({ includeSummary });
     this.reportSummary?.(includeSummary);
   }
 }

@@ -17,9 +17,7 @@ export default {
   parameters: {
     docs: viewDocs(
       'A native Button View uses template attributes for appearance and disabled state, and emits a press event to the preview harness.',
-      `${implementation}
-// button-preview.js (demo harness)
-${harness}`,
+      implementation,
       `import { Region } from 'marionette';
 import { ButtonView } from './button.js';
 
@@ -28,6 +26,7 @@ button.on('press', () => console.log('Button pressed'));
 
 const region = new Region({ el: '#app' });
 region.show(button);`,
+      [['button-preview.js', harness]],
     ),
   },
   args: { label: 'Continue', variant: 'primary', size: 'regular', disabled: false, onPress: fn() },

@@ -2,6 +2,7 @@ import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  optimizeDeps: { include: ['@mnjs/html/directives/live.js'] },
   test: {
     include: ['portable-testing/*.browser.js'],
     browser: {
