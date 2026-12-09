@@ -1,0 +1,16 @@
+example/draft-editor.js
+  h_0f06c286dda36f 35
+example/public-demo/public-demo.spec.js
+  h_0f06c286dda36f 309-338
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "242b96e1b9ba047e44557361f5fad316d30f3da1",
+  "prompts": {},
+  "humans": {
+    "h_0f06c286dda36f": {
+      "author": "Paul Falgout <paul.falgout@roundingwell.com>"
+    }
+  }
+}
