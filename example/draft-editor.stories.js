@@ -27,7 +27,8 @@ region.show(view);`;
 
 export default {
   ...marionetteSource(draftSource),
-  title: 'Examples/Draft Editor',
+  title: 'Integration Examples/Draft Editor',
+  id: 'examples-draft-editor',
   tags: ['autodocs'],
   argTypes: {
     title: { control: 'text', description: 'Changes the heading without replacing the input.' },

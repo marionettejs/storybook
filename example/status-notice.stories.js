@@ -28,7 +28,8 @@ region.show(view);` } },
 }
 
 const meta = preview.meta({
-  title: 'Examples/Status Notice',
+  title: 'Integration Examples/Status Notice',
+  id: 'examples-status-notice',
   component: StatusNotice,
   subcomponents: { NoticeHeading, NoticeActions },
   render: marionetteStory({ create: createNotice, update: updateNotice }),

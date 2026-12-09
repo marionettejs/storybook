@@ -5,7 +5,8 @@ import { marionetteStory } from 'storybook-marionette-vite';
 import { ChoicePanel } from './choice.js';
 
 export default {
-  title: 'Examples/Typed Choice',
+  title: 'Integration Examples/Typed Choice',
+  id: 'examples-typed-choice',
   component: ChoicePanel,
   render: marionetteStory({
     create: (args: ConstructorParameters<typeof ChoicePanel>[0]) => new ChoicePanel(args),

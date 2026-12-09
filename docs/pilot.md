@@ -24,7 +24,8 @@ python3 -m http.server 6006 --bind 127.0.0.1 --directory example/dist/storybook
 
 The same workflow also uploads a separate `storybook-public-demo-<sha>` artifact.
 It opens to **Start here**, then links to Draft Editor, Status Notice, and
-Typed Choice. The intentionally
+Typed Choice under **Integration Examples**, plus Button and Accordion under
+**Components**. The intentionally
 broken fixtures stay in the test artifact. To exercise the public artifact path
 locally after installing Chromium, run from `example/`:
 

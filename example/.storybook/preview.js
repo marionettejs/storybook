@@ -22,7 +22,7 @@ export function inWorkspace(Story, { canvasElement }) {
 export default definePreview({
   addons: [addonDocs()],
   parameters: {
-    options: { storySort: { order: ['Start here', 'Examples'] } },
+    options: { storySort: { order: ['Start here', 'Components', 'Integration Examples', 'Examples'] } },
     controls: { sort: 'requiredFirst' },
     docs: { codePanel: true, story: { inline: true } },
   },
