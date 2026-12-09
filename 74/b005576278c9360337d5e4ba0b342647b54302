@@ -1,0 +1,22 @@
+example/draft-editor.js
+  h_0f06c286dda36f 12-13,24-25,48-51,55,57-58,67-68,70,75,80,82,84
+example/portable-testing/preview-state.browser.js
+  h_0f06c286dda36f 1-33
+example/portable-testing/vitest.config.js
+  h_0f06c286dda36f 5
+example/public-demo/components/notification-preferences.ts
+  h_0f06c286dda36f 4,17-23,26-27,44-45,72-73,78,83-84,96-97,101-104,106-109,114,118
+example/public-demo/public-demo.spec.js
+  h_0f06c286dda36f 115
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "74b005576278c9360337d5e4ba0b342647b54302",
+  "prompts": {},
+  "humans": {
+    "h_0f06c286dda36f": {
+      "author": "Paul Falgout <paul.falgout@roundingwell.com>"
+    }
+  }
+}
