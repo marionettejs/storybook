@@ -46,19 +46,33 @@ export function marionetteStory({ create, update }) {
 
   return (args, { canvasElement, abortSignal }) => {
     let host = hosts.get(canvasElement);
-    // Storybook aborts the preceding render when Reload deliberately remounts.
-    if (!host || host.storySignal?.aborted) {
+    // A new render lifetime needs a fresh host once Storybook aborts the old one.
+    if (!host || (host.storySignal?.aborted && host.storySignal !== abortSignal)) {
       host = createHost(canvasElement.ownerDocument);
       host.storySignal = abortSignal;
       let region;
       let view;
       let attempted = false;
-      host.mountStory = () => {
-        if (attempted) {return;}
-        attempted = true;
-        host.replaceChildren();
+      let mounting = false;
+      const endStory = () => {
+        // Abort can run synchronously inside create or a Region/View hook.
+        // Let the mount finish transferring ownership before destroying it.
+        if (mounting) {return;}
         try {
+          host.unmountStory();
+        } catch (error) {
+          reportTeardownError(error);
+        }
+      };
+      host.mountStory = () => {
+        if (attempted || abortSignal?.aborted) {return;}
+        attempted = mounting = true;
+        // Storybook can end a render without removing its host (e.g. Canvas → Docs).
+        abortSignal?.addEventListener('abort', endStory, { once: true });
+        try {
+          host.replaceChildren();
           view = create(host.args);
+          if (abortSignal?.aborted) {return;}
           region = new Region({ el: host });
           region.show(view);
         } catch (error) {
@@ -79,9 +93,13 @@ export function marionetteStory({ create, update }) {
           } else {
             console.error(error);
           }
+        } finally {
+          mounting = false;
+          if (abortSignal?.aborted) {endStory();}
         }
       };
       host.unmountStory = () => {
+        abortSignal?.removeEventListener('abort', endStory);
         const mounted = region;
         const child = view;
         region = view = undefined;
@@ -94,6 +112,7 @@ export function marionetteStory({ create, update }) {
         }
       };
       host.updateStory = next => {
+        if (abortSignal?.aborted) {return;}
         const previous = host.args;
         host.args = next;
         if (view) {

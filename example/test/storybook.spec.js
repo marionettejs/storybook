@@ -46,6 +46,23 @@ test('switching stories destroys the old View and releases its Radio subscriptio
   await expect(output).toHaveText('0');
 });
 
+test('navigating to Docs retires the canvas story before Docs broadcasts', async ({ page }) => {
+  await page.goto(storyPath);
+  const frame = preview(page);
+  const outputs = frame.getByRole('status', { name: 'Refreshes received' });
+  const broadcasts = frame.getByRole('button', { name: 'Send refresh signal' });
+  await broadcasts.click();
+  await expect(outputs).toHaveText('1');
+  const retired = await outputs.elementHandle();
+
+  await page.getByText('Docs', { exact: true }).click();
+  await expect(page).toHaveURL(/path=\/docs\/examples-draft-editor--docs/);
+  await expect(outputs).toHaveCount(3);
+  await broadcasts.first().click();
+  await expect(outputs).toHaveText(['1', '1', '1']);
+  expect(await retired.evaluate(node => node.value)).toBe('1');
+});
+
 test('the Docs page keeps simultaneous View instances independent', async({ page }) => {
   await page.goto('/?path=/docs/examples-draft-editor--docs');
   const frame = preview(page);
