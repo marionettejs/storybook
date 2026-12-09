@@ -1,0 +1,58 @@
+CHANGELOG.md
+  h_0f06c286dda36f 5
+README.md
+  h_0f06c286dda36f 30
+docs/getting-started.md
+  h_0f06c286dda36f 40,48,51,63
+docs/releasing.md
+  h_0f06c286dda36f 9-11
+docs/testing.md
+  h_0f06c286dda36f 65
+example/.storybook/main.js
+  h_0f06c286dda36f 1,6
+example/.storybook/preview.js
+  h_0f06c286dda36f 2
+example/docgen/choice.stories.ts
+  h_0f06c286dda36f 3
+example/draft-editor.stories.js
+  h_0f06c286dda36f 4
+example/mount-failure.stories.js
+  h_0f06c286dda36f 2
+example/package.json
+  h_0f06c286dda36f 12
+example/portable-testing/draft.browser.js
+  h_0f06c286dda36f 2
+example/portable.stories.js
+  h_0f06c286dda36f 3
+example/status-notice.stories.js
+  h_0f06c286dda36f 2
+example/test/docgen.spec.js
+  h_0f06c286dda36f 32
+example/types.mts
+  h_0f06c286dda36f 1-2,17,20
+package-lock.json
+  h_0f06c286dda36f 24,2821,3167
+package/README.md
+  h_0f06c286dda36f 12,16,20,23,31,38,62,90,108
+package/index.js
+  h_0f06c286dda36f 6
+package/package.json
+  h_0f06c286dda36f 2
+starter/template/.storybook/main.js
+  h_0f06c286dda36f 1,4
+starter/template/.storybook/preview.js
+  h_0f06c286dda36f 2
+starter/template/src/counter.stories.js
+  h_0f06c286dda36f 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f76643eb91abc4fe8b1819d4d9b1aff3daeb4ba3",
+  "prompts": {},
+  "humans": {
+    "h_0f06c286dda36f": {
+      "author": "Paul Falgout <paul.falgout@roundingwell.com>"
+    }
+  }
+}
