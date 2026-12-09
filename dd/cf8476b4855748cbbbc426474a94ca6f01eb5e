@@ -1,0 +1,24 @@
+docs/pilot.md
+  h_0f06c286dda36f 17
+example/draft-editor.js
+  h_0f06c286dda36f 15-25,33,35,38-41,43,45-46,51,60-65,68,72-78
+example/draft-editor.stories.js
+  h_0f06c286dda36f 32,36,55
+example/mount-failure.stories.js
+  h_0f06c286dda36f 26,42
+example/public-demo/Overview.mdx
+  h_0f06c286dda36f 19
+example/public-demo/public-demo.spec.js
+  h_0f06c286dda36f 83,278-279,281,301-336,422-424
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ddcf8476b4855748cbbbc426474a94ca6f01eb5e",
+  "prompts": {},
+  "humans": {
+    "h_0f06c286dda36f": {
+      "author": "Paul Falgout <paul.falgout@roundingwell.com>"
+    }
+  }
+}
