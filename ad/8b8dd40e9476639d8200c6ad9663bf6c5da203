@@ -1,0 +1,38 @@
+docs/pilot.md
+  h_0f06c286dda36f 27-28
+example/.storybook/main.js
+  h_0f06c286dda36f 9-16
+example/.storybook/preview.css
+  h_0f06c286dda36f 97-154
+example/.storybook/preview.js
+  h_0f06c286dda36f 25
+example/docgen/choice.stories.ts
+  h_0f06c286dda36f 8-9
+example/draft-editor.stories.js
+  h_0f06c286dda36f 30-31
+example/public-demo/Overview.mdx
+  h_0f06c286dda36f 16-17,22-26,29
+example/public-demo/components/accordion.js
+  h_0f06c286dda36f 1-80
+example/public-demo/components/accordion.stories.js
+  h_0f06c286dda36f 1-34
+example/public-demo/components/button.js
+  h_0f06c286dda36f 1-29
+example/public-demo/components/button.stories.js
+  h_0f06c286dda36f 1-36
+example/public-demo/public-demo.spec.js
+  h_0f06c286dda36f 9-10,16,18-22,84-85,97-152,180-184
+example/status-notice.stories.js
+  h_0f06c286dda36f 31-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ad8b8dd40e9476639d8200c6ad9663bf6c5da203",
+  "prompts": {},
+  "humans": {
+    "h_0f06c286dda36f": {
+      "author": "Paul Falgout <paul.falgout@roundingwell.com>"
+    }
+  }
+}
