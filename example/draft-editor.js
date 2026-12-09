@@ -32,7 +32,7 @@ export const DraftEditor = View.extend({
   },
   template: ({ initialDraft }) => html`
     <div data-title></div>
-    <p class="demo-hint">Save some text, then edit it. Restore last saved to undo those edits.</p>
+    <p class="demo-hint">Save a draft, then change it. Restore last saved turns on when your text differs from the saved version.</p>
     <label>Draft <textarea rows="3" .value=${initialDraft}></textarea></label>
     <div data-actions></div>
     <div data-snapshot></div>

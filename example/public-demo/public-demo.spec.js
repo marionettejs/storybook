@@ -334,6 +334,36 @@ test('Draft Editor shows the saved snapshot separately and retains caret with ti
   await expect(restore).toBeDisabled();
 });
 
+test('the first save in a blank draft enables restore after the next edit', async ({ page }) => {
+  const frame = page.frameLocator('#storybook-preview-iframe');
+  await page.goto(`${root}?path=/story/${draftStory}`);
+  const draft = frame.getByRole('textbox', { name: 'Draft' });
+  const saved = frame.getByRole('status', { name: 'Last saved draft' });
+  const save = frame.getByRole('button', { name: 'Save draft' });
+  const restore = frame.getByRole('button', { name: 'Restore last saved' });
+
+  await expect(draft).toHaveValue('');
+  await expect(saved).toHaveText('Nothing saved yet.');
+  await draft.pressSequentially('My first draft');
+  await expect(restore).toBeDisabled();
+  await save.click();
+  await expect(saved).toHaveText('My first draft');
+  await expect(restore).toBeDisabled();
+
+  await draft.press('End');
+  await draft.pressSequentially(' with changes');
+  await expect(draft).toHaveValue('My first draft with changes');
+  await expect(restore).toBeEnabled();
+  await restore.press('Enter');
+  await expect(draft).toHaveValue('My first draft');
+  await expect(draft).toBeFocused();
+  await expect(saved).toHaveText('My first draft');
+  await expect(restore).toBeDisabled();
+
+  await page.getByRole('tab', { name: /^Actions/ }).click();
+  await expect(page.getByRole('treeitem', { name: /onSave:/ })).toHaveCount(1);
+});
+
 test('restore returns to the prefilled or most recently saved text without saving', async ({ page }) => {
   const frame = page.frameLocator('#storybook-preview-iframe');
   await page.goto(`${root}?path=/story/examples-draft-editor--prefilled`);
