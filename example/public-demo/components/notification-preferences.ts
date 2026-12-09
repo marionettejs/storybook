@@ -1,3 +1,4 @@
+import { DataApi, Model } from '@mnjs/data';
 import { View } from 'marionette';
 
 type Preferences = {
@@ -11,79 +12,95 @@ type Preferences = {
   onSummaryChange?: (includeSummary: boolean) => void;
 };
 
-const channels = { email: 'Email', 'in-app': 'In-app inbox' };
-const frequencies = { daily: 'Daily', weekly: 'Weekly' };
+type PreviewState = Omit<Preferences, 'onSummaryChange'> & { includeSummary: boolean };
+
+// The string templates interpolate only fixed copy, not raw Control values.
+const DeliveryDetails = View.extend({
+  modelEvents: {
+    'change:enabled': 'render',
+    'change:channel': 'render',
+    'change:frequency': 'render',
+  },
+  template: ({ enabled, channel, frequency }: PreviewState) => `
+    <div class="preferences-heading">
+      <h2>Notification preferences</h2>
+      <span data-delivery-state="${ enabled ? 'enabled' : 'paused' }">${ enabled ? 'Enabled' : 'Paused' }</span>
+    </div>
+    <p class="demo-hint">Preview only. Nothing is sent or saved.</p>
+    <dl class="preferences-delivery">
+      <div><dt>Channel</dt><dd>${ channel === 'in-app' ? 'In-app inbox' : 'Email' }</dd></div>
+      <div><dt>Frequency</dt><dd>${ frequency === 'daily' ? 'Daily' : 'Weekly' }</dd></div>
+    </dl>
+  `,
+}).setDataApi(DataApi);
+
+const DeliveryMessage = View.extend({
+  tagName: 'p',
+  attributes: { role: 'status', 'aria-label': 'Delivery preview' },
+  modelEvents: { change: 'render' },
+  template({ enabled, channel, frequency, includeSummary }: PreviewState) {
+    if (!enabled) return 'Notifications are paused. Enable them to change the summary option.';
+
+    const cadence = frequency === 'daily' ? 'daily' : 'weekly';
+    const destination = channel === 'in-app'
+      ? 'notification would appear in your in-app inbox'
+      : 'email would arrive in your inbox';
+    const summary = includeSummary ? 'Includes a short summary.' : 'No summary included.';
+    return `A ${ cadence } ${ destination }. ${ summary }`;
+  },
+}).setDataApi(DataApi);
 
 /** A preferences preview with typed delivery settings and a local summary option. */
 export class NotificationPreferences extends View {
-  private preferences: Preferences;
+  declare model: Model<PreviewState>;
+  private reportSummary: Preferences['onSummaryChange'];
 
   constructor(preferences: Preferences) {
+    const { onSummaryChange, ...delivery } = preferences;
     super({
+      model: new Model({ ...delivery, includeSummary: false }),
       className: 'notification-preferences',
       template: () => `
-        <div class="preferences-heading">
-          <h2>Notification preferences</h2>
-          <span data-delivery-state></span>
-        </div>
-        <p class="demo-hint">Preview only. Nothing is sent or saved.</p>
-        <dl class="preferences-delivery">
-          <div><dt>Channel</dt><dd data-channel></dd></div>
-          <div><dt>Frequency</dt><dd data-frequency></dd></div>
-        </dl>
+        <div data-details></div>
         <label class="preferences-summary">
           <input type="checkbox" />
           <span>Include a short summary</span>
         </label>
         <div class="preferences-message">
           <strong>Delivery preview</strong>
-          <p role="status" aria-label="Delivery preview"></p>
+          <div data-message></div>
         </div>
       `,
-      ui: {
-        state: '[data-delivery-state]',
-        channel: '[data-channel]',
-        frequency: '[data-frequency]',
-        summary: 'input',
-        message: '[role=status]',
-      },
+      regions: { details: '[data-details]', message: '[data-message]' },
+      ui: { summary: 'input' },
       events: { 'change @ui.summary': 'onChangeSummary' },
+      modelEvents: { 'change:enabled': 'syncSummaryAvailability' },
     });
-    this.preferences = preferences;
+    this.reportSummary = onSummaryChange;
   }
 
   onRender() {
-    this.updatePreferences(this.preferences);
+    this.showChildView('details', new DeliveryDetails({ model: this.model }));
+    this.showChildView('message', new DeliveryMessage({ model: this.model }));
+    this.syncSummaryAvailability();
   }
 
-  updatePreferences(preferences: Preferences) {
-    this.preferences = preferences;
-    this.el.toggleAttribute('data-paused', !preferences.enabled);
-    this.getUI('state')![0].textContent = preferences.enabled ? 'Enabled' : 'Paused';
-    this.getUI('channel')![0].textContent = channels[preferences.channel];
-    this.getUI('frequency')![0].textContent = frequencies[preferences.frequency];
-    this.summary.disabled = !preferences.enabled;
-    this.updateMessage();
+  updatePreferences({ onSummaryChange, ...delivery }: Preferences) {
+    this.reportSummary = onSummaryChange;
+    this.model.set(delivery);
   }
 
   private get summary() {
     return this.getUI('summary')![0] as HTMLInputElement;
   }
 
-  onChangeSummary() {
-    this.updateMessage();
-    this.preferences.onSummaryChange?.(this.summary.checked);
+  syncSummaryAvailability() {
+    this.summary.disabled = !this.model.get('enabled');
   }
 
-  private updateMessage() {
-    const { enabled, channel, frequency } = this.preferences;
-    const destination = channel === 'email'
-      ? 'email would arrive in your inbox'
-      : 'notification would appear in your in-app inbox';
-    const summary = this.summary.checked ? 'Includes a short summary.' : 'No summary included.';
-    const message = enabled
-      ? `A ${frequency} ${destination}. ${summary}`
-      : 'Notifications are paused. Enable them to change the summary option.';
-    this.getUI('message')![0].textContent = message;
+  onChangeSummary() {
+    const includeSummary = this.summary.checked;
+    this.model.set({ includeSummary });
+    this.reportSummary?.(includeSummary);
   }
 }

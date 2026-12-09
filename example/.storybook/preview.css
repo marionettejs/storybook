@@ -211,7 +211,7 @@
   font-size: .8rem;
   font-weight: 700;
 }
-.notification-preferences[data-paused] [data-delivery-state] {
+.preferences-heading [data-delivery-state='paused'] {
   background: #edf2f8;
   color: #465c78;
 }
@@ -258,7 +258,7 @@
   background: #eef5ff;
 }
 .preferences-message p { margin: .15rem 0 0; }
-.notification-preferences[data-paused] .preferences-message {
+.notification-preferences:has(.preferences-summary :disabled) .preferences-message {
   border-color: #8698b0;
   background: #f6f8fc;
 }

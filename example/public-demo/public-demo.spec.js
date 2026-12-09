@@ -265,19 +265,32 @@ test('Notification Preferences renders inferred controls and preserves a local c
   await expect(preview).toHaveText('A weekly email would arrive in your inbox. No summary included.');
   await summary.press('Space');
   await expect(summary).toBeChecked();
+  await expect(summary).toBeFocused();
   await expect(preview).toContainText('Includes a short summary.');
-  await page.getByRole('radio', { name: 'in-app', exact: true }).check();
-  await page.getByRole('radio', { name: 'daily', exact: true }).check();
+  const originalSummary = await summary.elementHandle();
+  const originalPreview = await preview.elementHandle();
+
+  // Change the manager's Controls without moving focus in the preview.
+  await page.getByRole('radio', { name: 'in-app', exact: true }).evaluate(input => input.click());
+  await page.getByRole('radio', { name: 'daily', exact: true }).evaluate(input => input.click());
   await expect(preview).toHaveText('A daily notification would appear in your in-app inbox. Includes a short summary.');
+  await expect(frame.getByText('In-app inbox', { exact: true })).toBeVisible();
+  await expect(frame.getByText('Daily', { exact: true })).toBeVisible();
   await expect(summary).toBeChecked();
+  expect(await originalSummary.evaluate(input => input.isConnected && input.ownerDocument.activeElement === input)).toBe(true);
+  expect(await originalPreview.evaluate(node => node === node.ownerDocument.querySelector('.preferences-message [role=status]'))).toBe(true);
 
   const enabled = page.locator('label[for=control-enabled]');
   await enabled.click();
   await expect(preview).toContainText('Notifications are paused.');
+  await expect(frame.getByText('Paused', { exact: true })).toBeVisible();
   await expect(summary).toBeDisabled();
   await enabled.click();
+  await expect(frame.getByText('Enabled', { exact: true })).toBeVisible();
   await expect(summary).toBeEnabled();
   await expect(summary).toBeChecked();
+  expect(await originalSummary.evaluate(input => input.isConnected)).toBe(true);
+  expect(await originalPreview.evaluate(node => node === node.ownerDocument.querySelector('.preferences-message [role=status]'))).toBe(true);
   await page.getByRole('tab', { name: /^Actions/ }).click();
   await expect(page.getByRole('treeitem', { name: /onSummaryChange:.*true/ })).toBeVisible();
 });
@@ -292,6 +305,8 @@ test('Notification Preferences exposes the actual View in Show code and separate
   await expect(implementation).toBeVisible();
   await expect(implementation).toContainText('type Preferences =');
   await expect(implementation).toContainText('onChangeSummary()');
+  await expect(implementation).toContainText('this.showChildView(');
+  await expect(implementation).not.toContainText('textContent');
 
   await page.goto(`${root}?path=/story/${preferencesStory}`);
   await page.getByRole('tab', { name: 'Code', exact: true }).click();
