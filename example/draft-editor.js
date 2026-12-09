@@ -12,6 +12,17 @@ const SavedDraft = View.extend({
   modelEvents: { 'change:text': 'render' },
 });
 
+const DraftActions = View.extend({
+  className: 'demo-actions',
+  template: ({ canRestore }) => html`
+    <button type="button" class="demo-button" data-save>Save draft</button>
+    <button type="button" class="demo-button" data-variant="secondary" data-restore
+      ?disabled=${!canRestore}>Restore last saved</button>
+  `,
+  triggers: { 'click [data-save]': 'save', 'click [data-restore]': 'restore' },
+  modelEvents: { 'change:canRestore': 'render' },
+});
+
 export const DraftEditor = View.extend({
   className: 'draft-editor',
   templateContext() {
@@ -19,23 +30,25 @@ export const DraftEditor = View.extend({
   },
   template: ({ initialDraft }) => html`
     <div data-title></div>
-    <p class="demo-hint">Save a draft, then edit it again or change its title in Controls. Compare the editor and the last saved text.</p>
+    <p class="demo-hint">Save some text, then edit it. Restore last saved to undo those edits.</p>
     <label>Draft <textarea rows="3" .value=${initialDraft}></textarea></label>
-    <button type="button" class="demo-button" data-save>Save draft</button>
+    <div data-actions></div>
     <div data-snapshot></div>
   `,
-  regions: { title: '[data-title]', snapshot: '[data-snapshot]' },
-  ui: { draft: 'textarea', save: '[data-save]' },
-  events: { 'click @ui.save': 'save' },
+  regions: { title: '[data-title]', actions: '[data-actions]', snapshot: '[data-snapshot]' },
+  ui: { draft: 'textarea' },
+  events: { 'input @ui.draft': 'onDraftInput' },
+  childViewEvents: { save: 'save', restore: 'restore' },
 
-  initialize({ title, initialDraft }) {
+  initialize({ title, initialDraft = null }) {
     this.title = title;
-    this.initialDraft = initialDraft;
-    this.snapshot = new Model({ text: null });
+    this.initialDraft = initialDraft ?? '';
+    this.snapshot = new Model({ text: initialDraft, canRestore: false });
   },
 
   onRender() {
     this.showChildView('title', new TextHeading({ title: this.title }));
+    this.showChildView('actions', new DraftActions({ model: this.snapshot }));
     this.showChildView('snapshot', new SavedDraft({ model: this.snapshot }));
   },
 
@@ -44,10 +57,23 @@ export const DraftEditor = View.extend({
     this.getChildView('title').setTitle(title);
   },
 
+  onDraftInput() {
+    const saved = this.snapshot.get('text');
+    const { value } = this.getUI('draft')[0];
+    this.snapshot.set('canRestore', saved !== null && value !== saved);
+  },
+
   save() {
     const { value } = this.getUI('draft')[0];
-    this.snapshot.set('text', value);
+    this.snapshot.set({ text: value, canRestore: false });
     this.trigger('save', value);
+  },
+
+  restore() {
+    const input = this.getUI('draft')[0];
+    input.value = this.snapshot.get('text');
+    input.focus();
+    this.snapshot.set('canRestore', false);
   },
 
   onDestroy() {

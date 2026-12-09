@@ -14,7 +14,7 @@ npm run build --workspace example
 python3 -m http.server 6006 --bind 127.0.0.1 --directory example/dist/storybook
 ```
 
-- In **Draft Editor → Blank**, type a draft, then change the title in Controls. Save a draft, then edit it without saving. The last saved text should stay unchanged. The title can change without replacing either version.
+- In **Draft Editor → Blank**, type a draft, then change the title in Controls. Save a draft, then edit it without saving. The last saved text should stay unchanged. Restore it without firing another Save action. The title can change without replacing either version.
 - Switch to another story and back to Blank. It should open a new blank View. The [browser tests](../example/test/storybook.spec.js) check teardown more directly.
 - Open **Draft Editor → Docs** and show its code. The usage example should show a Marionette View and Region, not the preview host element.
 - Use **Status Notice** to try a story with an interaction test. Run `npm exec --workspace example -- vitest run` locally after installing Playwright Chromium (`npm exec -- playwright install chromium`), or see the packed consumer CI check for the full suite. A static build does not run Vitest or serve the MCP development endpoint.

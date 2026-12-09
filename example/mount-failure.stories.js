@@ -23,7 +23,7 @@ export const RecoverWithControls = {
   render: marionetteStory({
     create({ title }) {
       if (title === 'Invalid title') { throw new Error('Choose another title'); }
-      return new DraftEditor({ title, initialDraft: '' });
+      return new DraftEditor({ title, initialDraft: null });
     },
     update(view, { title }) { view.setTitle(title); },
   }),
@@ -39,7 +39,7 @@ export const FreshWrapper = {
     return wrapper;
   }],
   render: marionetteStory({
-    create: ({ title }) => new DraftEditor({ title, initialDraft: '' }),
+    create: ({ title }) => new DraftEditor({ title, initialDraft: null }),
     update(view, { title }) { view.setTitle(title); },
   }),
 };

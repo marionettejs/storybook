@@ -80,6 +80,7 @@ test('the public links render under a project-site prefix', async ({ page }) => 
 
   await page.getByText('Prefilled', { exact: true }).click();
   await expect(draft).toHaveValue('An existing draft');
+  await expect(saveStatus).toHaveText('An existing draft');
   await page.getByText('Blank', { exact: true }).click();
   await expect(draft).toHaveValue('');
   await expect(saveStatus).toHaveText('Nothing saved yet.');
@@ -274,7 +275,10 @@ test('Draft Editor shows the saved snapshot separately and retains caret with ti
   const draft = frame.getByRole('textbox', { name: 'Draft' });
   const snapshot = frame.getByRole('status', { name: 'Last saved draft' });
   await expect(snapshot).toHaveText('Nothing saved yet.');
+  const restore = frame.getByRole('button', { name: 'Restore last saved' });
+  await expect(restore).toBeDisabled();
   await draft.fill('The <strong>saved</strong> version');
+  await expect(restore).toBeDisabled();
   await pressWithPointer(page, frame.getByRole('button', { name: 'Save draft' }));
   await expect(snapshot).toHaveText('The <strong>saved</strong> version');
   await expect(snapshot.locator('strong')).toHaveCount(0);
@@ -294,6 +298,42 @@ test('Draft Editor shows the saved snapshot separately and retains caret with ti
   await frame.getByRole('button', { name: 'Save draft' }).click();
   await expect(snapshot).toHaveText('Still editing');
   expect(await originalSnapshot.evaluate(node => node.isConnected)).toBe(true);
+  await expect(restore).toBeDisabled();
+});
+
+test('restore returns to the prefilled or most recently saved text without saving', async ({ page }) => {
+  const frame = page.frameLocator('#storybook-preview-iframe');
+  await page.goto(`${root}?path=/story/examples-draft-editor--prefilled`);
+  const draft = frame.getByRole('textbox', { name: 'Draft' });
+  const snapshot = frame.getByRole('status', { name: 'Last saved draft' });
+  const restore = frame.getByRole('button', { name: 'Restore last saved' });
+  const save = frame.getByRole('button', { name: 'Save draft' });
+
+  await expect(draft).toHaveValue('An existing draft');
+  await expect(snapshot).toHaveText('An existing draft');
+  await expect(restore).toBeDisabled();
+  await draft.fill('Edit before saving');
+  await expect(restore).toBeEnabled();
+  await restore.press('Space');
+  await expect(draft).toHaveValue('An existing draft');
+  await expect(draft).toBeFocused();
+  await expect(snapshot).toHaveText('An existing draft');
+  await page.getByRole('tab', { name: /^Actions/ }).click();
+  const saves = page.getByRole('treeitem', { name: /onSave:/ });
+  await expect(saves).toHaveCount(0);
+
+  const literal = 'A <b>literal</b> draft';
+  await draft.fill(literal);
+  await save.click();
+  await expect(snapshot).toHaveText(literal);
+  await expect(snapshot.locator('b')).toHaveCount(0);
+  await expect(saves).toHaveCount(1);
+  await draft.fill('A newer unsaved change');
+  await restore.click();
+  await expect(draft).toHaveValue(literal);
+  await expect(snapshot).toHaveText(literal);
+  await expect(restore).toBeDisabled();
+  await expect(saves).toHaveCount(1);
 });
 
 test('Notification Preferences renders inferred controls and preserves a local checkbox', async ({ page, request }) => {
@@ -378,6 +418,9 @@ test.describe('mobile', () => {
     await frame.getByRole('button', { name: 'Save draft' }).tap();
     await expect(saveStatus).toHaveText('Draft on a phone');
     await draft.fill('Edited after saving');
+    await expect(saveStatus).toHaveText('Draft on a phone');
+    await frame.getByRole('button', { name: 'Restore last saved' }).tap();
+    await expect(draft).toHaveValue('Draft on a phone');
     await expect(saveStatus).toHaveText('Draft on a phone');
     await page.goto(`${root}?path=/story/${preferencesStory}`);
     const summary = frame.getByRole('checkbox', { name: 'Include a short summary' });

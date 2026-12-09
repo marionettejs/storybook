@@ -29,11 +29,11 @@ region.show(view);`;
 }
 
 const publicDocs = viewDocs(
-  'Save captures a snapshot in a child View. Later edits and title changes keep the textarea and the last saved text independent. Nothing is saved after reload.',
+  'Save captures a snapshot in a child View. Restore returns to that snapshot without saving. Changing the title retains both. Reloading resets to the story’s starting draft.',
   `${implementation}
 // demo-text.js
 ${textHelpers}`,
-  draftSource({ title: 'New draft', initialDraft: '' }),
+  draftSource({ title: 'New draft', initialDraft: null }),
 );
 
 export default {
@@ -52,7 +52,7 @@ export default {
 
 export const Blank = {
   render: editorStory(),
-  args: { title: 'New draft', initialDraft: '', onSave: fn() },
+  args: { title: 'New draft', initialDraft: null, onSave: fn() },
 };
 
 const prefilled = { title: 'Continue editing', initialDraft: 'An existing draft' };
