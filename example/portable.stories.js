@@ -1,5 +1,4 @@
 import { html } from '@mnjs/html';
-import HtmlDomApi from '@mnjs/html/marionette';
 import { View } from 'marionette';
 import { expect, fn } from 'storybook/test';
 import { composeStories, marionetteStory } from 'storybook-marionette-vite';
@@ -8,7 +7,7 @@ import * as noticeStories from './status-notice.stories.js';
 
 const PortableExample = View.extend({
   template: () => html`<div data-draft></div><div data-notice></div>`,
-}).setDomApi(HtmlDomApi);
+});
 
 export default {
   title: 'Examples/Portable Stories',

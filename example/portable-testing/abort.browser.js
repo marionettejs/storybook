@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { View } from 'marionette';
+import { DomApi, Region, View } from 'marionette';
 import { marionetteStory } from 'storybook-marionette-vite';
 
 const canvases = [];
@@ -22,6 +22,16 @@ function fixture() {
 afterEach(async () => {
   for (const canvas of canvases.splice(0)) {canvas.remove();}
   await Promise.resolve();
+});
+
+it('leaves the consumer’s default DOM provider alone', () => {
+  const { canvasElement, create } = fixture();
+  const render = marionetteStory({ create });
+  canvasElement.append(render({}, { canvasElement }));
+
+  expect(View.prototype.Dom.setContents).toBe(DomApi.setContents);
+  expect(Region.prototype.Dom.detachContents).toBe(DomApi.detachContents);
+  expect(canvasElement.querySelector('p')?.textContent).toBe('Alive');
 });
 
 describe('render abort lifetime', () => {

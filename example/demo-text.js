@@ -1,5 +1,4 @@
 import { html } from '@mnjs/html';
-import HtmlDomApi from '@mnjs/html/marionette';
 import { View } from 'marionette';
 
 export const TextHeading = View.extend({
@@ -14,4 +13,4 @@ export const TextHeading = View.extend({
     this.templateContext = { title };
     this.render();
   },
-}).setDomApi(HtmlDomApi);
+});

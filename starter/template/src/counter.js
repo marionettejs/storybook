@@ -1,5 +1,4 @@
 import { html } from '@mnjs/html';
-import HtmlDomApi from '@mnjs/html/marionette';
 import { View } from 'marionette';
 
 export const CounterView = View.extend({
@@ -25,4 +24,4 @@ export const CounterView = View.extend({
     this.count += 1;
     this.render();
   },
-}).setDomApi(HtmlDomApi);
+});

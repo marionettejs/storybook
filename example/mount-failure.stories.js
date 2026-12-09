@@ -1,3 +1,4 @@
+import { html } from '@mnjs/html';
 import { View } from 'marionette';
 import { marionetteStory } from 'storybook-marionette-vite';
 import { DraftEditor } from './draft-editor.js';
@@ -8,7 +9,7 @@ export const CreateFails = {
   }),
 };
 const FailingView = View.extend({
-  template: () => '<p>Example View</p>',
+  template: () => html`<p>Example View</p>`,
   onRender() { throw new Error('Example render failure'); },
   onDestroy() { window.dispatchEvent(new Event('example:failed-view-destroyed')); },
 });
@@ -44,7 +45,7 @@ export const FreshWrapper = {
 };
 
 const TeardownFailureView = View.extend({
-  template: () => '<h2>Throws on teardown</h2>',
+  template: () => html`<h2>Throws on teardown</h2>`,
   onDestroy() { throw new Error('Example teardown failure'); },
 });
 

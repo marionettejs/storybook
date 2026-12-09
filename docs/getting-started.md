@@ -29,13 +29,36 @@ export default defineMain({
 });
 ```
 
-Add [the starter preview](../starter/template/.storybook/preview.js), or merge its `definePreview` call into your existing setup. Keep your app’s Vite config rather than copying one into `.storybook`. Storybook's Vite builder loads the project config; use Storybook’s [`viteFinal` hook](https://storybook.js.org/docs/api/main-config/main-config-vite-final) for Storybook-only adjustments. Match the tested peer versions before trying this with an existing app configuration.
+### Configure the preview once
+
+Copy the starter's [`.storybook/setup.js`](../starter/template/.storybook/setup.js)
+and [`.storybook/preview.js`](../starter/template/.storybook/preview.js), or add
+`import './setup.js'` to your existing preview:
+
+```js
+// .storybook/setup.js
+import HtmlDomApi from '@mnjs/html/marionette';
+import { setDomApi } from 'marionette';
+
+setDomApi(HtmlDomApi);
+```
+
+For examples built on `@mnjs/data` Models or Collections, install
+`@mnjs/data@5.2.0` as well, then call `setDataApi(DataApi)` in that same module,
+with `setDataApi` from `marionette` and `DataApi` from `@mnjs/data`. The
+[demo setup](../example/.storybook/setup.js) shows both calls. For standalone
+use, import that setup in the app entry point before constructing Views,
+instead of configuring each example class.
+
+Keep your app’s Vite config rather than copying one into `.storybook`.
+Storybook's Vite builder loads the project config; use Storybook’s [`viteFinal`
+hook](https://storybook.js.org/docs/api/main-config/main-config-vite-final)
+for Storybook-only adjustments.
 
 Copy the [Counter View](../starter/template/src/counter.js) and [JavaScript story](../starter/template/src/counter.stories.js) into `src/`. For TypeScript, use the same pattern with a typed arg and View, for example:
 
 ```ts
 import { html } from '@mnjs/html';
-import HtmlDomApi from '@mnjs/html/marionette';
 import { View } from 'marionette';
 import { marionetteStory } from 'storybook-marionette-vite';
 
@@ -59,7 +82,6 @@ class MessageView extends View {
     this.render();
   }
 }
-MessageView.setDomApi(HtmlDomApi);
 
 export default {
   title: 'Examples/Message',

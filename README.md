@@ -25,9 +25,10 @@ Open the URL printed by Storybook. In **Draft Editor**, type a draft and then ch
 
 A story creates an ordinary Marionette View. It can also define how new args update that same View, instead of creating a new one on every Controls change.
 
+This example uses `@mnjs/html` after its [one-time preview setup](docs/getting-started.md#configure-the-preview-once).
+
 ```js
 import { html } from '@mnjs/html';
-import HtmlDomApi from '@mnjs/html/marionette';
 import { View } from 'marionette';
 import { marionetteStory } from 'storybook-marionette-vite';
 
@@ -41,7 +42,7 @@ const NoticeView = View.extend({
     this.templateContext = { title };
     this.render();
   },
-}).setDomApi(HtmlDomApi);
+});
 
 export default {
   title: 'Examples/Notice',

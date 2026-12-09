@@ -1,13 +1,12 @@
-import { DataApi, Model } from '@mnjs/data';
+import { Model } from '@mnjs/data';
 import { View } from 'marionette';
 import { html } from '@mnjs/html';
-import HtmlDomApi from '@mnjs/html/marionette';
 
 export const NoticeHeading = View.extend({
   tagName: 'h2',
   modelEvents: { 'change:title': 'render' },
   template: ({ title }) => html`${title}`,
-}).setDataApi(DataApi).setDomApi(HtmlDomApi);
+});
 
 const NoticeTone = View.extend({
   tagName: 'p',
@@ -16,20 +15,20 @@ const NoticeTone = View.extend({
   template: ({ tone }) => html`
     <span data-tone=${tone === 'warning' ? 'warning' : 'info'}>${tone === 'warning' ? 'Warning' : 'Information'}</span>
   `,
-}).setDataApi(DataApi).setDomApi(HtmlDomApi);
+});
 
 const NoticePending = View.extend({
   tagName: 'strong',
   modelEvents: { 'change:pending': 'render' },
   template: ({ pending }) => html`${Number(pending) || 0}`,
-}).setDataApi(DataApi).setDomApi(HtmlDomApi);
+});
 
 const NoticeAcknowledgment = View.extend({
   tagName: 'output',
   attributes: { 'aria-label': 'Acknowledged' },
   modelEvents: { 'change:acknowledged': 'render' },
   template: ({ acknowledged }) => html`<span ?data-acknowledged=${acknowledged}>${acknowledged ? 'Yes' : 'No'}</span>`,
-}).setDataApi(DataApi).setDomApi(HtmlDomApi);
+});
 
 export const NoticeActions = View.extend({
   triggers: { 'click @ui.acknowledge': 'acknowledge' },
@@ -39,7 +38,7 @@ export const NoticeActions = View.extend({
       ?disabled=${!allowAcknowledge || acknowledged}>Acknowledge</button>
   `,
   modelEvents: { 'change:allowAcknowledge': 'render', 'change:acknowledged': 'render' },
-}).setDataApi(DataApi).setDomApi(HtmlDomApi);
+});
 
 export const StatusNotice = View.extend({
   tagName: 'article',
@@ -75,7 +74,7 @@ export const StatusNotice = View.extend({
     this.model.set('acknowledged', true);
     this.trigger('acknowledge');
   },
-}).setDomApi(HtmlDomApi);
+});
 
 export function createNotice({ onAcknowledge, ...attributes }) {
   const view = new StatusNotice({ model: new Model({ ...attributes, acknowledged: false }) });

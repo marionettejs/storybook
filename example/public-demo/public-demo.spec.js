@@ -30,6 +30,8 @@ test('the project site opens its introduction and story links leave the Docs ifr
   const frame = page.frameLocator('#storybook-preview-iframe');
   await expect(page).toHaveURL(/path=\/docs\/start-here--docs/);
   await expect(frame.getByRole('heading', { name: 'Marionette Storybook' })).toBeVisible();
+  await expect(frame.getByRole('heading', { name: 'Configure Marionette once' })).toBeVisible();
+  await expect(frame.locator('pre:visible').filter({ hasText: 'setDomApi(HtmlDomApi);' }).first()).toBeVisible();
   await pressWithPointer(page, frame.getByRole('link', { name: 'Try Draft Editor' }));
   await expect(page).toHaveURL(/path=\/story\/examples-draft-editor--blank/);
   await expect(frame.getByRole('textbox', { name: 'Draft' })).toBeVisible();
@@ -113,6 +115,8 @@ for (const [story, view, declaration, wiring] of [
     await expect(implementation).toContainText("from '@mnjs/html'");
     await expect(implementation).not.toContainText('textContent');
     await expect(implementation).not.toContainText('innerHTML');
+    await expect(implementation).not.toContainText('setDomApi');
+    await expect(implementation).not.toContainText('setDataApi');
 
     await page.goto(`${root}?path=/story/${story}`);
     await page.getByRole('tab', { name: 'Code', exact: true }).click();

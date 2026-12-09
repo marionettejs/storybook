@@ -28,4 +28,20 @@ On a phone, tap **Open addon panel** at the bottom right of a story to find Cont
 
 In each example, **Code** in the canvas and **Show code** in Docs reveal the actual View implementation. The Docs section **Mount the View** shows the shorter setup and wiring separately. **Send refresh signal** demonstrates Marionette Radio: in Draft Editor Docs, the mounted editors receive the same signal without sharing their draft text.
 
+## Configure Marionette once
+
+The preview imports a setup module so individual Views don’t configure providers.
+To mount these examples outside Storybook, import this setup from your app entry
+point before constructing any Views. It requires `@mnjs/html` and `@mnjs/data`.
+
+```js
+// setup.js
+import { DataApi } from '@mnjs/data';
+import HtmlDomApi from '@mnjs/html/marionette';
+import { setDataApi, setDomApi } from 'marionette';
+
+setDataApi(DataApi);
+setDomApi(HtmlDomApi);
+```
+
 [Framework documentation](https://github.com/marionettejs/storybook#readme) · [npm package](https://www.npmjs.com/package/storybook-marionette-vite)

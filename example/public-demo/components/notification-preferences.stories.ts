@@ -15,7 +15,7 @@ const usage = [
   '',
   '### Mount the View',
   '',
-  'With an element such as `<div id="app"></div>` on the page, use a Marionette Region:',
+  'Configure Marionette once as shown in Start here, then add an element such as `<div id="app"></div>`:',
   '',
   '```ts',
   "import { Region } from 'marionette';",

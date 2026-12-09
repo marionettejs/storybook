@@ -1,6 +1,5 @@
-import { Collection, DataApi } from '@mnjs/data';
+import { Collection } from '@mnjs/data';
 import { html } from '@mnjs/html';
-import HtmlDomApi from '@mnjs/html/marionette';
 import { CollectionView, View } from 'marionette';
 import { TextHeading } from '../../demo-text.js';
 
@@ -21,12 +20,12 @@ const AccordionItem = View.extend({
   ui: { button: 'button' },
   triggers: { 'click @ui.button': 'toggle' },
   modelEvents: { 'change:open': 'render' },
-}).setDataApi(DataApi).setDomApi(HtmlDomApi);
+});
 
 const AccordionItems = CollectionView.extend({
   childView: AccordionItem,
   childViewTriggers: { toggle: 'item:toggle' },
-}).setDataApi(DataApi);
+});
 
 export const AccordionView = View.extend({
   className: 'demo-accordion',
@@ -58,4 +57,4 @@ export const AccordionView = View.extend({
     if (expanded) model.set('open', true);
     this.trigger('toggle', { section, expanded });
   },
-}).setDomApi(HtmlDomApi);
+});

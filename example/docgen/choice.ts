@@ -1,5 +1,4 @@
 import { html } from '@mnjs/html';
-import HtmlDomApi from '@mnjs/html/marionette';
 import { View } from 'marionette';
 
 type ChoiceArgs = {
@@ -49,4 +48,3 @@ export class ChoicePanel extends View {
     this.args.onSelect?.('option');
   }
 }
-ChoicePanel.setDomApi(HtmlDomApi);

@@ -1,5 +1,4 @@
 import { html } from '@mnjs/html';
-import HtmlDomApi from '@mnjs/html/marionette';
 import { View } from 'marionette';
 
 export const ButtonView = View.extend({
@@ -22,4 +21,4 @@ export const ButtonView = View.extend({
     this.templateContext = options;
     this.render();
   },
-}).setDomApi(HtmlDomApi);
+});

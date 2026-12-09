@@ -8,7 +8,7 @@ export function viewDocs(description, source, usage) {
         '',
         '### Mount the View',
         '',
-        'With an element such as `<div id="app"></div>` on the page:',
+        'Configure Marionette once as shown in Start here, then add an element such as `<div id="app"></div>`:',
         '',
         '```js',
         usage,

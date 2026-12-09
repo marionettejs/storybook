@@ -1,6 +1,5 @@
-import { DataApi, Model } from '@mnjs/data';
+import { Model } from '@mnjs/data';
 import { html } from '@mnjs/html';
-import HtmlDomApi from '@mnjs/html/marionette';
 import { live } from '@mnjs/html/directives/live.js';
 import { View } from 'marionette';
 
@@ -34,7 +33,7 @@ const DeliveryDetails = View.extend({
       <div><dt>Frequency</dt><dd>${ frequency === 'daily' ? 'Daily' : 'Weekly' }</dd></div>
     </dl>
   `,
-}).setDataApi(DataApi).setDomApi(HtmlDomApi);
+});
 
 const DeliveryMessage = View.extend({
   tagName: 'p',
@@ -51,7 +50,7 @@ const DeliveryMessage = View.extend({
       : 'Notifications are paused. Enable them to change the summary option.';
     return html`${message}`;
   },
-}).setDataApi(DataApi).setDomApi(HtmlDomApi);
+});
 
 const SummaryOption = View.extend({
   template: ({ enabled, includeSummary }: PreviewState) => html`
@@ -67,7 +66,7 @@ const SummaryOption = View.extend({
     },
   },
   modelEvents: { 'change:enabled': 'render' },
-}).setDataApi(DataApi).setDomApi(HtmlDomApi);
+});
 
 /** A preferences preview with typed delivery settings and a local summary option. */
 export class NotificationPreferences extends View {
@@ -109,5 +108,3 @@ export class NotificationPreferences extends View {
     this.reportSummary?.(includeSummary);
   }
 }
-
-NotificationPreferences.setDomApi(HtmlDomApi);

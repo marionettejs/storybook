@@ -1,6 +1,5 @@
 import { html } from '@mnjs/html';
-import HtmlDomApi from '@mnjs/html/marionette';
-import { DataApi, Model } from '@mnjs/data';
+import { Model } from '@mnjs/data';
 import { Radio, View } from 'marionette';
 import { TextHeading } from './demo-text.js';
 
@@ -12,14 +11,14 @@ const SaveStatus = View.extend({
   attributes: { role: 'status', 'data-save-status': '' },
   modelEvents: { 'change:saved': 'render' },
   template: ({ saved }) => html`${saved ? 'Draft save confirmed.' : ''}`,
-}).setDataApi(DataApi).setDomApi(HtmlDomApi);
+});
 
 const RefreshCount = View.extend({
   tagName: 'output',
   attributes: { 'aria-label': 'Refreshes received' },
   modelEvents: { 'change:refreshes': 'render' },
   template: ({ refreshes }) => html`${refreshes}`,
-}).setDataApi(DataApi).setDomApi(HtmlDomApi);
+});
 
 export const DraftEditor = View.extend({
   className: 'draft-editor',
@@ -85,4 +84,4 @@ export const DraftEditor = View.extend({
   onRefresh() {
     this.feedback.set('refreshes', this.feedback.get('refreshes') + 1);
   },
-}).setDomApi(HtmlDomApi);
+});

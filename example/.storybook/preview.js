@@ -1,3 +1,4 @@
+import './setup.js';
 import { html, render } from '@mnjs/html';
 import addonDocs from '@storybook/addon-docs';
 import { definePreview } from 'storybook-marionette-vite';

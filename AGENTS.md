@@ -22,6 +22,11 @@ patterns from another renderer.
   cleanup. Direct DOM APIs are appropriate for browser-specific work such as
   focus, selection, and syncing a native control property. They are not a
   general mechanism for drawing the UI.
+- Register app-wide DataApi and DomApi once at the entry point or in a setup
+  module it imports. Use a per-class override only when that class intentionally
+  needs a different provider. The Storybook adapter must not pick providers for
+  consumers. Keep public View source free of redundant setup; document the
+  one-time setup separately.
 - Keep examples small and show the actual View implementation in Docs when it
   is what the story teaches. Separate that from the minimum code to mount it.
 
