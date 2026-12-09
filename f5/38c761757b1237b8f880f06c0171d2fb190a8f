@@ -1,0 +1,26 @@
+example/public-demo/public-demo.spec.js
+  h_0f06c286dda36f 1-29,39-40,42-45
+  h_0f06c286dda36f 30-38,41
+docs/pilot.md
+  h_0f06c286dda36f 23-37
+  h_0f06c286dda36f 38-44
+example/public-demo/playwright.config.js
+  h_0f06c286dda36f 3-17
+  h_0f06c286dda36f 1-2
+.github/workflows/demo.yml
+  h_0f06c286dda36f 36-51
+example/.storybook/main.js
+  h_0f06c286dda36f 3-4,6-10
+  h_0f06c286dda36f 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f538c761757b1237b8f880f06c0171d2fb190a8f",
+  "prompts": {},
+  "humans": {
+    "h_0f06c286dda36f": {
+      "author": "Paul Falgout <paul.falgout@roundingwell.com>"
+    }
+  }
+}
