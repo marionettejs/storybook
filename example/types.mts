@@ -1,5 +1,6 @@
-import { defineMain } from 'storybook-framework-marionette-vite/node';
-import { definePreview, marionetteStory } from 'storybook-framework-marionette-vite';
+import { defineMain } from 'storybook-marionette-vite/node';
+import { definePreview, marionetteStory } from 'storybook-marionette-vite';
+import { definePreview as defineFrameworkPreview } from 'storybook-marionette-vite/preview.js';
 import { View } from 'marionette';
 
 declare class MessageView extends View {
@@ -14,14 +15,15 @@ const render = marionetteStory({
 render({title:'test'}, {canvasElement:document.body});
 // @ts-expect-error -- required story arg stays typed
 render({title:123}, {canvasElement:document.body});
-defineMain({framework:'storybook-framework-marionette-vite', stories:['../*.stories.js']});
+defineMain({framework:'storybook-marionette-vite', stories:['../*.stories.js']});
 
 defineMain({
-  framework: { name: 'storybook-framework-marionette-vite', options: { docgen: false } },
+  framework: { name: 'storybook-marionette-vite', options: { docgen: false } },
   stories: ['../*.stories.js'],
 });
 
-const preview = definePreview({ addons: [] });
+const preview = defineFrameworkPreview({ addons: [] });
+definePreview({ addons: [] });
 const meta = preview.type<{ args: { title: string } }>().meta({
   title: 'Typed CSF4',
   render,

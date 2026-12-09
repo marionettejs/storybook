@@ -1,18 +1,16 @@
 # Releasing the Marionette Storybook framework
 
-The framework is source-only. This is a manual release runbook, not a publish
+This is a manual release runbook, not a publish
 workflow. Packing and testing are safe to do now; publishing needs separate
 maintainer approval. Opening or merging a PR never publishes a package.
 
 ## Prepare the first release
 
-- Confirm the public npm name with the maintainers. The current candidate is
-  `storybook-framework-marionette-vite`; check its public registry record and
-  ownership before relying on it. A 404 is not a reservation or proof that the
-  account can publish. If the name changes, update the workspace dependency,
-  framework config and imports, docs, and lockfile together.
+- The framework publishes as `storybook-marionette-vite`. Check the public
+  registry record and confirm publishing access. A 404 is not a reservation
+  or proof that the account can publish.
 - Use Storybook's major for the corresponding framework release line. Start
-  with an alpha and use the `next` npm tag rather than declaring it stable.
+  with a beta and use the `next` npm tag rather than declaring it stable.
   Advertise only the peer combinations verified in
   [compatibility](compatibility.md).
 - In a release PR, set the framework version and remove `private` from
@@ -45,6 +43,9 @@ expected_integrity=$(node -p 'require(process.argv[1])[0].integrity' "$release_d
 archive="$release_dir/$archive_name"
 
 npm run test:packed -- --tarball "$archive" --integrity "$expected_integrity"
+# On Node 26, qualify the upgrade using the same archive and integrity.
+STORYBOOK_CONSUMER_PROFILE=current npm run test:packed -- \
+  --tarball "$archive" --integrity "$expected_integrity"
 ```
 
 The check installs that archive, not a repack, outside the workspace. It verifies

@@ -15,7 +15,7 @@ export const isDocgenProviderEnabled = async (_previous, { presets }) => {
     if (error.code !== 'MODULE_NOT_FOUND') {throw error;}
     throw new Error(`Marionette Storybook docgen needs TypeScript ${supportedTypeScript}. Install it or remove docgen: true.`, { cause: error });
   }
-  // Match the optional peer's stable caret range without importing the compiler.
+  // Only opted-in consumers need a supported compiler; this is not an install constraint.
   const match = /^6\.(\d+)\.(\d+)(?:\+[\w.+-]+)?$/.exec(version);
   if (!match || (Number(match[1]) === 0 && Number(match[2]) < 3)) {
     throw new Error(`Marionette Storybook docgen needs TypeScript ${supportedTypeScript}; found ${version}. Install a supported version or remove docgen: true.`);

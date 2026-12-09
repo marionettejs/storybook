@@ -1,6 +1,6 @@
 import type { StoryObj } from '@storybook/html';
 import { expect, fn } from 'storybook/test';
-import { marionetteStory } from 'storybook-framework-marionette-vite';
+import { marionetteStory } from 'storybook-marionette-vite';
 
 import { ChoicePanel } from './choice.js';
 

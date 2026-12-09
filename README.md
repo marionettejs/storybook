@@ -27,7 +27,7 @@ A story creates an ordinary Marionette View. It can also define how new args upd
 
 ```js
 import { View } from 'marionette';
-import { marionetteStory } from 'storybook-framework-marionette-vite';
+import { marionetteStory } from 'storybook-marionette-vite';
 
 const NoticeView = View.extend({
   tagName: 'p',
@@ -60,7 +60,7 @@ Storybook uses its HTML renderer and Vite; Marionette Regions mount and destroy 
 
 ## Add to your app
 
-This is a **source-only alpha**. It isn’t published to npm or available through Storybook’s automatic framework picker. The [getting-started guide](docs/getting-started.md) shows how to create a starter or install the locally packed framework into an existing Vite app. Check the [compatibility table](docs/compatibility.md) for tested versions and limits.
+This integration isn’t available through Storybook’s automatic framework picker. Until the first npm beta is published, use the [getting-started guide](docs/getting-started.md) to create a starter or install a locally packed tarball into an existing Vite app. Once the beta is on npm, use the [package guide](package/README.md) for registry installation. Check the [compatibility table](docs/compatibility.md) for tested versions and limits.
 
 ## Contribute
 

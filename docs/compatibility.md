@@ -14,19 +14,19 @@ This project uses the [Solid community framework](https://github.com/solidjs-com
 
 ## Supported combinations
 
-Node 24.15.0 is the minimum for the source alpha. Packed CI exercises Node 24 at that floor and Node 26 with the current consumer profile. Keep `storybook`, `@storybook/html`, `@storybook/html-vite`, and the Storybook addons on the same patch within either row.
+Node 24.15.0 is the minimum for this framework. Packed CI exercises Node 24 at that floor and Node 26 with the current consumer profile. Keep `storybook`, `@storybook/html`, `@storybook/html-vite`, and the Storybook addons on the same patch within either row.
 
 | Packed CI profile | Node | Storybook and addons | Vite | Marionette |
 | --- | --- | --- | --- | --- |
 | Baseline (example pins) | 24.15.0 | 11.0.2 | 8.3.7 | 5.2.0 |
-| Current | Latest 26.x | 11.0.3 | 8.4.1 | 5.2.0 |
+| Current | Latest 26.x | 11.0.3 | 8.4.2 | 5.2.0 |
 
-Both jobs install the framework tarball into a fresh consumer outside the workspace. They check dependency resolutions, imports and declarations, then run a static build, Chromium interaction and MCP tests, and Storybook's Vitest tests. The matrix verifies these combinations, not every mix of the listed versions. Other versions are unverified; older Storybook majors are not supported.
+Both jobs start with a fresh, external consumer of the framework tarball. The current job installs baseline dependencies first, then upgrades Storybook and Vite in place without replacing the tarball or deleting the lockfile. Both jobs check dependency resolutions, imports and declarations, then run a static build, Chromium interaction and MCP tests, and Storybook's Vitest tests. The matrix verifies these combinations, not every mix of the listed versions. The npm peer ranges admit compatible patches on the 11.0 Storybook line (starting at 11.0.2), the Vite 8.3 and 8.4 lines (starting at 8.3.7 and 8.4.1), and Marionette 5.2. Only the rows above are verified in CI. New Storybook minor releases and prereleases are not automatically supported.
 
 With the repo installed and Chromium available, repeat the baseline with `npm run test:packed` on Node 24.15.0, or run `STORYBOOK_CONSUMER_PROFILE=current npm run test:packed` on Node 26. The [packed framework guide](../package/README.md) shows the baseline install; to move to the current profile, update the Storybook packages together and Vite to the version above, then rerun your build and story tests.
 
 ## Scope
 
-This integration doesn't reproduce JSX, Solid-specific directives, previous Storybook release tracks, or Solid's CLI auto-detection. Docgen is experimental and limited to typed story args. Inherited constructors don't supply args. It isn't a full inventory of View/Model options or an exhaustive TypeScript extractor. Live snippets are driven by explicit usage metadata in the browser, not reconstructed from arbitrary View factories or exported as dynamic MCP snippets.
+This integration doesn't reproduce JSX, Solid-specific directives, previous Storybook release tracks, or Solid's CLI auto-detection. Docgen is experimental and limited to typed story args. It is off by default. Docgen requires TypeScript `^6.0.3`; the framework itself does not require that compiler version to install. Inherited constructors don't supply args. It isn't a full inventory of View/Model options or an exhaustive TypeScript extractor. Live snippets are driven by explicit usage metadata in the browser, not reconstructed from arbitrary View factories or exported as dynamic MCP snippets.
 
-This framework isn't on npm or the official Storybook community list yet.
+This framework isn't on the official Storybook community list.

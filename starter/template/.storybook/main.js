@@ -1,7 +1,7 @@
-import { defineMain } from 'storybook-framework-marionette-vite/node';
+import { defineMain } from 'storybook-marionette-vite/node';
 
 export default defineMain({
-  framework: 'storybook-framework-marionette-vite',
+  framework: 'storybook-marionette-vite',
   stories: ['../src/**/*.stories.@(js|ts)'],
   addons: ['@storybook/addon-docs', '@storybook/addon-vitest'],
   core: { disableTelemetry: true },

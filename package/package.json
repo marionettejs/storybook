@@ -1,7 +1,6 @@
 {
-  "name": "storybook-framework-marionette-vite",
-  "version": "11.0.0-alpha.0",
-  "private": true,
+  "name": "storybook-marionette-vite",
+  "version": "11.0.0-beta.0",
   "description": "Storybook for Marionette Views using Storybook's HTML renderer and Vite",
   "keywords": [
     "storybook",
@@ -11,6 +10,9 @@
   ],
   "license": "MIT",
   "type": "module",
+  "engines": {
+    "node": ">=24.15.0"
+  },
   "exports": {
     ".": {
       "types": "./index.d.ts",
@@ -21,6 +23,10 @@
       "default": "./node.js"
     },
     "./preset": "./preset.js",
+    "./preview.js": {
+      "types": "./preview.d.ts",
+      "default": "./preview.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -30,12 +36,12 @@
     "LICENSE"
   ],
   "peerDependencies": {
-    "@storybook/html-vite": "11.0.2 || 11.0.3",
-    "marionette": "5.2.0",
-    "storybook": "11.0.2 || 11.0.3",
-    "vite": "8.3.7 || 8.4.1",
-    "@storybook/html": "11.0.2 || 11.0.3",
-    "typescript": "^6.0.3"
+    "@storybook/html-vite": "~11.0.2",
+    "marionette": "~5.2.0",
+    "storybook": "~11.0.2",
+    "vite": "~8.3.7 || ~8.4.1",
+    "@storybook/html": "~11.0.2",
+    "typescript": "*"
   },
   "homepage": "https://github.com/marionettejs/storybook",
   "repository": {

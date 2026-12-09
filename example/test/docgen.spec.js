@@ -29,7 +29,7 @@ test('docgen can be disabled and does not require TypeScript for JavaScript stor
   const { tmpdir } = await import('node:os');
   const { join } = await import('node:path');
   const { pathToFileURL } = await import('node:url');
-  const location = new URL('docgen-preset.js', import.meta.resolve('storybook-framework-marionette-vite/preset'));
+  const location = new URL('docgen-preset.js', import.meta.resolve('storybook-marionette-vite/preset'));
   const installed = await import(location.href);
   const options = docgen => ({ presets: { apply: async () => ({ options: { docgen } }) } });
   expect(await installed.features({}, options(undefined))).toEqual({});
