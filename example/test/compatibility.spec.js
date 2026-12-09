@@ -2,6 +2,36 @@ import { expect, test } from '@playwright/test';
 
 const preview = page => page.frameLocator('#storybook-preview-iframe');
 
+test('reuses the host registered by the alpha package', async({ page }) => {
+  await page.addInitScript(() => {
+    const tag = 'marionette-vite-storybook-host';
+    const alphaType = Symbol.for('storybook-framework-marionette-vite.host');
+    customElements.define(tag, class extends HTMLElement {
+      static [alphaType] = true;
+
+      connectedCallback() {
+        this.mountStory?.();
+      }
+
+      disconnectedCallback() {
+        queueMicrotask(() => {
+          if (!this.isConnected) {this.unmountStory?.();}
+        });
+      }
+    });
+  });
+
+  await page.goto('/?path=/story/examples-draft-editor--blank');
+  const frame = preview(page);
+  const draft = frame.getByRole('textbox', { name: 'Draft' });
+  await expect(draft).toBeVisible();
+  await draft.fill('Existing preview');
+  await page.getByRole('tab', { name: /^Controls/ }).click();
+  await page.locator('#control-title').fill('After upgrade');
+  await expect(frame.getByRole('heading', { name: 'After upgrade' })).toBeVisible();
+  await expect(draft).toHaveValue('Existing preview');
+});
+
 test('URL args, Controls and Storybook toolbar tools preserve a CSF3 draft', async({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
