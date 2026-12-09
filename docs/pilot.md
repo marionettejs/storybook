@@ -14,7 +14,7 @@ npm run build --workspace example
 python3 -m http.server 6006 --bind 127.0.0.1 --directory example/dist/storybook
 ```
 
-- In **Draft Editor → Blank**, type a draft, then change the title in Controls. The title should change without replacing the draft. Save and inspect the Save action.
+- In **Draft Editor → Blank**, type a draft, then change the title in Controls. Save a draft, then edit it without saving. The last saved text should stay unchanged. The title can change without replacing either version.
 - Switch to another story and back to Blank. It should open a new blank View. The [browser tests](../example/test/storybook.spec.js) check teardown more directly.
 - Open **Draft Editor → Docs** and show its code. The usage example should show a Marionette View and Region, not the preview host element.
 - Use **Status Notice** to try a story with an interaction test. Run `npm exec --workspace example -- vitest run` locally after installing Playwright Chromium (`npm exec -- playwright install chromium`), or see the packed consumer CI check for the full suite. A static build does not run Vitest or serve the MCP development endpoint.
@@ -23,10 +23,9 @@ python3 -m http.server 6006 --bind 127.0.0.1 --directory example/dist/storybook
 ## Test the curated public build
 
 The same workflow also uploads a separate `storybook-public-demo-<sha>` artifact.
-It opens to **Start here**, then links to Draft Editor, Status Notice, and
-Notification Preferences under **Integration Examples**, plus Button and Accordion under
-**Components**. The intentionally
-broken fixtures stay in the test artifact. To exercise the public artifact path
+It opens to **Start here**, led by Notification Preferences. Draft Editor is a
+second integration example, alongside Button and Accordion under **Components**.
+Status Notice and other test fixtures stay in the test artifact. To exercise the public artifact path
 locally after installing Chromium, run from `example/`:
 
 ```sh
@@ -45,7 +44,8 @@ to the README:
 - `./` (opens `?path=/docs/start-here--docs`)
 - `?path=/story/examples-draft-editor--blank`
 - `?path=/story/examples-notification-preferences--default`
-- `?path=/story/examples-status-notice--interaction`
+- `?path=/story/components-button--default`
+- `?path=/story/components-accordion--default`
 - `?path=/docs/examples-draft-editor--docs`
 
 ## Publish the demo to GitHub Pages

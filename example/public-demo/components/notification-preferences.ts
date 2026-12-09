@@ -27,7 +27,7 @@ const DeliveryDetails = View.extend({
       <h2>Notification preferences</h2>
       <span data-delivery-state=${enabled ? 'enabled' : 'paused'}>${ enabled ? 'Enabled' : 'Paused' }</span>
     </div>
-    <p class="demo-hint">Preview only. Nothing is sent or saved.</p>
+    <p class="demo-hint">Check the summary, then change channel or frequency in Controls. This preview sends nothing.</p>
     <dl class="preferences-delivery">
       <div><dt>Channel</dt><dd>${ channel === 'in-app' ? 'In-app inbox' : 'Email' }</dd></div>
       <div><dt>Frequency</dt><dd>${ frequency === 'daily' ? 'Daily' : 'Weekly' }</dd></div>

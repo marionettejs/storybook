@@ -25,15 +25,15 @@ test('switching stories destroys the old View and releases its Radio subscriptio
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
 
-  await page.goto(storyPath);
+  await page.goto('/?path=/story/examples-radio-lifecycle--listening');
   const frame = preview(page);
   const output = frame.getByRole('status', { name: 'Refreshes received' });
   await frame.getByRole('button', { name: 'Send refresh signal' }).click();
   await expect(output).toHaveText('1');
   const retiredOutput = await output.elementHandle();
 
-  await page.getByText('Prefilled', { exact: true }).click();
-  await expect(frame.getByRole('heading', { name: 'Continue editing' })).toBeVisible();
+  await page.getByText('Another Subscriber', { exact: true }).click();
+  await expect(output).toHaveText('0');
   expect(await retiredOutput.evaluate(node => node.isConnected)).toBe(false);
 
   await frame.getByRole('button', { name: 'Send refresh signal' }).click();
@@ -41,13 +41,12 @@ test('switching stories destroys the old View and releases its Radio subscriptio
   expect(await retiredOutput.evaluate(node => node.value)).toBe('1');
   expect(errors).toEqual([]);
 
-  await page.getByText('Blank', { exact: true }).click();
-  await expect(frame.getByRole('heading', { name: 'New draft' })).toBeVisible();
+  await page.getByText('Listening', { exact: true }).click();
   await expect(output).toHaveText('0');
 });
 
 test('navigating to Docs retires the canvas story before Docs broadcasts', async ({ page }) => {
-  await page.goto(storyPath);
+  await page.goto('/?path=/story/examples-radio-lifecycle--listening');
   const frame = preview(page);
   const outputs = frame.getByRole('status', { name: 'Refreshes received' });
   const broadcasts = frame.getByRole('button', { name: 'Send refresh signal' });
@@ -56,7 +55,7 @@ test('navigating to Docs retires the canvas story before Docs broadcasts', async
   const retired = await outputs.elementHandle();
 
   await page.getByText('Docs', { exact: true }).click();
-  await expect(page).toHaveURL(/path=\/docs\/examples-draft-editor--docs/);
+  await expect(page).toHaveURL(/path=\/docs\/examples-radio-lifecycle--docs/);
   await expect(outputs).toHaveCount(3);
   await broadcasts.first().click();
   await expect(outputs).toHaveText(['1', '1', '1']);
@@ -124,8 +123,8 @@ test('keeps the draft when a decorator replaces its wrapper on an args update', 
   await expect(frame.getByRole('heading', { name: 'Renamed wrapper' })).toBeVisible();
   await expect(frame.locator('[data-wrapper]')).not.toHaveAttribute('data-wrapper', before);
   await expect(draft).toHaveValue('Do not discard this draft');
-  await frame.getByRole('button', { name: 'Send refresh signal' }).click();
-  await expect(frame.getByLabel('Refreshes received')).toHaveText('1');
+  await frame.getByRole('button', { name: 'Save draft' }).click();
+  await expect(frame.getByRole('status', { name: 'Last saved draft' })).toHaveText('Do not discard this draft');
 });
 
 test('reports a teardown failure without breaking navigation', async ({ page }) => {

@@ -1,23 +1,15 @@
 import { html } from '@mnjs/html';
 import { Model } from '@mnjs/data';
-import { Radio, View } from 'marionette';
+import { View } from 'marionette';
 import { TextHeading } from './demo-text.js';
 
-const channel = Radio.channel('storybook-draft-editor');
-
-const SaveStatus = View.extend({
-  tagName: 'p',
-  className: 'demo-result',
-  attributes: { role: 'status', 'data-save-status': '' },
-  modelEvents: { 'change:saved': 'render' },
-  template: ({ saved }) => html`${saved ? 'Draft save confirmed.' : ''}`,
-});
-
-const RefreshCount = View.extend({
-  tagName: 'output',
-  attributes: { 'aria-label': 'Refreshes received' },
-  modelEvents: { 'change:refreshes': 'render' },
-  template: ({ refreshes }) => html`${refreshes}`,
+const SavedDraft = View.extend({
+  className: 'draft-snapshot',
+  template: ({ text }) => html`
+    <h3>Last saved</h3>
+    <p role="status" aria-label="Last saved draft">${text === null ? 'Nothing saved yet.' : text || '(Empty draft)'}</p>
+  `,
+  modelEvents: { 'change:text': 'render' },
 });
 
 export const DraftEditor = View.extend({
@@ -27,40 +19,24 @@ export const DraftEditor = View.extend({
   },
   template: ({ initialDraft }) => html`
     <div data-title></div>
+    <p class="demo-hint">Save a draft, then edit it again or change its title in Controls. Compare the editor and the last saved text.</p>
     <label>Draft <textarea rows="3" .value=${initialDraft}></textarea></label>
-    <div class="demo-actions">
-      <button type="button" class="demo-button" data-save>Save draft</button>
-      <button type="button" class="demo-button" data-variant="secondary" data-notify>Send refresh signal</button>
-    </div>
-    <div data-feedback></div>
-    <p class="demo-result">Refreshes received <span data-refreshes></span></p>
+    <button type="button" class="demo-button" data-save>Save draft</button>
+    <div data-snapshot></div>
   `,
-  regions: { title: '[data-title]', feedback: '[data-feedback]', refreshes: '[data-refreshes]' },
-  ui: { draft: 'textarea', save: '[data-save]', notify: '[data-notify]' },
-  events: {
-    'click @ui.save': 'save',
-    'input @ui.draft': 'clearSaveStatus',
-    'click @ui.notify': 'notify',
-  },
+  regions: { title: '[data-title]', snapshot: '[data-snapshot]' },
+  ui: { draft: 'textarea', save: '[data-save]' },
+  events: { 'click @ui.save': 'save' },
 
   initialize({ title, initialDraft }) {
     this.title = title;
     this.initialDraft = initialDraft;
-    this.feedback = new Model({ saved: false, refreshes: 0 });
+    this.snapshot = new Model({ text: null });
   },
 
   onRender() {
     this.showChildView('title', new TextHeading({ title: this.title }));
-    this.showChildView('feedback', new SaveStatus({ model: this.feedback }));
-    this.showChildView('refreshes', new RefreshCount({ model: this.feedback }));
-  },
-
-  onAttach() {
-    this.listenTo(channel, 'refresh', this.onRefresh);
-  },
-
-  onDetach() {
-    this.stopListening(channel, 'refresh', this.onRefresh);
+    this.showChildView('snapshot', new SavedDraft({ model: this.snapshot }));
   },
 
   setTitle(title) {
@@ -69,19 +45,12 @@ export const DraftEditor = View.extend({
   },
 
   save() {
-    this.feedback.set('saved', true);
-    this.trigger('save', this.getUI('draft')[0].value);
+    const { value } = this.getUI('draft')[0];
+    this.snapshot.set('text', value);
+    this.trigger('save', value);
   },
 
-  clearSaveStatus() {
-    this.feedback.set('saved', false);
-  },
-
-  notify() {
-    channel.trigger('refresh');
-  },
-
-  onRefresh() {
-    this.feedback.set('refreshes', this.feedback.get('refreshes') + 1);
+  onDestroy() {
+    this.snapshot.destroy();
   },
 });

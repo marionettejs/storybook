@@ -59,8 +59,15 @@
   font-weight: 400;
   resize: vertical;
 }
-.draft-editor [data-save-status] { color: #16633c; font-weight: 700; }
-.draft-editor [data-save-status]:empty { margin: 0; }
+.draft-snapshot {
+  margin-top: 1rem;
+  padding: .75rem .875rem;
+  border: 1px solid #dce5f1;
+  border-radius: .5rem;
+  background: #f6f9fe;
+}
+.draft-snapshot h3 { margin: 0; font-size: .9rem; }
+.draft-snapshot [role=status] { margin: .3rem 0 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 .demo-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 
 .demo-button {

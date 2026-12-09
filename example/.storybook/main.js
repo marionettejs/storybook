@@ -11,7 +11,6 @@ export default defineMain({
       '../public-demo/components/button.stories.js',
       '../public-demo/components/accordion.stories.js',
       '../draft-editor.stories.js',
-      '../status-notice.stories.js',
       '../public-demo/components/notification-preferences.stories.ts',
     ]
     : ['../*.stories.js', '../docgen/*.stories.ts'],

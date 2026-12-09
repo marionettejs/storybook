@@ -16,7 +16,7 @@ export default {
   }),
   parameters: {
     docs: viewDocs(
-      'A native Button View emits a press event. The preview harness handles the activation counter separately.',
+      'A native Button View uses template attributes for appearance and disabled state, and emits a press event to the preview harness.',
       `${implementation}
 // button-preview.js (demo harness)
 ${harness}`,

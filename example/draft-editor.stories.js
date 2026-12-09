@@ -29,7 +29,7 @@ region.show(view);`;
 }
 
 const publicDocs = viewDocs(
-  'A Draft Editor keeps its textarea mounted while its heading and feedback render in separate Regions.',
+  'Save captures a snapshot in a child View. Later edits and title changes keep the textarea and the last saved text independent. Nothing is saved after reload.',
   `${implementation}
 // demo-text.js
 ${textHelpers}`,

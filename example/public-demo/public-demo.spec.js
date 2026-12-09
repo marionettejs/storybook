@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test';
 
 const root = '/storybook/';
 const draftStory = 'examples-draft-editor--blank';
-const noticeStory = 'examples-status-notice--interaction';
 const docsStory = 'examples-draft-editor--docs';
 const preferencesId = 'examples-notification-preferences';
 const preferencesStory = `${preferencesId}--default`;
@@ -14,13 +13,12 @@ test('only curated stories are included in the public artifact', async ({ reques
   const response = await request.get(`${root}index.json`);
   expect(response.ok()).toBe(true);
   const { entries } = await response.json();
-  expect(Object.keys(entries)).toEqual(expect.arrayContaining([draftStory, noticeStory, docsStory, preferencesStory, overview, buttonStory, accordionStory]));
+  expect(Object.keys(entries)).toEqual(expect.arrayContaining([draftStory, docsStory, preferencesStory, overview, buttonStory, accordionStory]));
   expect([...new Set(Object.values(entries).map(({ title }) => title))].sort()).toEqual([
     'Components/Accordion',
     'Components/Button',
     'Integration Examples/Draft Editor',
     'Integration Examples/Notification Preferences',
-    'Integration Examples/Status Notice',
     'Start here',
   ]);
 });
@@ -32,9 +30,9 @@ test('the project site opens its introduction and story links leave the Docs ifr
   await expect(frame.getByRole('heading', { name: 'Marionette Storybook' })).toBeVisible();
   await expect(frame.getByRole('heading', { name: 'Configure Marionette once' })).toBeVisible();
   await expect(frame.locator('pre:visible').filter({ hasText: 'setDomApi(HtmlDomApi);' }).first()).toBeVisible();
-  await pressWithPointer(page, frame.getByRole('link', { name: 'Try Draft Editor' }));
-  await expect(page).toHaveURL(/path=\/story\/examples-draft-editor--blank/);
-  await expect(frame.getByRole('textbox', { name: 'Draft' })).toBeVisible();
+  await pressWithPointer(page, frame.getByRole('link', { name: 'Try Notification Preferences' }));
+  await expect(page).toHaveURL(/path=\/story\/examples-notification-preferences--default/);
+  await expect(frame.getByRole('checkbox', { name: 'Include a short summary' })).toBeVisible();
 });
 
 test('the branded manager follows system appearance without a theme override', async ({ page }) => {
@@ -74,9 +72,9 @@ test('the public links render under a project-site prefix', async ({ page }) => 
   await expect(frame.getByRole('heading', { name: 'Updated title' })).toBeVisible();
   await expect(draft).toHaveValue('A draft from the demo');
 
-  const saveStatus = frame.locator('.draft-editor [role=status]');
+  const saveStatus = frame.getByRole('status', { name: 'Last saved draft' });
   await frame.getByRole('button', { name: 'Save draft' }).click();
-  await expect(saveStatus).toHaveText('Draft save confirmed.');
+  await expect(saveStatus).toHaveText('A draft from the demo');
   await page.getByRole('tab', { name: /^Actions/ }).click();
   await expect(page.getByRole('treeitem', { name: /onSave:.*A draft from the demo/ })).toBeVisible();
 
@@ -84,11 +82,7 @@ test('the public links render under a project-site prefix', async ({ page }) => 
   await expect(draft).toHaveValue('An existing draft');
   await page.getByText('Blank', { exact: true }).click();
   await expect(draft).toHaveValue('');
-  await expect(saveStatus).toBeEmpty();
-
-  await page.goto(`${root}?path=/story/${noticeStory}`);
-  await expect(frame.getByRole('heading', { name: 'Ready for review' })).toBeVisible();
-  await expect(frame.getByRole('status', { name: 'Acknowledged' })).toHaveText('Yes');
+  await expect(saveStatus).toHaveText('Nothing saved yet.');
 
   await page.goto(`${root}?path=/docs/${docsStory}`);
   await expect(frame.getByRole('textbox', { name: 'Draft' }).first()).toBeVisible();
@@ -96,7 +90,6 @@ test('the public links render under a project-site prefix', async ({ page }) => 
 
 for (const [story, view, declaration, wiring] of [
   [draftStory, 'DraftEditor', 'const DraftEditor = View.extend', 'region.show(view);'],
-  [noticeStory, 'StatusNotice', 'const StatusNotice = View.extend', 'region.show(view);'],
   [buttonStory, 'ButtonView', 'const ButtonView = View.extend', 'region.show(button);'],
   [accordionStory, 'AccordionView', 'const AccordionView = View.extend', 'region.show(accordion);'],
   [preferencesStory, 'NotificationPreferences', 'class NotificationPreferences extends View', 'region.show(preferences);'],
@@ -194,11 +187,8 @@ test('both Button variants have distinct pointer, keyboard-focus and disabled st
     await page.goto(`${root}?path=/story/${id}`);
     const frame = page.frameLocator('#storybook-preview-iframe');
     const button = frame.getByRole('button', { name: label });
-    const activations = frame.getByRole('status', { name: 'Activations' });
-    await expect(activations).toHaveText('0');
     await expect(button).toHaveCSS('transition-duration', '0s');
     await pressWithPointer(page, button);
-    await expect(activations).toHaveText('1');
 
     await page.keyboard.press('Tab');
     await button.focus();
@@ -217,7 +207,6 @@ test('both Button variants have distinct pointer, keyboard-focus and disabled st
     } finally {
       await page.mouse.up();
     }
-    await expect(activations).toHaveText('1');
   }
 });
 
@@ -232,7 +221,6 @@ test('Button responds to Controls and emits a native keyboard press', async ({ p
   await expect(button).toHaveAttribute('data-size', 'compact');
 
   await button.press('Space');
-  await expect(frame.getByRole('status', { name: 'Activations' })).toHaveText('1');
   await page.getByRole('tab', { name: /^Actions/ }).click();
   await expect(page.getByRole('treeitem', { name: /onPress/ })).toBeVisible();
 
@@ -280,31 +268,32 @@ test('Accordion uses native Enter and Space, keeps panel state on Controls updat
   expect(await oldReturns.evaluate(node => node.isConnected)).toBe(false);
 });
 
-test('Draft Editor and Status Notice respond visibly and emit the expected events', async ({ page }) => {
+test('Draft Editor shows the saved snapshot separately and retains caret with title changes', async ({ page }) => {
   const frame = page.frameLocator('#storybook-preview-iframe');
-
   await page.goto(`${root}?path=/story/${draftStory}`);
-  await frame.getByRole('textbox', { name: 'Draft' }).fill('Visible save example');
+  const draft = frame.getByRole('textbox', { name: 'Draft' });
+  const snapshot = frame.getByRole('status', { name: 'Last saved draft' });
+  await expect(snapshot).toHaveText('Nothing saved yet.');
+  await draft.fill('The <strong>saved</strong> version');
   await pressWithPointer(page, frame.getByRole('button', { name: 'Save draft' }));
-  await expect(frame.locator('[data-save-status]')).toHaveText('Draft save confirmed.');
-  await pressWithPointer(page, frame.getByRole('button', { name: 'Send refresh signal' }));
-  await expect(frame.getByRole('status', { name: 'Refreshes received' })).toHaveText('1');
-
-  await page.goto(`${root}?path=/story/examples-status-notice--default`);
-  await expect(frame.getByText('Information', { exact: true })).toBeVisible();
-  const notice = frame.locator('.status-notice');
-  const infoBackground = await notice.evaluate(el => getComputedStyle(el).backgroundColor);
-  await page.getByRole('radio', { name: 'warning' }).check();
-  await expect(frame.getByText('Warning', { exact: true })).toBeVisible();
-  expect(await notice.evaluate(el => getComputedStyle(el).backgroundColor)).not.toBe(infoBackground);
-  const acknowledge = frame.getByRole('button', { name: 'Acknowledge' });
-  await pressWithPointer(page, acknowledge);
-  await expect(frame.getByRole('status', { name: 'Acknowledged' })).toHaveText('Yes');
-  await expect(acknowledge).toBeDisabled();
-  await page.getByRole('tab', { name: /^Actions/ }).click();
-  await expect(page.getByRole('treeitem', { name: /onAcknowledge/ })).toBeVisible();
-
-
+  await expect(snapshot).toHaveText('The <strong>saved</strong> version');
+  await expect(snapshot.locator('strong')).toHaveCount(0);
+  const originalDraft = await draft.elementHandle();
+  const originalSnapshot = await snapshot.elementHandle();
+  await draft.fill('Still editing');
+  await draft.evaluate(input => input.setSelectionRange(2, 7));
+  await page.locator('#control-title').evaluate(input => {
+    Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), 'value').set.call(input, 'New title');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await expect(frame.getByRole('heading', { name: 'New title' })).toBeVisible();
+  await expect(draft).toHaveValue('Still editing');
+  await expect(draft).toBeFocused();
+  expect(await originalDraft.evaluate(input => [input.isConnected, input.selectionStart, input.selectionEnd])).toEqual([true, 2, 7]);
+  await expect(snapshot).toHaveText('The <strong>saved</strong> version');
+  await frame.getByRole('button', { name: 'Save draft' }).click();
+  await expect(snapshot).toHaveText('Still editing');
+  expect(await originalSnapshot.evaluate(node => node.isConnected)).toBe(true);
 });
 
 test('Notification Preferences renders inferred controls and preserves a local checkbox', async ({ page, request }) => {
@@ -374,8 +363,10 @@ test.describe('mobile', () => {
     await page.setViewportSize({ width: 375, height: 830 });
     const frame = page.frameLocator('#storybook-preview-iframe');
     await page.goto(root);
-    await frame.getByRole('link', { name: 'Try Draft Editor' }).tap();
+    await frame.getByRole('link', { name: 'Try Notification Preferences' }).tap();
 
+    await expect(frame.getByRole('checkbox', { name: 'Include a short summary' })).toBeVisible();
+    await page.goto(`${root}?path=/story/${draftStory}`);
     const draft = frame.getByRole('textbox', { name: 'Draft' });
     await draft.fill('Draft on a phone');
     await page.getByRole('button', { name: 'Open addon panel' }).tap();
@@ -383,14 +374,11 @@ test.describe('mobile', () => {
     await page.getByRole('button', { name: 'Close addon panel' }).tap();
     await expect(frame.getByRole('heading', { name: 'Edited on a phone' })).toBeVisible();
     await expect(draft).toHaveValue('Draft on a phone');
-    const saveStatus = frame.locator('.draft-editor [role=status]');
+    const saveStatus = frame.getByRole('status', { name: 'Last saved draft' });
     await frame.getByRole('button', { name: 'Save draft' }).tap();
-    await expect(saveStatus).toHaveText('Draft save confirmed.');
+    await expect(saveStatus).toHaveText('Draft on a phone');
     await draft.fill('Edited after saving');
-    await expect(saveStatus).toBeEmpty();
-
-    await page.goto(`${root}?path=/story/${noticeStory}`);
-    await expect(frame.getByRole('status', { name: 'Acknowledged' })).toHaveText('Yes');
+    await expect(saveStatus).toHaveText('Draft on a phone');
     await page.goto(`${root}?path=/story/${preferencesStory}`);
     const summary = frame.getByRole('checkbox', { name: 'Include a short summary' });
     const summaryLabel = frame.locator('.preferences-summary');
@@ -408,7 +396,6 @@ test.describe('mobile', () => {
     const button = frame.getByRole('button', { name: 'Continue' });
     expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
     await button.tap();
-    await expect(frame.getByRole('status', { name: 'Activations' })).toHaveText('1');
     await page.goto(`${root}?path=/story/${accordionStory}`);
     await frame.getByRole('button', { name: 'Returns' }).tap();
     await expect(frame.getByText('Unused items can be returned within 30 days of delivery.')).toBeVisible();
