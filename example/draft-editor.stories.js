@@ -14,8 +14,19 @@ const editorStory = () => marionetteStory({
   },
 });
 
+function draftSource({ title, initialDraft }) {
+  return `import { Region } from 'marionette';
+import { DraftEditor } from './draft-editor.js';
+
+const view = new DraftEditor(${ JSON.stringify({ title, initialDraft }, null, 2) });
+view.on('save', (draft) => console.log(draft));
+
+const region = new Region({ el: '#app' });
+region.show(view);`;
+}
+
 export default {
-  ...marionetteSource({ view: 'DraftEditor', from: './draft-editor.js', args: ['title', 'initialDraft'] }),
+  ...marionetteSource(draftSource),
   title: 'Examples/Draft Editor',
   tags: ['autodocs'],
   argTypes: {
@@ -30,8 +41,23 @@ export const Blank = {
   args: { title: 'New draft', initialDraft: '', onSave: fn() },
 };
 
+const prefilled = { title: 'Continue editing', initialDraft: 'An existing draft' };
+
 export const Prefilled = {
   render: editorStory(),
-  parameters: { docs: { source: { code: 'const saved = new DraftEditor({ title: \'Continue editing\', initialDraft: \'An existing draft\' });' } } },
-  args: { title: 'Continue editing', initialDraft: 'An existing draft', onSave: fn() },
+  parameters: {
+    docs: {
+      source: {
+        code: `import { Region } from 'marionette';
+import { DraftEditor } from './draft-editor.js';
+
+const saved = new DraftEditor({ title: 'Continue editing', initialDraft: 'An existing draft' });
+saved.on('save', (draft) => console.log(draft));
+
+const region = new Region({ el: '#app' });
+region.show(saved);`,
+      },
+    },
+  },
+  args: { ...prefilled, onSave: fn() },
 };

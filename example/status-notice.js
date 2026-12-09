@@ -26,7 +26,8 @@ export const StatusNotice = View.extend({
   template: () => `
     <div data-heading></div>
     <div data-status>
-      <span data-count></span> pending · <output aria-label="Acknowledged">No</output>
+      <div><span>Pending</span> <strong data-count></strong></div>
+      <div><span>Acknowledged</span> <output aria-label="Acknowledged">No</output></div>
     </div>
     <div data-actions></div>
   `,

@@ -4,17 +4,30 @@ const root = '/storybook/';
 const draftStory = 'examples-draft-editor--blank';
 const noticeStory = 'examples-status-notice--interaction';
 const docsStory = 'examples-draft-editor--docs';
+const choiceStory = 'examples-typed-choice--default';
+const overview = 'start-here--docs';
 
 test('only curated stories are included in the public artifact', async ({ request }) => {
   const response = await request.get(`${root}index.json`);
   expect(response.ok()).toBe(true);
   const { entries } = await response.json();
-  expect(Object.keys(entries)).toEqual(expect.arrayContaining([draftStory, noticeStory, docsStory]));
+  expect(Object.keys(entries)).toEqual(expect.arrayContaining([draftStory, noticeStory, docsStory, choiceStory, overview]));
   expect([...new Set(Object.values(entries).map(({ title }) => title))].sort()).toEqual([
     'Examples/Draft Editor',
     'Examples/Status Notice',
     'Examples/Typed Choice',
+    'Start here',
   ]);
+});
+
+test('the project site opens its introduction and story links leave the Docs iframe', async ({ page }) => {
+  await page.goto(root);
+  const frame = page.frameLocator('#storybook-preview-iframe');
+  await expect(page).toHaveURL(/path=\/docs\/start-here--docs/);
+  await expect(frame.getByRole('heading', { name: 'Marionette Storybook' })).toBeVisible();
+  await frame.getByRole('link', { name: 'Try Draft Editor' }).click();
+  await expect(page).toHaveURL(/path=\/story\/examples-draft-editor--blank/);
+  await expect(frame.getByRole('textbox', { name: 'Draft' })).toBeVisible();
 });
 
 test('the public links render under a project-site prefix', async ({ page }) => {
@@ -42,4 +55,47 @@ test('the public links render under a project-site prefix', async ({ page }) => 
 
   await page.goto(`${root}?path=/docs/${docsStory}`);
   await expect(frame.getByRole('textbox', { name: 'Draft' }).first()).toBeVisible();
+});
+
+for (const [story, ctor, event] of [
+  [draftStory, 'DraftEditor', "view.on('save'"],
+  [noticeStory, 'StatusNotice', "view.on('acknowledge'"],
+  [choiceStory, 'ChoicePanel', 'onSelect:'],
+]) {
+  test(`${ctor} shows runnable usage instead of adapter internals`, async ({ page }) => {
+    await page.goto(`${root}?path=/story/${story}`);
+    await page.getByRole('tab', { name: 'Code', exact: true }).click();
+    const panel = page.getByRole('tabpanel');
+    await expect(panel).toContainText(`new ${ctor}(`);
+    await expect(panel).toContainText('new Region(');
+    await expect(panel).toContainText(event);
+  });
+}
+
+test.describe('mobile', () => {
+  test.use({ hasTouch: true });
+
+  test('the welcome page and sample Views fit a 375px touch viewport', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 830 });
+    const frame = page.frameLocator('#storybook-preview-iframe');
+    await page.goto(root);
+    await frame.getByRole('link', { name: 'Try Draft Editor' }).tap();
+
+    const draft = frame.getByRole('textbox', { name: 'Draft' });
+    await draft.fill('Draft on a phone');
+    await page.getByRole('button', { name: 'Open addon panel' }).tap();
+    await page.locator('#control-title').fill('Edited on a phone');
+    await page.getByRole('button', { name: 'Close addon panel' }).tap();
+    await expect(frame.getByRole('heading', { name: 'Edited on a phone' })).toBeVisible();
+    await expect(draft).toHaveValue('Draft on a phone');
+    await frame.getByRole('button', { name: 'Save draft' }).tap();
+
+    await page.goto(`${root}?path=/story/${noticeStory}`);
+    await expect(frame.getByRole('status', { name: 'Acknowledged' })).toHaveText('Yes');
+    await page.goto(`${root}?path=/story/${choiceStory}`);
+    await expect(frame.getByRole('status', { name: 'Selected items' })).toHaveText('2');
+    await frame.getByRole('button', { name: 'Select option' }).tap();
+    const widths = await frame.locator('body').evaluate(el => [el.scrollWidth, el.clientWidth]);
+    expect(widths[0]).toBeLessThanOrEqual(widths[1]);
+  });
 });

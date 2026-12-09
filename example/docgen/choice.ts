@@ -19,7 +19,8 @@ export class ChoicePanel extends View {
 
   constructor(args: ChoiceArgs) {
     super({
-      template: () => '<h2></h2><button type="button">Select option</button><output aria-label="Selected items"></output>',
+      className: 'choice-panel',
+      template: () => '<h2></h2><p>Selected items: <output aria-label="Selected items"></output></p><button type="button">Select option</button>',
       ui: { heading: 'h2', select: 'button', count: 'output' },
       triggers: { 'click @ui.select': 'select' },
     });

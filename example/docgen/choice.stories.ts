@@ -21,7 +21,14 @@ export const Default: StoryObj<ConstructorParameters<typeof ChoicePanel>[0]> = {
         code: `import { Region } from 'marionette';
 import { ChoicePanel } from './choice.js';
 
-const choice = new ChoicePanel({ heading: 'Choose an option', enabled: true, emphasis: 'quiet' });
+const choice = new ChoicePanel({
+  heading: 'Choose an option',
+  enabled: true,
+  emphasis: 'quiet',
+  selected: 2,
+  onSelect: (id) => console.log(id),
+});
+
 const region = new Region({ el: '#app' });
 region.show(choice);`,
       },

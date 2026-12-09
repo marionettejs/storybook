@@ -9,6 +9,24 @@ const subcomponentArgs = new Map([
   [NoticeActions, { allowAcknowledge: { description: 'Enables acknowledgment in the notice model.' } }],
 ]);
 
+const defaultArgs = { title: 'Review queue', tone: 'info', pending: 3, allowAcknowledge: true };
+
+function noticeSource(overrides = {}) {
+  const attrs = { ...defaultArgs, ...overrides, acknowledged: false };
+  return {
+    docs: { source: { code: `import { Model } from '@mnjs/data';
+import { Region } from 'marionette';
+import { StatusNotice } from './status-notice.js';
+
+const model = new Model(${ JSON.stringify(attrs, null, 2) });
+const view = new StatusNotice({ model });
+view.on('acknowledge', () => console.log('Acknowledged'));
+
+const region = new Region({ el: '#app' });
+region.show(view);` } },
+  };
+}
+
 const meta = preview.meta({
   title: 'Examples/Status Notice',
   component: StatusNotice,
@@ -16,12 +34,9 @@ const meta = preview.meta({
   render: marionetteStory({ create: createNotice, update: updateNotice }),
   tags: ['autodocs'],
   decorators: [inWorkspace],
-  parameters: { docs: { extractArgTypes: component => subcomponentArgs.get(component) ?? {} } },
+  parameters: { docs: { ...noticeSource().docs, extractArgTypes: component => subcomponentArgs.get(component) ?? {} } },
   args: {
-    title: 'Review queue',
-    tone: 'info',
-    pending: 3,
-    allowAcknowledge: true,
+    ...defaultArgs,
     onAcknowledge: fn(),
   },
   argTypes: {
@@ -37,13 +52,17 @@ export const Default = meta.story({
   parameters: { docs: { story: { inline: true } } },
 });
 
+const readOnly = { title: 'Review queue (read only)', tone: 'warning', allowAcknowledge: false };
+
 export const Iframed = meta.story({
-  args: { title: 'Separate preview', tone: 'warning', allowAcknowledge: false },
-  parameters: { docs: { story: { inline: false, iframeHeight: '180px' } } },
+  name: 'Acknowledgment disabled',
+  args: readOnly,
+  parameters: { docs: { ...noticeSource(readOnly).docs, story: { inline: false, iframeHeight: '210px' } } },
 });
 
 export const Interaction = meta.story({
   args: { title: 'Ready for review', onAcknowledge: fn() },
+  parameters: noticeSource({ title: 'Ready for review' }),
   play: async ({ args, canvas, userEvent }) => {
     await expect(canvas.getByRole('status', { name: 'Acknowledged' })).toHaveTextContent('No');
     await userEvent.click(canvas.getByRole('button', { name: 'Acknowledge' }));

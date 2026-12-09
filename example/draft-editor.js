@@ -8,8 +8,10 @@ export const DraftEditor = View.extend({
   template: () => `
     <h2 data-title></h2>
     <label>Draft <textarea rows="3"></textarea></label>
-    <button type="button" data-save>Save draft</button>
-    <button type="button" data-notify>Broadcast refresh</button>
+    <div class="demo-actions">
+      <button type="button" data-save>Save draft</button>
+      <button type="button" data-notify>Send refresh signal</button>
+    </div>
     <p>Refreshes received: <output aria-label="Refreshes received">0</output></p>
   `,
 

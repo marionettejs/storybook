@@ -90,7 +90,7 @@ test('Autodocs renders separate inline and iframed canvases', async({ page }) =>
   const frame = preview(page);
   await expect(frame.getByRole('heading', { name: 'Review queue', exact: true }).first()).toBeVisible();
   const isolated = frame.frameLocator('iframe[src*="examples-status-notice--iframed"]').first();
-  await expect(isolated.getByRole('heading', { name: 'Separate preview', exact: true })).toBeVisible();
+  await expect(isolated.getByRole('heading', { name: 'Review queue (read only)', exact: true })).toBeVisible();
   await expect(isolated.getByRole('button', { name: 'Acknowledge' })).toBeDisabled();
 });
 

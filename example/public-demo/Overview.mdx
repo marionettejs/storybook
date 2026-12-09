@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Start here" />
+
+# Marionette Storybook
+
+Run real Marionette Views in Storybook. Change their inputs without losing local
+state, see their events, and copy Marionette code that works outside Storybook.
+
+<div className="demo-overview-links">
+  <a href="./?path=/story/examples-draft-editor--blank" target="_top">Try Draft Editor</a>
+  <a href="https://github.com/marionettejs/storybook/blob/main/docs/getting-started.md">Install & setup</a>
+  <a href="https://github.com/marionettejs/storybook/tree/main/example">Example source</a>
+</div>
+
+1. **<a href="./?path=/story/examples-draft-editor--blank" target="_top">Keep a draft</a>.** Type in the editor, then change its title in **Controls**. Your text stays put. Click **Save draft** and look for your text in **Actions**. Switch stories and back to start fresh.
+2. **<a href="./?path=/story/examples-status-notice--interaction" target="_top">Watch an interaction</a>.** This story clicks **Acknowledge** when it loads. Check the resulting status and the event in **Actions**. In the <a href="./?path=/story/examples-status-notice--default" target="_top">default story</a>, try the same action by hand.
+3. **<a href="./?path=/story/examples-typed-choice--default" target="_top">Try typed Controls</a>.** Change **selected** to set the starting count, switch **enabled** off to disable the button, and click **Select option** when enabled to see the event in **Actions**.
+
+On a phone, tap **Open addon panel** at the bottom right of a story to find Controls, Actions, and Code.
+
+Use the **Code** panel or <a href="./?path=/docs/examples-draft-editor--docs" target="_top">Draft Editor Docs</a> for View and Region usage. Code shows how to mount each View and subscribe to its events. The Blank editor’s snippet reflects its current title; the other snippets show their starting options. **Send refresh signal** demonstrates Marionette Radio: in Draft Editor Docs, the mounted editors receive the same signal without sharing their draft text.
+
+[Framework documentation](https://github.com/marionettejs/storybook#readme) · [npm package](https://www.npmjs.com/package/storybook-marionette-vite)

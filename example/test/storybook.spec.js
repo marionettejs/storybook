@@ -28,7 +28,7 @@ test('switching stories destroys the old View and releases its Radio subscriptio
   await page.goto(storyPath);
   const frame = preview(page);
   const output = frame.getByRole('status', { name: 'Refreshes received' });
-  await frame.getByRole('button', { name: 'Broadcast refresh' }).click();
+  await frame.getByRole('button', { name: 'Send refresh signal' }).click();
   await expect(output).toHaveText('1');
   const retiredOutput = await output.elementHandle();
 
@@ -36,7 +36,7 @@ test('switching stories destroys the old View and releases its Radio subscriptio
   await expect(frame.getByRole('heading', { name: 'Continue editing' })).toBeVisible();
   expect(await retiredOutput.evaluate(node => node.isConnected)).toBe(false);
 
-  await frame.getByRole('button', { name: 'Broadcast refresh' }).click();
+  await frame.getByRole('button', { name: 'Send refresh signal' }).click();
   await expect(output).toHaveText('1');
   expect(await retiredOutput.evaluate(node => node.value)).toBe('1');
   expect(errors).toEqual([]);
@@ -107,7 +107,7 @@ test('keeps the draft when a decorator replaces its wrapper on an args update', 
   await expect(frame.getByRole('heading', { name: 'Renamed wrapper' })).toBeVisible();
   await expect(frame.locator('[data-wrapper]')).not.toHaveAttribute('data-wrapper', before);
   await expect(draft).toHaveValue('Do not discard this draft');
-  await frame.getByRole('button', { name: 'Broadcast refresh' }).click();
+  await frame.getByRole('button', { name: 'Send refresh signal' }).click();
   await expect(frame.getByLabel('Refreshes received')).toHaveText('1');
 });
 

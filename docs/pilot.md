@@ -23,7 +23,8 @@ python3 -m http.server 6006 --bind 127.0.0.1 --directory example/dist/storybook
 ## Test the curated public build
 
 The same workflow also uploads a separate `storybook-public-demo-<sha>` artifact.
-It contains only Draft Editor, Status Notice, and Typed Choice; the intentionally
+It opens to **Start here**, then links to Draft Editor, Status Notice, and
+Typed Choice. The intentionally
 broken fixtures stay in the test artifact. To exercise the public artifact path
 locally after installing Chromium, run from `example/`:
 
@@ -38,7 +39,9 @@ rather than testing only the domain root. Neither artifact deploys a site.
 Verify these paths relative to the deployed demo directory before adding a link
 to the README:
 
-- `?path=/story/examples-draft-editor--blank` (landing story)
+- `./` (opens `?path=/docs/start-here--docs`)
+- `?path=/story/examples-draft-editor--blank`
+- `?path=/story/examples-typed-choice--default`
 - `?path=/story/examples-status-notice--interaction`
 - `?path=/docs/examples-draft-editor--docs`
 
@@ -48,7 +51,7 @@ Once GitHub Pages is approved, set **Settings → Pages → Build and deployment
 
 After the workflow is merged and normal CI is green on `main`, run **Actions → Publish Storybook demo → Run workflow** and select `main` (or run `gh workflow run publish-demo.yml --ref main`). This manual workflow rebuilds the curated demo and smoke-tests it under `/storybook/` before handing the static artifact to Pages. The pull-request workflow remains artifact-only.
 
-Open the deployed URL from the workflow's `github-pages` environment and check the three links above, including the story iframe and assets. Add the README links only after that public check passes. Repeat the hosted checks after subsequent deploys.
+Open the deployed URL from the workflow's `github-pages` environment and check the links above, including the story iframe and assets. Add the README links only after that public check passes. Repeat the hosted checks after subsequent deploys.
 
 ## Pilot in a separate consumer
 

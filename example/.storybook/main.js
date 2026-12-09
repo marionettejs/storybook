@@ -6,7 +6,7 @@ export default defineMain({
   // Ship only the curated examples. The ordinary CI build still includes
   // intentional mount failures and the dedicated portable testing stories.
   stories: publicDemo
-    ? ['../draft-editor.stories.js', '../status-notice.stories.js', '../docgen/choice.stories.ts']
+    ? ['../public-demo/Overview.mdx', '../draft-editor.stories.js', '../status-notice.stories.js', '../docgen/choice.stories.ts']
     : ['../*.stories.js', '../docgen/*.stories.ts'],
   addons: ['@storybook/addon-docs', '@storybook/addon-mcp', '@storybook/addon-vitest'],
   core: { disableTelemetry: true },
