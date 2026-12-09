@@ -12,6 +12,7 @@ export const DraftEditor = View.extend({
       <button type="button" data-save>Save draft</button>
       <button type="button" data-notify>Send refresh signal</button>
     </div>
+    <p data-save-status role="status"></p>
     <p>Refreshes received: <output aria-label="Refreshes received">0</output></p>
   `,
 
@@ -19,12 +20,14 @@ export const DraftEditor = View.extend({
     title: '[data-title]',
     draft: 'textarea',
     save: '[data-save]',
+    saveStatus: '[data-save-status]',
     notify: '[data-notify]',
     refreshes: 'output',
   },
 
   events: {
     'click @ui.save': 'save',
+    'input @ui.draft': 'clearSaveStatus',
     'click @ui.notify': 'notify',
   },
 
@@ -52,7 +55,12 @@ export const DraftEditor = View.extend({
   },
 
   save() {
+    this.getUI('saveStatus')[0].textContent = 'Draft save confirmed.';
     this.trigger('save', this.getUI('draft')[0].value);
+  },
+
+  clearSaveStatus() {
+    this.getUI('saveStatus')[0].textContent = '';
   },
 
   notify() {

@@ -33,6 +33,8 @@
   resize: vertical;
 }
 .draft-editor p { margin: .75rem 0 0; }
+.draft-editor [data-save-status] { font-weight: 600; }
+.draft-editor [data-save-status]:empty { margin: 0; }
 .choice-panel p { margin: 0 0 .75rem; }
 .demo-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 

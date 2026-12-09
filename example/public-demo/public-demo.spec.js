@@ -40,7 +40,9 @@ test('the public links render under a project-site prefix', async ({ page }) => 
   await expect(frame.getByRole('heading', { name: 'Updated title' })).toBeVisible();
   await expect(draft).toHaveValue('A draft from the demo');
 
+  const saveStatus = frame.locator('.draft-editor [role=status]');
   await frame.getByRole('button', { name: 'Save draft' }).click();
+  await expect(saveStatus).toHaveText('Draft save confirmed.');
   await page.getByRole('tab', { name: /^Actions/ }).click();
   await expect(page.getByRole('treeitem', { name: /onSave:.*A draft from the demo/ })).toBeVisible();
 
@@ -48,6 +50,7 @@ test('the public links render under a project-site prefix', async ({ page }) => 
   await expect(draft).toHaveValue('An existing draft');
   await page.getByText('Blank', { exact: true }).click();
   await expect(draft).toHaveValue('');
+  await expect(saveStatus).toBeEmpty();
 
   await page.goto(`${root}?path=/story/${noticeStory}`);
   await expect(frame.getByRole('heading', { name: 'Ready for review' })).toBeVisible();
@@ -73,7 +76,7 @@ for (const [story, ctor, event] of [
 }
 
 test.describe('mobile', () => {
-  test.use({ hasTouch: true });
+  test.use({ hasTouch: true, isMobile: true });
 
   test('the welcome page and sample Views fit a 375px touch viewport', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 830 });
@@ -88,7 +91,11 @@ test.describe('mobile', () => {
     await page.getByRole('button', { name: 'Close addon panel' }).tap();
     await expect(frame.getByRole('heading', { name: 'Edited on a phone' })).toBeVisible();
     await expect(draft).toHaveValue('Draft on a phone');
+    const saveStatus = frame.locator('.draft-editor [role=status]');
     await frame.getByRole('button', { name: 'Save draft' }).tap();
+    await expect(saveStatus).toHaveText('Draft save confirmed.');
+    await draft.fill('Edited after saving');
+    await expect(saveStatus).toBeEmpty();
 
     await page.goto(`${root}?path=/story/${noticeStory}`);
     await expect(frame.getByRole('status', { name: 'Acknowledged' })).toHaveText('Yes');
