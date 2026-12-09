@@ -1,0 +1,24 @@
+docs/compatibility.md
+  h_0f06c286dda36f 30
+package-lock.json
+  h_0f06c286dda36f 3178
+package/README.md
+  h_0f06c286dda36f 12-13,84,87-90
+package/docgen-preset.js
+  h_0f06c286dda36f 18
+package/package.json
+  h_0f06c286dda36f 44
+scripts/check-packed.mjs
+  h_0f06c286dda36f 121-124
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8362c589098ffe5f483209cf8adc24b01a54c32a",
+  "prompts": {},
+  "humans": {
+    "h_0f06c286dda36f": {
+      "author": "Paul Falgout <paul.falgout@roundingwell.com>"
+    }
+  }
+}
