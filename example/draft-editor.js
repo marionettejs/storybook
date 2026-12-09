@@ -9,11 +9,11 @@ export const DraftEditor = View.extend({
     <h2 data-title></h2>
     <label>Draft <textarea rows="3"></textarea></label>
     <div class="demo-actions">
-      <button type="button" data-save>Save draft</button>
-      <button type="button" data-notify>Send refresh signal</button>
+      <button type="button" class="demo-button" data-save>Save draft</button>
+      <button type="button" class="demo-button" data-variant="secondary" data-notify>Send refresh signal</button>
     </div>
-    <p data-save-status role="status"></p>
-    <p>Refreshes received: <output aria-label="Refreshes received">0</output></p>
+    <p class="demo-result" data-save-status role="status"></p>
+    <p class="demo-result">Refreshes received <output aria-label="Refreshes received">0</output></p>
   `,
 
   ui: {

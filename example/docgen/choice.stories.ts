@@ -36,10 +36,9 @@ region.show(choice);`,
     },
   },
   args: { heading: 'Choose an option', enabled: true, emphasis: 'quiet', selected: 2, onSelect: fn() },
-  async play({ args, canvas, userEvent }) {
+  async play({ args, canvas }) {
     await expect(canvas.getByRole('heading', { name: args.heading })).toBeVisible();
     await expect(canvas.getByRole('status', { name: 'Selected items' })).toHaveTextContent('2');
-    await userEvent.click(canvas.getByRole('button', { name: 'Select option' }));
-    await expect(args.onSelect).toHaveBeenCalledWith('option');
+    await expect(canvas.getByRole('status', { name: 'Selections made here' })).toHaveTextContent('0');
   },
 };

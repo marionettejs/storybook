@@ -20,8 +20,13 @@ export class ChoicePanel extends View {
   constructor(args: ChoiceArgs) {
     super({
       className: 'choice-panel',
-      template: () => '<h2></h2><p>Selected items: <output aria-label="Selected items"></output></p><button type="button">Select option</button>',
-      ui: { heading: 'h2', select: 'button', count: 'output' },
+      template: () => `
+        <h2></h2>
+        <p class="demo-hint">Selected items: <output data-count aria-label="Selected items"></output></p>
+        <button type="button" class="demo-button">Select option</button>
+        <p class="demo-result">Selections made here <output data-selections aria-label="Selections made here">0</output></p>
+      `,
+      ui: { heading: 'h2', select: 'button', count: '[data-count]', selections: '[data-selections]' },
       triggers: { 'click @ui.select': 'select' },
     });
     this.args = args;
@@ -41,6 +46,8 @@ export class ChoicePanel extends View {
   }
 
   onSelect() {
+    const count = this.getUI('selections')![0] as HTMLOutputElement;
+    count.value = String(Number(count.value) + 1);
     this.args.onSelect?.('option');
   }
 }

@@ -13,7 +13,7 @@ export const NoticeHeading = View.extend({
 export const NoticeActions = View.extend({
   triggers: { 'click @ui.acknowledge': 'acknowledge' },
   ui: { acknowledge: '[data-acknowledge]' },
-  template: () => '<button type="button" data-acknowledge>Acknowledge</button>',
+  template: () => '<button type="button" class="demo-button" data-acknowledge>Acknowledge</button>',
   modelEvents: { 'change:allowAcknowledge': 'onRender', 'change:acknowledged': 'onRender' },
   onRender() {
     this.getUI('acknowledge')[0].disabled = !this.model.get('allowAcknowledge') || this.model.get('acknowledged');
@@ -24,7 +24,10 @@ export const StatusNotice = View.extend({
   tagName: 'article',
   className: 'status-notice',
   template: () => `
-    <div data-heading></div>
+    <div class="notice-heading">
+      <p data-tone-label></p>
+      <div data-heading></div>
+    </div>
     <div data-status>
       <div><span>Pending</span> <strong data-count></strong></div>
       <div><span>Acknowledged</span> <output aria-label="Acknowledged">No</output></div>
@@ -32,7 +35,7 @@ export const StatusNotice = View.extend({
     <div data-actions></div>
   `,
   regions: { heading: '[data-heading]', actions: '[data-actions]' },
-  ui: { count: '[data-count]', acknowledged: 'output' },
+  ui: { count: '[data-count]', acknowledged: 'output', toneLabel: '[data-tone-label]' },
   childViewEvents: { acknowledge: 'acknowledge' },
   modelEvents: {
     'change:tone': 'updateStatus',
@@ -45,9 +48,13 @@ export const StatusNotice = View.extend({
     this.updateStatus();
   },
   updateStatus() {
-    this.el.dataset.tone = this.model.get('tone');
+    const tone = this.model.get('tone');
+    const acknowledged = this.model.get('acknowledged');
+    this.el.dataset.tone = tone;
+    this.el.toggleAttribute('data-acknowledged', acknowledged);
+    this.getUI('toneLabel')[0].textContent = tone === 'warning' ? 'Warning' : 'Information';
     this.getUI('count')[0].textContent = this.model.get('pending');
-    this.getUI('acknowledged')[0].value = this.model.get('acknowledged') ? 'Yes' : 'No';
+    this.getUI('acknowledged')[0].value = acknowledged ? 'Yes' : 'No';
   },
   acknowledge() {
     this.model.set('acknowledged', true);
