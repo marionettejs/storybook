@@ -10,6 +10,9 @@
   ],
   "license": "MIT",
   "type": "module",
+  "engines": {
+    "node": ">=24.15.0"
+  },
   "exports": {
     ".": {
       "types": "./index.d.ts",
@@ -20,6 +23,10 @@
       "default": "./node.js"
     },
     "./preset": "./preset.js",
+    "./preview.js": {
+      "types": "./preview.d.ts",
+      "default": "./preview.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [

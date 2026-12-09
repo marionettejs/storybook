@@ -97,7 +97,18 @@ try {
     Object.assign(consumer.devDependencies, current);
     installConsumer('current, upgraded from baseline');
   }
-  execFileSync(process.execPath, ['--input-type=module', '-e', `await import(${JSON.stringify(packed.name)})`], {
+  const packageContract = `
+    import assert from 'node:assert/strict';
+    import { createRequire } from 'node:module';
+    const name = ${JSON.stringify(packed.name)};
+    const framework = await import(name);
+    const preview = await import(name + '/preview.js');
+    const manifest = createRequire(import.meta.url)(name + '/package.json');
+    assert.equal(manifest.engines?.node, '>=24.15.0');
+    assert.equal(typeof preview.definePreview, 'function');
+    assert.equal(preview.definePreview, framework.definePreview);
+  `;
+  execFileSync(process.execPath, ['--input-type=module', '-e', packageContract], {
     cwd: fixture,
     stdio: 'inherit',
   });

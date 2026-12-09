@@ -1,5 +1,6 @@
 import { defineMain } from 'storybook-marionette-vite/node';
 import { definePreview, marionetteStory } from 'storybook-marionette-vite';
+import { definePreview as defineFrameworkPreview } from 'storybook-marionette-vite/preview.js';
 import { View } from 'marionette';
 
 declare class MessageView extends View {
@@ -21,7 +22,8 @@ defineMain({
   stories: ['../*.stories.js'],
 });
 
-const preview = definePreview({ addons: [] });
+const preview = defineFrameworkPreview({ addons: [] });
+definePreview({ addons: [] });
 const meta = preview.type<{ args: { title: string } }>().meta({
   title: 'Typed CSF4',
   render,
