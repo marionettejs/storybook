@@ -1,0 +1,16 @@
+example/.storybook/manager.js
+  h_0f06c286dda36f 1-75
+example/public-demo/public-demo.spec.js
+  h_0f06c286dda36f 38-65
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f1cc07317bd5a579a4bb4f46910c8d6766a0ebda",
+  "prompts": {},
+  "humans": {
+    "h_0f06c286dda36f": {
+      "author": "Paul Falgout <paul.falgout@roundingwell.com>"
+    }
+  }
+}
