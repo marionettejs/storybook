@@ -1,0 +1,26 @@
+docs/getting-started.md
+  h_0f06c286dda36f 48-51
+example/.storybook/setup.js
+  h_0f06c286dda36f 1,3,7
+example/portable-testing/accordion.browser.js
+  h_0f06c286dda36f 1-42
+example/public-demo/Overview.mdx
+  h_0f06c286dda36f 38,40,44
+example/public-demo/components/accordion.js
+  h_0f06c286dda36f 18,27,33-34,38,40,44,50-52
+example/public-demo/components/accordion.stories.js
+  h_0f06c286dda36f 23
+example/public-demo/public-demo.spec.js
+  h_0f06c286dda36f 32,114-118
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "91e26dfd2e3b4e093c8fab06431692ff8b66e165",
+  "prompts": {},
+  "humans": {
+    "h_0f06c286dda36f": {
+      "author": "Paul Falgout <paul.falgout@roundingwell.com>"
+    }
+  }
+}
