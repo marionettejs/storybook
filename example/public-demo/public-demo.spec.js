@@ -30,6 +30,19 @@ test('the project site opens its introduction and story links leave the Docs ifr
   await expect(frame.getByRole('textbox', { name: 'Draft' })).toBeVisible();
 });
 
+test('setup and example source navigate out of the preview iframe', async ({ page }) => {
+  for (const [label, url] of [
+    ['Install & setup', 'https://github.com/marionettejs/storybook/blob/main/docs/getting-started.md'],
+    ['Example source', 'https://github.com/marionettejs/storybook/tree/main/example'],
+  ]) {
+    await page.route(url, route => route.fulfill({ body: 'Public GitHub destination' }));
+    await page.goto(root);
+    await page.frameLocator('#storybook-preview-iframe').getByRole('link', { name: label }).click();
+    await expect(page).toHaveURL(url);
+    await page.unroute(url);
+  }
+});
+
 test('the public links render under a project-site prefix', async ({ page }) => {
   const frame = page.frameLocator('#storybook-preview-iframe');
   await page.goto(`${root}?path=/story/${draftStory}`);
