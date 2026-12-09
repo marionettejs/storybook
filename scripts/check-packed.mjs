@@ -34,6 +34,7 @@ const current = {
   '@storybook/addon-docs': '11.0.3',
   '@storybook/addon-mcp': '11.0.3',
   '@storybook/addon-vitest': '11.0.3',
+  '@storybook/html': '11.0.3',
   '@storybook/html-vite': '11.0.3',
   storybook: '11.0.3',
   vite: '8.4.2',
@@ -69,22 +70,33 @@ try {
   });
   const manifest = join(fixture, 'package.json');
   const consumer = JSON.parse(readFileSync(manifest, 'utf8'));
-  if (profile === 'current') Object.assign(consumer.devDependencies, current);
   // The framework imports Storybook's renderer directly. Pin it with its
   // builder and addons so npm does not resolve a newer peer on the old line.
   consumer.devDependencies['@storybook/html'] = consumer.devDependencies.storybook;
   // Use the revision installed by CI for both the Playwright suite and Vitest.
   consumer.devDependencies.playwright = consumer.devDependencies['@playwright/test'];
-  console.log(`Packed consumer (${profile}): Node ${process.versions.node}, Storybook ${consumer.devDependencies.storybook}, Vite ${consumer.devDependencies.vite}, Marionette ${consumer.dependencies.marionette}`);
   consumer.dependencies[packed.name] = `file:../${packed.filename}`;
-  writeFileSync(manifest, JSON.stringify(consumer, null, 2) + '\n');
-
-  run(['install', '--no-audit', '--no-fund'], fixture);
-  const installLock = JSON.parse(readFileSync(join(fixture, 'package-lock.json'), 'utf8'));
-  for (const name of ['storybook', '@storybook/html-vite', '@storybook/html', '@storybook/addon-docs', '@storybook/addon-mcp', '@storybook/addon-vitest', 'vite', 'marionette', 'playwright']) {
-    assert.equal(installLock.packages[`node_modules/${name}`].version, consumer.devDependencies[name] ?? consumer.dependencies[name]);
+  const checkedDependencies = [
+    'storybook', '@storybook/html-vite', '@storybook/html', '@storybook/addon-docs',
+    '@storybook/addon-mcp', '@storybook/addon-vitest', 'vite', 'marionette', 'playwright',
+  ];
+  function installConsumer(label) {
+    console.log(`Packed consumer (${label}): Node ${process.versions.node}, Storybook ${consumer.devDependencies.storybook}, Vite ${consumer.devDependencies.vite}, Marionette ${consumer.dependencies.marionette}`);
+    writeFileSync(manifest, JSON.stringify(consumer, null, 2) + '\n');
+    run(['install', '--no-audit', '--no-fund'], fixture);
+    const lock = JSON.parse(readFileSync(join(fixture, 'package-lock.json'), 'utf8'));
+    for (const name of checkedDependencies) {
+      assert.equal(lock.packages[`node_modules/${name}`].version, consumer.devDependencies[name] ?? consumer.dependencies[name], name);
+    }
+    assert.equal(lock.packages[`node_modules/${packed.name}`].integrity, integrity);
   }
-  assert.equal(installLock.packages[`node_modules/${packed.name}`].integrity, packed.integrity);
+
+  installConsumer('baseline');
+  if (profile === 'current') {
+    // Upgrade an already-installed consumer in place, including its lockfile.
+    Object.assign(consumer.devDependencies, current);
+    installConsumer('current, upgraded from baseline');
+  }
   execFileSync(process.execPath, ['--input-type=module', '-e', `await import(${JSON.stringify(packed.name)})`], {
     cwd: fixture,
     stdio: 'inherit',

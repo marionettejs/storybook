@@ -45,6 +45,9 @@ expected_integrity=$(node -p 'require(process.argv[1])[0].integrity' "$release_d
 archive="$release_dir/$archive_name"
 
 npm run test:packed -- --tarball "$archive" --integrity "$expected_integrity"
+# On Node 26, qualify the upgrade using the same archive and integrity.
+STORYBOOK_CONSUMER_PROFILE=current npm run test:packed -- \
+  --tarball "$archive" --integrity "$expected_integrity"
 ```
 
 The check installs that archive, not a repack, outside the workspace. It verifies
