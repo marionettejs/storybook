@@ -35,32 +35,18 @@ test('the project site opens its introduction and story links leave the Docs ifr
   await expect(frame.getByRole('textbox', { name: 'Draft' })).toBeVisible();
 });
 
-test('the branded manager follows System or persists the Light override', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'dark' });
+test('the branded manager follows system appearance without a theme override', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
   await page.goto(root);
-  const theme = page.getByRole('combobox', { name: 'Theme' });
+  await expect(page.getByText('Marionette Storybook', { exact: true })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Theme' })).toHaveCount(0);
+
   const body = page.locator('body');
-  await expect(theme).toHaveValue('system');
-  await expect(theme).toHaveCSS('color-scheme', 'dark');
-  const darkBackground = await body.evaluate(el => getComputedStyle(el).backgroundColor);
-
-  await theme.selectOption('light');
-  await expect(theme).toHaveCSS('color-scheme', 'light');
   const lightBackground = await body.evaluate(el => getComputedStyle(el).backgroundColor);
-  expect(lightBackground).not.toBe(darkBackground);
-
-  await page.reload();
-  await expect(theme).toHaveValue('light');
-  await expect(body).toHaveCSS('background-color', lightBackground);
-  await theme.selectOption('system');
-  await expect(body).toHaveCSS('background-color', darkBackground);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(body).not.toHaveCSS('background-color', lightBackground);
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(body).toHaveCSS('background-color', lightBackground);
-
-  await page.setViewportSize({ width: 375, height: 830 });
-  await expect(theme).toBeInViewport();
-  await page.goto(`${root}?path=/story/${draftStory}`);
-  await expect(theme).toBeHidden();
 });
 
 test('setup and example source navigate out of the preview iframe', async ({ page }) => {
