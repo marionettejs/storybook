@@ -1,0 +1,24 @@
+example/draft-editor.stories.js
+  h_0f06c286dda36f 33,35
+example/public-demo/Overview.mdx
+  h_0f06c286dda36f 13,19
+example/public-demo/components/accordion.stories.js
+  h_0f06c286dda36f 24,33
+example/public-demo/components/button.stories.js
+  h_0f06c286dda36f 20,29
+example/public-demo/public-demo.spec.js
+  h_0f06c286dda36f 1-2,50-59,67-68,101-102,106-109,129-140,225-226,228,457-458,460-462
+example/public-demo/view-docs.js
+  h_0f06c286dda36f 1-9,16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1353bda8422bcbbc7c28807a5f6df8ff971b262b",
+  "prompts": {},
+  "humans": {
+    "h_0f06c286dda36f": {
+      "author": "Paul Falgout <paul.falgout@roundingwell.com>"
+    }
+  }
+}
