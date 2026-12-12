@@ -23,10 +23,11 @@ python3 -m http.server 6006 --bind 127.0.0.1 --directory example/dist/storybook
 ## Test the curated public build
 
 The same workflow also uploads a separate `storybook-public-demo-<sha>` artifact.
-It opens to **Start here**, led by Notification Preferences. Draft Editor is a
-second integration example, alongside Button and Accordion under **Components**.
-Status Notice and other test fixtures stay in the test artifact. To exercise the public artifact path
-locally after installing Chromium, run from `example/`:
+It opens to **Start here**. **Integration Examples** contains Notification
+Preferences and Draft Editor. **Components** contains Button and Accordion.
+Status Notice and other test fixtures stay in the test artifact. The local
+smoke test uses Python 3 to serve the static files. With `python3` on your
+path and Playwright Chromium installed, run these commands from `example/`.
 
 ```sh
 STORYBOOK_PUBLIC_DEMO=1 npm exec -- storybook build --output-dir dist/demo-site/storybook
@@ -69,7 +70,7 @@ Merging the PR does not deploy the site. Only the manual **Publish Storybook dem
 
 1. After merge, open the successful **CI** push run for the current tip of `main`. Review that revision and copy its full commit SHA. Obtain approval to publish that revision.
 2. Choose **Actions → Publish Storybook demo → Run workflow**. Select `main` and enter the reviewed SHA, or run `gh workflow run publish-demo.yml --ref main -f reviewed_sha=FULL_COMMIT_SHA` from this repository, replacing the placeholder.
-3. Check the workflow revision and the result of the curated browser tests under `/storybook/`. The environment reviewer should confirm that the revision is still current and approved before selecting **Review deployments**. If `main` has moved, cancel and review the new revision before dispatching again.
+3. Check the workflow revision and the result of the curated browser tests under `/storybook/`. The environment reviewer should confirm that the revision is still current and approved before selecting **Review deployments**. The deploy job checks the tip of `main` again after approval. If it has moved, review the new revision before dispatching again.
 
 ### Verify the hosted build before linking it
 

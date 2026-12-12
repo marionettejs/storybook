@@ -7,7 +7,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     env:
       CI: '1'
       STORYBOOK_DISABLE_TELEMETRY: '1'
