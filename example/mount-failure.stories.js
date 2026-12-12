@@ -1,3 +1,4 @@
+import { html } from '@mnjs/html';
 import { View } from 'marionette';
 import { marionetteStory } from 'storybook-marionette-vite';
 import { DraftEditor } from './draft-editor.js';
@@ -8,7 +9,7 @@ export const CreateFails = {
   }),
 };
 const FailingView = View.extend({
-  template: () => '<p>Example View</p>',
+  template: () => html`<p>Example View</p>`,
   onRender() { throw new Error('Example render failure'); },
   onDestroy() { window.dispatchEvent(new Event('example:failed-view-destroyed')); },
 });
@@ -22,7 +23,7 @@ export const RecoverWithControls = {
   render: marionetteStory({
     create({ title }) {
       if (title === 'Invalid title') { throw new Error('Choose another title'); }
-      return new DraftEditor({ title, initialDraft: '' });
+      return new DraftEditor({ title, initialDraft: null });
     },
     update(view, { title }) { view.setTitle(title); },
   }),
@@ -38,13 +39,13 @@ export const FreshWrapper = {
     return wrapper;
   }],
   render: marionetteStory({
-    create: ({ title }) => new DraftEditor({ title, initialDraft: '' }),
+    create: ({ title }) => new DraftEditor({ title, initialDraft: null }),
     update(view, { title }) { view.setTitle(title); },
   }),
 };
 
 const TeardownFailureView = View.extend({
-  template: () => '<h2>Throws on teardown</h2>',
+  template: () => html`<h2>Throws on teardown</h2>`,
   onDestroy() { throw new Error('Example teardown failure'); },
 });
 

@@ -25,22 +25,22 @@ Open the URL printed by Storybook. In **Draft Editor**, type a draft and then ch
 
 A story creates an ordinary Marionette View. It can also define how new args update that same View, instead of creating a new one on every Controls change.
 
+This example uses `@mnjs/html` after its [one-time preview setup](docs/getting-started.md#configure-the-preview-once).
+
 ```js
+import { html } from '@mnjs/html';
 import { View } from 'marionette';
 import { marionetteStory } from 'storybook-marionette-vite';
 
 const NoticeView = View.extend({
   tagName: 'p',
-  template: () => '',
+  template: ({ title }) => html`${title}`,
   initialize({ title }) {
-    this.title = title;
-  },
-  onRender() {
-    this.el.textContent = this.title;
+    this.templateContext = { title };
   },
   setTitle(title) {
-    this.title = title;
-    this.el.textContent = title;
+    this.templateContext = { title };
+    this.render();
   },
 });
 
@@ -60,7 +60,7 @@ Storybook uses its HTML renderer and Vite; Marionette Regions mount and destroy 
 
 ## Add to your app
 
-This integration isn’t available through Storybook’s automatic framework picker. Until the first npm beta is published, use the [getting-started guide](docs/getting-started.md) to create a starter or install a locally packed tarball into an existing Vite app. Once the beta is on npm, use the [package guide](package/README.md) for registry installation. Check the [compatibility table](docs/compatibility.md) for tested versions and limits.
+The npm beta is available as `storybook-marionette-vite@next`. It isn't in Storybook's automatic framework picker. The [getting-started guide](docs/getting-started.md) shows how to install and configure it in an existing Vite app, or create a standalone starter from a clone. See the [compatibility table](docs/compatibility.md) for tested versions and limits.
 
 ## Contribute
 

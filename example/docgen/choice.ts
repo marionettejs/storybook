@@ -1,3 +1,4 @@
+import { html } from '@mnjs/html';
 import { View } from 'marionette';
 
 type ChoiceArgs = {
@@ -16,30 +17,34 @@ type ChoiceArgs = {
 /** A small Marionette View driven by typed Storybook args. */
 export class ChoicePanel extends View {
   private args: ChoiceArgs;
+  private selections = 0;
 
   constructor(args: ChoiceArgs) {
     super({
-      template: () => '<h2></h2><button type="button">Select option</button><output aria-label="Selected items"></output>',
-      ui: { heading: 'h2', select: 'button', count: 'output' },
+      className: 'choice-panel',
+      templateContext(this: ChoicePanel) {
+        return { ...this.args, selections: this.selections };
+      },
+      template: ({ heading, emphasis, enabled, selected, selections }: ChoiceArgs & { selections: number }) => html`
+        <h2 class=${emphasis === 'strong' ? 'choice-heading-strong' : 'choice-heading-quiet'}>${heading}</h2>
+        <p class="demo-hint">Selected items: <output aria-label="Selected items">${selected ?? 0}</output></p>
+        <button type="button" class="demo-button" ?disabled=${!enabled}>Select option</button>
+        <p class="demo-result">Selections made here <output aria-label="Selections made here">${selections}</output></p>
+      `,
+      ui: { select: 'button' },
       triggers: { 'click @ui.select': 'select' },
     });
     this.args = args;
   }
 
-  onRender() {
-    this.updateArgs(this.args);
-  }
-
   updateArgs(args: ChoiceArgs) {
     this.args = args;
-    const heading = this.getUI('heading')![0] as HTMLHeadingElement;
-    heading.textContent = args.heading;
-    heading.style.fontWeight = args.emphasis === 'strong' ? 'bold' : 'normal';
-    (this.getUI('select')![0] as HTMLButtonElement).disabled = !args.enabled;
-    (this.getUI('count')![0] as HTMLOutputElement).value = String(args.selected ?? 0);
+    this.render();
   }
 
   onSelect() {
+    this.selections += 1;
+    this.render();
     this.args.onSelect?.('option');
   }
 }

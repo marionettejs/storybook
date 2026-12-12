@@ -1,0 +1,111 @@
+name: Publish Storybook demo
+
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed_sha:
+        description: Full SHA of the reviewed main commit with passing CI
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'marionettejs/storybook' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Require green main and a protected Pages environment
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+        run: |
+          repo="repos/$GITHUB_REPOSITORY"
+          if [[ "$REVIEWED_SHA" != "$GITHUB_SHA" || "$(gh api "$repo/commits/main" --jq .sha)" != "$GITHUB_SHA" ]]; then
+            echo "::error::The reviewed commit must be the current tip of main."
+            exit 1
+          fi
+          if ! gh api "$repo/actions/workflows/ci.yml/runs?branch=main&event=push&head_sha=$GITHUB_SHA&per_page=1" |
+            jq -e '.workflow_runs[0].conclusion == "success"' >/dev/null; then
+            echo "::error::Wait for CI on this main commit to pass before publishing."
+            exit 1
+          fi
+          environment="$repo/environments/github-pages"
+          if ! gh api "$environment" | jq -e '
+            .deployment_branch_policy.custom_branch_policies == true and
+            any(.protection_rules[]?; .type == "required_reviewers" and (.reviewers | length) > 0)
+          ' >/dev/null; then
+            echo "::error::Configure required reviewers and selected branches on github-pages. See docs/pilot.md."
+            exit 1
+          fi
+          if ! gh api "$environment/deployment-branch-policies" | jq -e '
+            .total_count == 1 and .branch_policies[0].name == "main" and .branch_policies[0].type != "tag"
+          ' >/dev/null; then
+            echo "::error::Allow only the main branch to deploy to github-pages."
+            exit 1
+          fi
+
+  build:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      CI: '1'
+      STORYBOOK_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24.15.0'
+          cache: npm
+      - run: npm ci
+      - name: Build the curated public demo
+        working-directory: example
+        env:
+          STORYBOOK_PUBLIC_DEMO: '1'
+        run: npm exec -- storybook build --output-dir dist/demo-site/storybook
+      - run: npm exec -- playwright install --with-deps chromium
+      - name: Smoke-test the public demo at a project-site prefix
+        working-directory: example
+        run: npm exec -- playwright test --config public-demo/playwright.config.js
+      - name: Upload the verified site to GitHub Pages
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: example/dist/demo-site/storybook
+
+  deploy:
+    if: github.repository == 'marionettejs/storybook' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Recheck main after environment approval
+        shell: bash
+        run: |
+          tip=$(git ls-remote --exit-code "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" refs/heads/main | cut -f1)
+          if [[ "$tip" != "$GITHUB_SHA" ]]; then
+            echo "::error::main moved during build or approval. Review the current commit and dispatch again."
+            exit 1
+          fi
+      - name: Deploy the curated demo
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

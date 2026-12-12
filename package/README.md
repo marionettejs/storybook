@@ -6,14 +6,14 @@ Experimental framework for Storybook 11. It uses Storybook’s stock HTML render
 
 Use Node 24.15.0 or later. Keep the Storybook packages on the same patch; see the [compatibility table](https://github.com/marionettejs/storybook/blob/main/docs/compatibility.md) for the tested combinations. Include `@storybook/addon-docs` for Docs and example galleries.
 
-Once the beta is available on npm, install it explicitly with this tested baseline:
+Install the npm beta from the `next` tag with this tested baseline:
 
 ```sh
-npm install --save-dev --save-exact storybook-marionette-vite@11.0.0-beta.0 storybook@11.0.2 @storybook/html@11.0.2 @storybook/html-vite@11.0.2 @storybook/addon-docs@11.0.2 vite@8.3.7
+npm install --save-dev --save-exact storybook-marionette-vite@next storybook@11.0.2 @storybook/html@11.0.2 @storybook/html-vite@11.0.2 @storybook/addon-docs@11.0.2 vite@8.3.7
 npm install --save-exact marionette@5.2.0
 ```
 
-For an unpublished checkout, run `npm pack --workspace package --ignore-scripts` in the framework repo and substitute the path to the resulting tarball for `storybook-marionette-vite@11.0.0-beta.0`.
+For an unpublished checkout, run `npm pack --workspace package --ignore-scripts` in the framework repo and substitute the path to the resulting tarball for `storybook-marionette-vite@next`.
 
 ```js
 // .storybook/main.js

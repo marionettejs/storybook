@@ -14,15 +14,69 @@ npm run build --workspace example
 python3 -m http.server 6006 --bind 127.0.0.1 --directory example/dist/storybook
 ```
 
-- In **Draft Editor → Blank**, type a draft, then change the title in Controls. The title should change without replacing the draft. Save and inspect the Save action.
+- In **Draft Editor → Blank**, type a draft, then change the title in Controls. Save a draft, then edit it without saving. The last saved text should stay unchanged. Restore it without firing another Save action. The title can change without replacing either version.
 - Switch to another story and back to Blank. It should open a new blank View. The [browser tests](../example/test/storybook.spec.js) check teardown more directly.
 - Open **Draft Editor → Docs** and show its code. The usage example should show a Marionette View and Region, not the preview host element.
 - Use **Status Notice** to try a story with an interaction test. Run `npm exec --workspace example -- vitest run` locally after installing Playwright Chromium (`npm exec -- playwright install chromium`), or see the packed consumer CI check for the full suite. A static build does not run Vitest or serve the MCP development endpoint.
 - **Mount Failure** contains intentional failures for regression testing. Those are expected in preview artifacts, not a sign that the ordinary examples failed.
 
-## Before a public deployment
+## Test the curated public build
 
-After the maintainers approve a hosting destination, add a separate deploy job for a verified `main` build. A pull request artifact should never deploy directly. Exclude or clearly separate intentional failure fixtures from the public navigation, and review all shipped files and sample data for public suitability. Use the project's normal CI on the same revision, then check the public URL and the Draft Editor, Status Notice, Docs, and iframe links at the actual hosting path, including any URL prefix. Link the URL from the README only after the smoke check passes. Re-run those checks on deploys so breakage appears in CI.
+The same workflow also uploads a separate `storybook-public-demo-<sha>` artifact.
+It opens to **Start here**. **Integration Examples** contains Notification
+Preferences and Draft Editor. **Components** contains Button and Accordion.
+Status Notice and other test fixtures stay in the test artifact. The local
+smoke test uses Python 3 to serve the static files. With `python3` on your
+path and Playwright Chromium installed, run these commands from `example/`.
+
+```sh
+STORYBOOK_PUBLIC_DEMO=1 npm exec -- storybook build --output-dir dist/demo-site/storybook
+npm exec -- playwright test --config public-demo/playwright.config.js
+```
+
+The smoke test serves the artifact under `/storybook/`, as a project site would,
+rather than testing only the domain root. Neither artifact deploys a site.
+In the curated Docs, **Show code** reveals the actual View implementation;
+**Mount the View** shows standalone setup and event wiring separately.
+The tests copy those files into a fresh folder, build with Vite and interact
+with the mounted View outside Storybook using the installed dependencies.
+
+Each inline Docs example and the story Canvas has its own View. Controls update
+that View in place. Switching between Docs and Canvas starts fresh. The curated
+build omits the Backgrounds, Grid and Outline tools because changing a toolbar
+global can rebuild every inline Docs example. The full example keeps those tools.
+
+Verify these paths relative to the deployed demo directory before adding a link
+to the README:
+
+- `./` (opens `?path=/docs/start-here--docs`)
+- `?path=/story/examples-draft-editor--blank`
+- `?path=/story/examples-notification-preferences--default`
+- `?path=/story/components-button--default`
+- `?path=/story/components-accordion--default`
+- `?path=/docs/examples-draft-editor--docs`
+
+## Publish the demo to GitHub Pages
+
+Merging the PR does not deploy the site. Only the manual **Publish Storybook demo** workflow can publish the curated build. PR checks upload review artifacts. The full example with its intentional failures stays out of Pages.
+
+### One-time setup after approval
+
+1. In **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions** if needed. Use the repository's existing workflow.
+2. In **Settings → Environments**, create or open `github-pages`. Under **Deployment branches and tags**, choose **Selected branches and tags** and add only a **Branch** rule for `main`. Remove any other rules for this environment.
+3. Enable **Required reviewers** and select a maintainer who can approve the deployment. Save the protection rules. The workflow checks these settings before building and GitHub waits for approval before granting the deploy job Pages access.
+
+### Publish an approved revision
+
+1. After merge, open the successful **CI** push run for the current tip of `main`. Review that revision and copy its full commit SHA. Obtain approval to publish that revision.
+2. Choose **Actions → Publish Storybook demo → Run workflow**. Select `main` and enter the reviewed SHA, or run `gh workflow run publish-demo.yml --ref main -f reviewed_sha=FULL_COMMIT_SHA` from this repository, replacing the placeholder.
+3. Check the workflow revision and the result of the curated browser tests under `/storybook/`. The environment reviewer should confirm that the revision is still current and approved before selecting **Review deployments**. The deploy job checks the tip of `main` again after approval. If it has moved, review the new revision before dispatching again.
+
+### Verify the hosted build before linking it
+
+Open the deployment URL from the workflow's `github-pages` environment in a fresh browser session. Check **Start here**, every permalink above, and **Show code** in Draft Editor Docs. Reload a direct story link. In the browser's Network panel confirm the story index, preview iframe, JS and CSS load successfully under the project prefix. Check that only the four curated examples appear, that Save and Restore work, and that the setup and source links reach the expected files on GitHub.
+
+If a check fails, record the failing URL and revision in [#3](https://github.com/marionettejs/storybook/issues/3) and fix the problem through a PR before dispatching again. Add public demo links only after the hosted checks pass. Repeat the checks after each deployment.
 
 ## Pilot in a separate consumer
 

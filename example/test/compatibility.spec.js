@@ -85,12 +85,32 @@ test('CSF4 play runs in the browser and executes its Action', async({ page }) =>
   await expect(page.getByRole('treeitem', { name: /onAcknowledge/ })).toBeVisible();
 });
 
+test('play assertions follow customized args on shared story links', async ({ page }) => {
+  const frame = preview(page);
+  await page.goto('/?path=/story/examples-typed-choice--default&args=selected:7');
+  await expect(frame.getByRole('status', { name: 'Selected items' })).toHaveText('7');
+  await page.getByRole('tab', { name: /^Interactions/ }).click();
+  await expect(page.getByRole('tabpanel').getByText(/^pass$/i)).toBeVisible();
+  const count = frame.getByRole('status', { name: 'Selections made here' });
+  await expect(count).toHaveText('0');
+  await frame.getByRole('button', { name: 'Select option' }).click();
+  await expect(count).toHaveText('1');
+  await page.getByRole('tab', { name: /^Actions/ }).click();
+  await expect(page.getByRole('treeitem', { name: /onSelect:.*option/ })).toBeVisible();
+
+  await page.goto('/?path=/story/examples-status-notice--interaction&args=allowAcknowledge:false');
+  await expect(frame.getByRole('button', { name: 'Acknowledge' })).toBeDisabled();
+  await page.getByRole('tab', { name: /^Interactions/ }).click();
+  await expect(page.getByRole('tabpanel').getByText(/^pass$/i)).toBeVisible();
+  await expect(frame.getByRole('status', { name: 'Acknowledged' })).toHaveText('No');
+});
+
 test('Autodocs renders separate inline and iframed canvases', async({ page }) => {
   await page.goto('/?path=/docs/examples-status-notice--docs');
   const frame = preview(page);
   await expect(frame.getByRole('heading', { name: 'Review queue', exact: true }).first()).toBeVisible();
   const isolated = frame.frameLocator('iframe[src*="examples-status-notice--iframed"]').first();
-  await expect(isolated.getByRole('heading', { name: 'Separate preview', exact: true })).toBeVisible();
+  await expect(isolated.getByRole('heading', { name: 'Review queue (read only)', exact: true })).toBeVisible();
   await expect(isolated.getByRole('button', { name: 'Acknowledge' })).toBeDisabled();
 });
 

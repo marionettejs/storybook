@@ -1,52 +1,74 @@
-import { View } from 'marionette';
 import { Model } from '@mnjs/data';
+import { View } from 'marionette';
+import { html } from '@mnjs/html';
 
 export const NoticeHeading = View.extend({
   tagName: 'h2',
-  template: () => '',
-  modelEvents: { 'change:title': 'onRender' },
-  onRender() {
-    this.el.textContent = this.model.get('title');
-  },
+  modelEvents: { 'change:title': 'render' },
+  template: ({ title }) => html`${title}`,
+});
+
+const NoticeTone = View.extend({
+  tagName: 'p',
+  attributes: { 'data-tone-label': '' },
+  modelEvents: { 'change:tone': 'render' },
+  template: ({ tone }) => html`
+    <span data-tone=${tone === 'warning' ? 'warning' : 'info'}>${tone === 'warning' ? 'Warning' : 'Information'}</span>
+  `,
+});
+
+const NoticePending = View.extend({
+  tagName: 'strong',
+  modelEvents: { 'change:pending': 'render' },
+  template: ({ pending }) => html`${Number(pending) || 0}`,
+});
+
+const NoticeAcknowledgment = View.extend({
+  tagName: 'output',
+  attributes: { 'aria-label': 'Acknowledged' },
+  modelEvents: { 'change:acknowledged': 'render' },
+  template: ({ acknowledged }) => html`<span ?data-acknowledged=${acknowledged}>${acknowledged ? 'Yes' : 'No'}</span>`,
 });
 
 export const NoticeActions = View.extend({
   triggers: { 'click @ui.acknowledge': 'acknowledge' },
   ui: { acknowledge: '[data-acknowledge]' },
-  template: () => '<button type="button" data-acknowledge>Acknowledge</button>',
-  modelEvents: { 'change:allowAcknowledge': 'onRender', 'change:acknowledged': 'onRender' },
-  onRender() {
-    this.getUI('acknowledge')[0].disabled = !this.model.get('allowAcknowledge') || this.model.get('acknowledged');
-  },
+  template: ({ allowAcknowledge, acknowledged }) => html`
+    <button type="button" class="demo-button" data-acknowledge
+      ?disabled=${!allowAcknowledge || acknowledged}>Acknowledge</button>
+  `,
+  modelEvents: { 'change:allowAcknowledge': 'render', 'change:acknowledged': 'render' },
 });
 
 export const StatusNotice = View.extend({
   tagName: 'article',
   className: 'status-notice',
-  template: () => `
-    <div data-heading></div>
+  template: () => html`
+    <div class="notice-heading">
+      <div data-tone></div>
+      <div data-heading></div>
+    </div>
     <div data-status>
-      <span data-count></span> pending · <output aria-label="Acknowledged">No</output>
+      <div><span>Pending</span> <span data-pending></span></div>
+      <div><span>Acknowledged</span> <span data-acknowledged-value></span></div>
     </div>
     <div data-actions></div>
   `,
-  regions: { heading: '[data-heading]', actions: '[data-actions]' },
-  ui: { count: '[data-count]', acknowledged: 'output' },
+  regions: {
+    tone: '[data-tone]',
+    heading: '[data-heading]',
+    pending: '[data-pending]',
+    acknowledgment: '[data-acknowledged-value]',
+    actions: '[data-actions]',
+  },
   childViewEvents: { acknowledge: 'acknowledge' },
-  modelEvents: {
-    'change:tone': 'updateStatus',
-    'change:pending': 'updateStatus',
-    'change:acknowledged': 'updateStatus',
-  },
   onRender() {
-    this.showChildView('heading', new NoticeHeading({ model: this.model }));
-    this.showChildView('actions', new NoticeActions({ model: this.model }));
-    this.updateStatus();
-  },
-  updateStatus() {
-    this.el.dataset.tone = this.model.get('tone');
-    this.getUI('count')[0].textContent = this.model.get('pending');
-    this.getUI('acknowledged')[0].value = this.model.get('acknowledged') ? 'Yes' : 'No';
+    const { model } = this;
+    this.showChildView('tone', new NoticeTone({ model }));
+    this.showChildView('heading', new NoticeHeading({ model }));
+    this.showChildView('pending', new NoticePending({ model }));
+    this.showChildView('acknowledgment', new NoticeAcknowledgment({ model }));
+    this.showChildView('actions', new NoticeActions({ model }));
   },
   acknowledge() {
     this.model.set('acknowledged', true);

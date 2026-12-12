@@ -1,0 +1,49 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Start here" />
+
+# Marionette Storybook
+
+Run real Marionette Views in Storybook. Change their inputs without losing local
+state, see their events, and copy Marionette code that works outside Storybook.
+
+<div className="demo-overview-links">
+  <a href="./?path=/story/examples-notification-preferences--default" target="_top">Try Notification Preferences</a>
+  <a href="https://github.com/marionettejs/storybook/blob/main/docs/getting-started.md" target="_top">Install & setup</a>
+  <a href="https://github.com/marionettejs/storybook/tree/main/example/public-demo" target="_top">Example source</a>
+</div>
+
+## Integration examples
+
+- **<a href="./?path=/story/examples-notification-preferences--default" target="_top">Notification Preferences</a>.** Check **Include a short summary**, then change **channel** or **frequency** in Controls. The preview updates without clearing the checkbox. Switch **enabled** off to pause delivery. Those Controls come from the View’s TypeScript types.
+- **<a href="./?path=/story/examples-draft-editor--blank" target="_top">Draft Editor</a>.** Save some text, then keep typing. Compare your unsaved changes with **Last saved**, then restore that version. Change the title in Controls and both versions stay in place. Reloading or switching stories resets the example. <a href="https://github.com/marionettejs/storybook/blob/main/example/draft-editor.js" target="_top">Draft Editor source</a>.
+
+## Components
+
+- **<a href="./?path=/story/components-button--default" target="_top">Button</a>.** Hover, hold down, or use Tab then Space. Try the secondary and disabled stories too. Desktop Actions shows when a press fires.
+- **<a href="./?path=/story/components-accordion--default" target="_top">Accordion</a>.** Use Enter or Space to open Shipping or Returns. A Marionette CollectionView owns both rows and their shared selection.
+
+On a phone, tap **Open addon panel** at the bottom right to find Controls and Code. Use desktop to inspect Actions.
+
+Each Canvas and each example in Docs has its own View. Controls update that View in place. Switching between Canvas and Docs starts a new instance.
+
+**Code** in Canvas and **Show code** in Docs reveal the actual View implementation. **Mount the View** shows the wiring separately.
+
+## Configure Marionette once
+
+To try a View in a Vite app, install `marionette`, `@mnjs/html` and `@mnjs/data`.
+Save this file as `setup.js` beside the View, its helpers and the entry point
+from **Mount the View**. The entry point imports it before creating the View.
+
+```js
+// setup.js
+import { DataApi, StateApi } from '@mnjs/data';
+import HtmlDomApi from '@mnjs/html/marionette';
+import { setDataApi, setDomApi, setStateApi } from 'marionette';
+
+setDataApi(DataApi);
+setDomApi(HtmlDomApi);
+setStateApi(StateApi);
+```
+
+[Framework documentation](https://github.com/marionettejs/storybook#readme) · [npm package](https://www.npmjs.com/package/storybook-marionette-vite)

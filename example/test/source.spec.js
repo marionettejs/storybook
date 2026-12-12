@@ -27,5 +27,11 @@ test('An authored snippet overrides the generated Marionette snippet', async ({ 
   await page.getByRole('tab', { name: /^Code/ }).click();
   const code = page.getByRole('tabpanel').filter({ hasText: 'const saved = new DraftEditor(' });
   await expect(code).toContainText('An existing draft');
-  await expect(code).not.toContainText('new Region(');
+  await expect(code).toContainText('region.show(saved);');
+  await page.getByRole('tab', { name: /^Controls/ }).click();
+  await page.locator('#control-title').fill('Edited in preview');
+  await expect(page.frameLocator('#storybook-preview-iframe').getByRole('heading', { name: 'Edited in preview' })).toBeVisible();
+  await page.getByRole('tab', { name: /^Code/ }).click();
+  await expect(code).toContainText('Continue editing');
+  await expect(code).not.toContainText('Edited in preview');
 });

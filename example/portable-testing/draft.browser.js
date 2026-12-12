@@ -1,3 +1,4 @@
+import '../.storybook/setup.js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { composeStories } from 'storybook-marionette-vite';
 import { test } from 'vitest';

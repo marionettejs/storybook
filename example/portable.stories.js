@@ -1,14 +1,19 @@
+import { html } from '@mnjs/html';
 import { View } from 'marionette';
 import { expect, fn } from 'storybook/test';
 import { composeStories, marionetteStory } from 'storybook-marionette-vite';
 import * as draftStories from './draft-editor.stories.js';
 import * as noticeStories from './status-notice.stories.js';
 
+const PortableExample = View.extend({
+  template: () => html`<div data-draft></div><div data-notice></div>`,
+});
+
 export default {
   title: 'Examples/Portable Stories',
   tags: ['!test'], // Nested portable stories are exercised by Playwright in the Storybook preview.
   render: marionetteStory({
-    create: () => new View({ template: () => '<div data-draft></div><div data-notice></div>' }),
+    create: () => new PortableExample(),
   }),
 };
 

@@ -1,3 +1,5 @@
+import './setup.js';
+import { html, render } from '@mnjs/html';
 import addonDocs from '@storybook/addon-docs';
 import { definePreview } from 'storybook-marionette-vite';
 import './preview.css';
@@ -10,7 +12,7 @@ export function inWorkspace(Story, { canvasElement }) {
   if (!wrapper) {
     wrapper = canvasElement.ownerDocument.createElement('div');
     wrapper.className = 'story-card';
-    wrapper.innerHTML = '<p>Example workspace</p><div></div>';
+    render(html`<p>Example workspace</p><div></div>`, wrapper);
     wrappers.set(canvasElement, wrapper);
   }
   const slot = wrapper.lastElementChild;
@@ -22,6 +24,7 @@ export function inWorkspace(Story, { canvasElement }) {
 export default definePreview({
   addons: [addonDocs()],
   parameters: {
+    options: { storySort: { order: ['Start here', 'Components', 'Integration Examples', 'Examples'] } },
     controls: { sort: 'requiredFirst' },
     docs: { codePanel: true, story: { inline: true } },
   },
