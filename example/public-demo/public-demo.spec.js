@@ -114,11 +114,13 @@ test('setup and example source navigate out of the preview iframe', async ({ pag
   }
 });
 
-test('the public links render under a project-site prefix', async ({ page }) => {
+test('Draft Controls, Save action and Docs navigation work under the project prefix', async ({ page }) => {
   const frame = page.frameLocator('#storybook-preview-iframe');
   await page.goto(`${root}?path=/story/${draftStory}`);
   const draft = frame.getByRole('textbox', { name: 'Draft' });
   await draft.fill('A draft from the demo');
+  const preview = await draft.evaluate(input => input.ownerDocument.location.pathname);
+  expect(preview).toBe(`${root}iframe.html`);
   await page.getByRole('tab', { name: /^Controls/ }).click();
   await page.locator('#control-title').fill('Updated title');
   await expect(frame.getByRole('heading', { name: 'Updated title' })).toBeVisible();
@@ -138,7 +140,7 @@ test('the public links render under a project-site prefix', async ({ page }) => 
   await expect(saveStatus).toHaveText('Nothing saved yet.');
 
   await page.getByText('Docs', { exact: true }).click();
-  await expect(page).toHaveURL(url => url.searchParams.get('path') === `/docs/${docsStory}`);
+  await expect(page).toHaveURL(url => url.pathname === root && url.searchParams.get('path') === `/docs/${docsStory}`);
   await expect(frame.getByRole('textbox', { name: 'Draft' }).first()).toBeVisible();
 });
 

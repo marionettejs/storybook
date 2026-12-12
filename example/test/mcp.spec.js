@@ -39,7 +39,6 @@ test('the Storybook MCP reads generated Marionette component docs', async ({ req
   expect(choice.content[0].text).toContain('region.show(choice);');
   const story = await rpc('tools/call', { name: 'docs-show-story', arguments: { storyId: 'examples-draft-editor--prefilled' } });
   expect(story.isError).not.toBe(true);
-  expect(story.content[0].text).toContain("const saved = new DraftEditor(");
-  expect(story.content[0].text).toContain('An existing draft');
+  expect(story.content[0].text).toContain("const saved = new DraftEditor({ title: 'Continue editing', initialDraft: 'An existing draft' });");
   expect(story.content[0].text).toContain('region.show(saved);');
 });

@@ -91,6 +91,12 @@ test('play assertions follow customized args on shared story links', async ({ pa
   await expect(frame.getByRole('status', { name: 'Selected items' })).toHaveText('7');
   await page.getByRole('tab', { name: /^Interactions/ }).click();
   await expect(page.getByRole('tabpanel').getByText(/^pass$/i)).toBeVisible();
+  const count = frame.getByRole('status', { name: 'Selections made here' });
+  await expect(count).toHaveText('0');
+  await frame.getByRole('button', { name: 'Select option' }).click();
+  await expect(count).toHaveText('1');
+  await page.getByRole('tab', { name: /^Actions/ }).click();
+  await expect(page.getByRole('treeitem', { name: /onSelect:.*option/ })).toBeVisible();
 
   await page.goto('/?path=/story/examples-status-notice--interaction&args=allowAcknowledge:false');
   await expect(frame.getByRole('button', { name: 'Acknowledge' })).toBeDisabled();
