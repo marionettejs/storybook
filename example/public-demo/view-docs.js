@@ -1,4 +1,4 @@
-export function viewDocs(description, source, usage, relatedFiles = []) {
+export function viewDocs(description, filename, source, usage, relatedFiles = []) {
   const related = relatedFiles.flatMap(([name, code]) => [
     '',
     `### ${name}`,
@@ -12,14 +12,15 @@ export function viewDocs(description, source, usage, relatedFiles = []) {
       component: [
         description,
         '',
-        '**View implementation:** Choose **Show code** on the example below (or **Code** in its canvas).',
-        ...(related.length ? ['', 'The related files below can be copied separately.', ...related] : []),
+        `Choose **Show code** below or **Code** in Canvas. Save the View as \`${filename}\`.`,
+        ...(related.length ? ['', 'Save the following file in the same folder.', ...related] : []),
         '',
         '### Mount the View',
         '',
-        'Configure Marionette once as shown in Start here, then add an element such as `<div id="app"></div>`:',
+        'Add `<div id="app"></div>` to the page. Put `setup.js` from **Start here** and this `main.js` beside the View.',
         '',
         '```js',
+        "import './setup.js';",
         usage,
         '```',
       ].join('\n'),

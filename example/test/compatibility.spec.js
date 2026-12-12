@@ -85,6 +85,20 @@ test('CSF4 play runs in the browser and executes its Action', async({ page }) =>
   await expect(page.getByRole('treeitem', { name: /onAcknowledge/ })).toBeVisible();
 });
 
+test('play assertions follow customized args on shared story links', async ({ page }) => {
+  const frame = preview(page);
+  await page.goto('/?path=/story/examples-typed-choice--default&args=selected:7');
+  await expect(frame.getByRole('status', { name: 'Selected items' })).toHaveText('7');
+  await page.getByRole('tab', { name: /^Interactions/ }).click();
+  await expect(page.getByRole('tabpanel').getByText(/^pass$/i)).toBeVisible();
+
+  await page.goto('/?path=/story/examples-status-notice--interaction&args=allowAcknowledge:false');
+  await expect(frame.getByRole('button', { name: 'Acknowledge' })).toBeDisabled();
+  await page.getByRole('tab', { name: /^Interactions/ }).click();
+  await expect(page.getByRole('tabpanel').getByText(/^pass$/i)).toBeVisible();
+  await expect(frame.getByRole('status', { name: 'Acknowledged' })).toHaveText('No');
+});
+
 test('Autodocs renders separate inline and iframed canvases', async({ page }) => {
   await page.goto('/?path=/docs/examples-status-notice--docs');
   const frame = preview(page);

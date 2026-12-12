@@ -1,4 +1,5 @@
-import { execFileSync } from 'node:child_process';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
 import { expect, test } from '@playwright/test';
 
@@ -37,11 +38,18 @@ test('the project site opens its introduction and story links leave the Docs ifr
   await expect(frame.getByRole('checkbox', { name: 'Include a short summary' })).toBeVisible();
 });
 
+async function expectSystemToolbar(page) {
+  await expect(page.getByRole('combobox', { name: 'Theme' })).toHaveCount(0);
+  await expect(page.getByRole('switch', { name: 'Outline tool' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Preview background' })).toHaveCount(0);
+  await expect(page.getByRole('switch', { name: /grid/i })).toHaveCount(0);
+}
+
 test('the branded manager follows system appearance without a theme override', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto(root);
   await expect(page.getByText('Marionette Storybook', { exact: true })).toBeVisible();
-  await expect(page.getByRole('combobox', { name: 'Theme' })).toHaveCount(0);
+  await expectSystemToolbar(page);
 
   const body = page.locator('body');
   const lightBackground = await body.evaluate(el => getComputedStyle(el).backgroundColor);
@@ -53,12 +61,43 @@ test('the branded manager follows system appearance without a theme override', a
   const frame = page.frameLocator('#storybook-preview-iframe');
   const button = frame.getByRole('button', { name: 'Continue' });
   await pressWithPointer(page, button);
+  await expectSystemToolbar(page);
   await frame.getByRole('heading', { name: 'Button preview' }).click();
   await page.keyboard.press('Tab');
   await expect(button).toBeFocused();
   await expect(button).toHaveCSS('outline-style', 'solid');
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(body).toHaveCSS('background-color', lightBackground);
+});
+
+test('Docs keeps independent drafts through Controls and system appearance changes', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto(`${root}?path=/docs/${docsStory}`);
+  const frame = page.frameLocator('#storybook-preview-iframe');
+  const drafts = frame.getByRole('textbox', { name: 'Draft' });
+  await expect(drafts).toHaveCount(3);
+  await expectSystemToolbar(page);
+  const first = drafts.first();
+  const original = await first.elementHandle();
+  await first.fill('Saved once');
+  await frame.getByRole('button', { name: 'Save draft' }).first().click();
+  await first.fill('Still editing');
+  await drafts.nth(1).fill('Another draft');
+  await frame.locator('.docblock-argstable textarea[name="title"]').fill('Changed in Docs');
+  await expect(frame.getByRole('heading', { name: 'Changed in Docs' })).toBeVisible();
+  const body = page.locator('body');
+  const light = await body.evaluate(el => getComputedStyle(el).backgroundColor);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(body).not.toHaveCSS('background-color', light);
+  await expect(first).toHaveValue('Still editing');
+  expect(await original.evaluate(el => el.isConnected)).toBe(true);
+  await frame.getByRole('button', { name: 'Restore last saved' }).first().press('Enter');
+  await expect(first).toHaveValue('Saved once');
+  await expect(first).toBeFocused();
+  await expect(drafts.nth(1)).toHaveValue('Another draft');
+  await expect(drafts.nth(2)).toHaveValue('An existing draft');
+  await expect(frame.getByRole('status', { name: 'Last saved draft' }))
+    .toHaveText(['Saved once', 'Nothing saved yet.', 'An existing draft']);
 });
 
 test('setup and example source navigate out of the preview iframe', async ({ page }) => {
@@ -103,18 +142,59 @@ test('the public links render under a project-site prefix', async ({ page }) => 
   await expect(frame.getByRole('textbox', { name: 'Draft' }).first()).toBeVisible();
 });
 
-for (const [story, view, declaration, wiring, related] of [
-  [draftStory, 'DraftEditor', 'const DraftEditor = View.extend', 'region.show(view);', ['demo-text.js', 'const TextHeading']],
-  [buttonStory, 'ButtonView', 'const ButtonView = View.extend', 'region.show(button);', ['button-preview.js', 'const ButtonPreview']],
-  [accordionStory, 'AccordionView', 'const AccordionView = View.extend', 'region.show(accordion);', ['demo-text.js', 'const TextHeading']],
-  [preferencesStory, 'NotificationPreferences', 'class NotificationPreferences extends View', 'region.show(preferences);'],
+// Docs and the manager copy in different frames. Capture the actual button payloads
+// without reading or writing the machine's clipboard.
+async function captureCopies(page) {
+  const copies = [];
+  await page.exposeFunction('recordCopy', text => { copies.push(text); });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: text => window.recordCopy(text) },
+    });
+  });
+  return async button => {
+    await button.click();
+    await expect.poll(() => copies.length).toBe(1);
+    return copies.shift();
+  };
+}
+
+async function runConsumer(page, dir, files, entry) {
+  // A fresh folder for each example. Only npm dependencies resolve from above it.
+  await mkdir(dir, { recursive: true });
+  for (const [name, code] of Object.entries(files)) await writeFile(join(dir, name), code);
+  const { build } = await import('vite');
+  const [output] = await build({
+    root: dir,
+    configFile: false,
+    publicDir: false,
+    logLevel: 'silent',
+    build: { write: false, lib: { entry: join(dir, entry), formats: ['iife'], name: 'Example' } },
+  });
+  await page.goto('about:blank');
+  await page.setContent('<div id="app"></div>');
+  await page.addScriptTag({ content: output.output.find(item => item.type === 'chunk').code });
+}
+
+for (const [story, filename, declaration, wiring, related] of [
+  [draftStory, 'draft-editor.js', 'const DraftEditor = View.extend', 'region.show(view);', ['demo-text.js', 'const TextHeading']],
+  [buttonStory, 'button.js', 'const ButtonView = View.extend', 'region.show(button);', ['button-preview.js', 'const ButtonPreview']],
+  [accordionStory, 'accordion.js', 'const AccordionView = View.extend', 'region.show(accordion);', ['demo-text.js', 'const TextHeading']],
+  [preferencesStory, 'notification-preferences.ts', 'class NotificationPreferences extends View', 'region.show(preferences);'],
 ]) {
-  test(`${view} shows the real source and separate mount usage`, async ({ page }) => {
+  test(`${filename} builds and runs from the displayed View and mount instructions`, async ({ page }, testInfo) => {
+    const copy = await captureCopies(page);
     const frame = page.frameLocator('#storybook-preview-iframe');
+    const copyBlock = text => copy(frame.locator('pre:visible').filter({ hasText: text }).first()
+      .getByRole('button', { name: 'Copy', exact: true }));
+    await page.goto(root);
+    const files = { 'setup.js': await copyBlock('setStateApi(StateApi);') };
     const docs = story.replace(/--[^-]+$/, '--docs');
     await page.goto(`${root}?path=/docs/${docs}`);
     await expect(frame.getByRole('heading', { name: 'Mount the View' })).toBeVisible();
-    await expect(frame.locator('pre:visible').filter({ hasText: wiring }).first()).toBeVisible();
+    await expect(frame.getByText(filename, { exact: true }).first()).toBeVisible();
+    const entry = filename.endsWith('.ts') ? 'main.ts' : 'main.js';
+    files[entry] = await copyBlock(wiring);
 
     await frame.getByRole('switch', { name: /Show code/i }).first().click();
     const implementation = frame.locator('pre:visible').filter({ hasText: declaration }).first();
@@ -126,19 +206,15 @@ for (const [story, view, declaration, wiring, related] of [
     await expect(implementation).not.toContainText('setDomApi');
     await expect(implementation).not.toContainText('setDataApi');
     await expect(implementation).not.toContainText('setStateApi');
+    files[filename] = await copy(frame.getByRole('button', { name: 'Copy code', exact: true }).first());
+    expect(files[filename].trim()).toBe((await implementation.innerText()).trim());
     if (related) {
-      const [filename, helperDeclaration] = related;
-      await expect(frame.locator('h3').filter({ hasText: filename })).toBeVisible();
-      const helper = frame.locator('pre:visible').filter({ hasText: helperDeclaration }).first();
-      await expect(helper).toBeVisible();
+      const [helperName, helperDeclaration] = related;
+      await expect(frame.locator('h3').filter({ hasText: helperName })).toBeVisible();
       await expect(implementation).not.toContainText(helperDeclaration);
-      for (const [block, expectedDeclaration] of [[implementation, declaration], [helper, helperDeclaration]]) {
-        const source = await block.innerText();
-        expect(source).toContain(expectedDeclaration);
-        execFileSync(process.execPath, ['--input-type=module', '--check'], { input: source });
-      }
+      files[helperName] = await copyBlock(helperDeclaration);
     }
-    if (view !== 'ButtonView') {
+    if (story !== buttonStory) {
       await expect(implementation).toContainText('createState(');
       await expect(implementation).toContainText('stateEvents:');
     }
@@ -146,6 +222,27 @@ for (const [story, view, declaration, wiring, related] of [
     await page.goto(`${root}?path=/story/${story}`);
     await page.getByRole('tab', { name: 'Code', exact: true }).click();
     await expect(page.getByRole('tabpanel')).toContainText(declaration);
+
+    await runConsumer(page, testInfo.outputPath('consumer'), files, entry);
+    if (story === accordionStory) {
+      await page.getByRole('button', { name: 'Returns' }).press('Enter');
+      await expect(page.getByRole('button', { name: 'Shipping' })).toHaveAttribute('aria-expanded', 'false');
+      await expect(page.getByText(/Unused items can be returned/)).toBeVisible();
+    } else if (story === draftStory) {
+      const draft = page.getByRole('textbox', { name: 'Draft' });
+      await draft.fill('Saved');
+      await page.getByRole('button', { name: 'Save draft' }).click();
+      await draft.fill('Changed');
+      await page.getByRole('button', { name: 'Restore last saved' }).click();
+      await expect(draft).toHaveValue('Saved');
+    } else if (story === preferencesStory) {
+      await page.getByRole('checkbox').check();
+      await expect(page.getByRole('status')).toContainText('Includes a short summary.');
+    } else {
+      const pressed = page.waitForEvent('console', message => message.text() === 'Button pressed');
+      await page.getByRole('button', { name: 'Continue' }).press('Space');
+      await pressed;
+    }
   });
 }
 

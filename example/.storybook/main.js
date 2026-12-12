@@ -3,6 +3,8 @@ import { defineMain } from 'storybook-marionette-vite/node';
 const publicDemo = process.env.STORYBOOK_PUBLIC_DEMO === '1';
 
 export default defineMain({
+  // Toolbar globals rebuild inline Docs canvases, discarding edits in those Views.
+  ...(publicDemo ? { features: { backgrounds: false, outline: false } } : {}),
   // Ship only the curated examples. The ordinary CI build still includes
   // intentional mount failures and the dedicated portable testing stories.
   stories: publicDemo

@@ -17,7 +17,7 @@ export default {
   parameters: {
     docs: viewDocs(
       'A native Button View uses template attributes for appearance and disabled state, and emits a press event to the preview harness.',
-      implementation,
+      'button.js', implementation,
       `import { Region } from 'marionette';
 import { ButtonView } from './button.js';
 

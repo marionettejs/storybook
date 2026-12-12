@@ -25,13 +25,15 @@ state, see their events, and copy Marionette code that works outside Storybook.
 
 On a phone, tap **Open addon panel** at the bottom right to find Controls and Code. Use desktop to inspect Actions.
 
-**Code** in the canvas and **Show code** in Docs reveal the actual View implementation. **Mount the View** shows the wiring separately.
+Each Canvas and each example in Docs has its own View. Controls update that View in place. Switching between Canvas and Docs starts a new instance.
+
+**Code** in Canvas and **Show code** in Docs reveal the actual View implementation. **Mount the View** shows the wiring separately.
 
 ## Configure Marionette once
 
-The preview imports a setup module so individual Views don’t configure providers.
-To mount these examples outside Storybook, import this setup from your app entry
-point before constructing any Views. It requires `@mnjs/html` and `@mnjs/data`.
+To try a View in a Vite app, install `marionette`, `@mnjs/html` and `@mnjs/data`.
+Save this file as `setup.js` beside the View, its helpers and the entry point
+from **Mount the View**. The entry point imports it before creating the View.
 
 ```js
 // setup.js

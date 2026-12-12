@@ -37,6 +37,13 @@ The smoke test serves the artifact under `/storybook/`, as a project site would,
 rather than testing only the domain root. Neither artifact deploys a site.
 In the curated Docs, **Show code** reveals the actual View implementation;
 **Mount the View** shows standalone setup and event wiring separately.
+The tests copy those files into a fresh folder, build with Vite and interact
+with the mounted View outside Storybook using the installed dependencies.
+
+Each inline Docs example and the story Canvas has its own View. Controls update
+that View in place. Switching between Docs and Canvas starts fresh. The curated
+build omits the Backgrounds, Grid and Outline tools because changing a toolbar
+global can rebuild every inline Docs example. The full example keeps those tools.
 
 Verify these paths relative to the deployed demo directory before adding a link
 to the README:

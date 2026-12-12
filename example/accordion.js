@@ -1,7 +1,7 @@
 import { Model } from '@mnjs/data';
 import { html } from '@mnjs/html';
 import { CollectionView, View } from 'marionette';
-import { TextHeading } from '../../demo-text.js';
+import { TextHeading } from './demo-text.js';
 
 const AccordionItem = View.extend({
   className: 'demo-accordion-item',

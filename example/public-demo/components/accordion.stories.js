@@ -1,7 +1,7 @@
 import { fn } from 'storybook/test';
 import { marionetteStory } from 'storybook-marionette-vite';
-import { AccordionView } from './accordion.js';
-import implementation from './accordion.js?raw';
+import { AccordionView } from '../../accordion.js';
+import implementation from '../../accordion.js?raw';
 import textHelpers from '../../demo-text.js?raw';
 import { viewDocs } from '../view-docs.js';
 
@@ -21,7 +21,7 @@ export default {
   parameters: {
     docs: viewDocs(
       'A Region owns the CollectionView; the CollectionView owns each disclosure row. The list owns the selected section as observable state. Rows borrow that state, and native buttons handle keyboard activation.',
-      implementation,
+      'accordion.js', implementation,
       `import { Region } from 'marionette';
 import { AccordionView } from './accordion.js';
 

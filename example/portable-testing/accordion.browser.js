@@ -1,7 +1,7 @@
 import '../.storybook/setup.js';
 import { Region } from 'marionette';
 import { expect, test } from 'vitest';
-import { AccordionView } from '../public-demo/components/accordion.js';
+import { AccordionView } from '../accordion.js';
 
 test('accordion rows borrow state and the CollectionView owns its disposal', () => {
   const mount = document.createElement('div');

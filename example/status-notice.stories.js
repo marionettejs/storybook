@@ -29,7 +29,7 @@ region.show(view);`;
     docs: import.meta.env.STORYBOOK_PUBLIC_DEMO
       ? viewDocs(
         'Status Notice shares one model across its Region-owned Views. The acknowledgment event updates that model.',
-        implementation,
+        'status-notice.js', implementation,
         usage,
       )
       : { source: { code: usage } },
@@ -75,7 +75,13 @@ export const Interaction = meta.story({
   parameters: noticeSource({ title: 'Ready for review' }),
   play: async ({ args, canvas, userEvent }) => {
     await expect(canvas.getByRole('status', { name: 'Acknowledged' })).toHaveTextContent('No');
-    await userEvent.click(canvas.getByRole('button', { name: 'Acknowledge' }));
+    const button = canvas.getByRole('button', { name: 'Acknowledge' });
+    if (!args.allowAcknowledge) {
+      await expect(button).toBeDisabled();
+      await expect(args.onAcknowledge).not.toHaveBeenCalled();
+      return;
+    }
+    await userEvent.click(button);
     await expect(canvas.getByRole('status', { name: 'Acknowledged' })).toHaveTextContent('Yes');
     await expect(args.onAcknowledge).toHaveBeenCalledOnce();
   },

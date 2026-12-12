@@ -29,8 +29,8 @@ region.show(view);`;
 }
 
 const publicDocs = viewDocs(
-  'Save captures a snapshot in a child View. Restore returns to that snapshot without saving. Changing the title retains both. Reloading resets to the story’s starting draft.',
-  implementation,
+  'Save keeps a snapshot in this editor. Restore returns to it without saving. Changing the title keeps both versions. Each example in Docs has its own draft, separate from Canvas. Reloading starts over.',
+  'draft-editor.js', implementation,
   draftSource({ title: 'New draft', initialDraft: null }),
   [['demo-text.js', textHelpers]],
 );
