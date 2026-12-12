@@ -1,0 +1,16 @@
+.github/workflows/publish-demo.yml
+  h_0f06c286dda36f 5-9,18,21-59
+docs/pilot.md
+  h_0f06c286dda36f 60,62,64-78
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "016fee835dde23d065653b02f813e8244dd799f7",
+  "prompts": {},
+  "humans": {
+    "h_0f06c286dda36f": {
+      "author": "Paul Falgout <paul.falgout@roundingwell.com>"
+    }
+  }
+}
