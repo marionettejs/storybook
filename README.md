@@ -6,11 +6,17 @@ Build, document, and test Marionette Views in Storybook. Change a View’s input
 
 ![Status Notice in Storybook: a Marionette View preview above Controls for its title, pending count, and acknowledgment button.](docs/images/status-notice-storybook.png)
 
-[Try the example](#try-the-example) · [Write a story](#write-a-story) · [Add to your app](#add-to-your-app) · [Compatibility](docs/compatibility.md) · [Testing](docs/testing.md) · [Contribute](#contribute)
+[Try the live demo](https://marionettejs.github.io/storybook/) · [Run locally](#try-the-example) · [Write a story](#write-a-story) · [Add to your app](#add-to-your-app) · [Compatibility](docs/compatibility.md) · [Testing](docs/testing.md) · [Contribute](#contribute)
 
 ## Try the example
 
-Install Node.js 24.15.0 or newer and npm:
+Open the [live demo](https://marionettejs.github.io/storybook/) to try a Marionette View without installing anything.
+
+- [Draft Editor](https://marionettejs.github.io/storybook/?path=/story/examples-draft-editor--blank): Save and restore a draft, then see the View and its setup in [Docs](https://marionettejs.github.io/storybook/?path=/docs/examples-draft-editor--docs).
+- [Notification Preferences](https://marionettejs.github.io/storybook/?path=/story/examples-notification-preferences--default): Change typed inputs with Controls.
+- [Button](https://marionettejs.github.io/storybook/?path=/story/components-button--default) and [Accordion](https://marionettejs.github.io/storybook/?path=/story/components-accordion--default): Try keyboard interaction in smaller Views.
+
+To run the full example locally, install Node.js 24.15.0 or newer and npm:
 
 ```sh
 git clone https://github.com/marionettejs/storybook.git
