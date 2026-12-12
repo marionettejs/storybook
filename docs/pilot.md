@@ -57,11 +57,25 @@ to the README:
 
 ## Publish the demo to GitHub Pages
 
-Once GitHub Pages is approved, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. In **Settings → Environments → github-pages**, restrict deployments to the `main` branch.
+Merging the PR does not deploy the site. Only the manual **Publish Storybook demo** workflow can publish the curated build. PR checks upload review artifacts. The full example with its intentional failures stays out of Pages.
 
-After the workflow is merged and normal CI is green on `main`, run **Actions → Publish Storybook demo → Run workflow** and select `main` (or run `gh workflow run publish-demo.yml --ref main`). This manual workflow rebuilds the curated demo and smoke-tests it under `/storybook/` before handing the static artifact to Pages. The pull-request workflow remains artifact-only.
+### One-time setup after approval
 
-Open the deployed URL from the workflow's `github-pages` environment and check the links above, including the story iframe and assets. Add the README links only after that public check passes. Repeat the hosted checks after subsequent deploys.
+1. In **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions** if needed. Use the repository's existing workflow.
+2. In **Settings → Environments**, create or open `github-pages`. Under **Deployment branches and tags**, choose **Selected branches and tags** and add only a **Branch** rule for `main`. Remove any other rules for this environment.
+3. Enable **Required reviewers** and select a maintainer who can approve the deployment. Save the protection rules. The workflow checks these settings before building and GitHub waits for approval before granting the deploy job Pages access.
+
+### Publish an approved revision
+
+1. After merge, open the successful **CI** push run for the current tip of `main`. Review that revision and copy its full commit SHA. Obtain approval to publish that revision.
+2. Choose **Actions → Publish Storybook demo → Run workflow**. Select `main` and enter the reviewed SHA, or run `gh workflow run publish-demo.yml --ref main -f reviewed_sha=FULL_COMMIT_SHA` from this repository, replacing the placeholder.
+3. Check the workflow revision and the result of the curated browser tests under `/storybook/`. The environment reviewer should confirm that the revision is still current and approved before selecting **Review deployments**. If `main` has moved, cancel and review the new revision before dispatching again.
+
+### Verify the hosted build before linking it
+
+Open the deployment URL from the workflow's `github-pages` environment in a fresh browser session. Check **Start here**, every permalink above, and **Show code** in Draft Editor Docs. Reload a direct story link. In the browser's Network panel confirm the story index, preview iframe, JS and CSS load successfully under the project prefix. Check that only the four curated examples appear, that Save and Restore work, and that the setup and source links reach the expected files on GitHub.
+
+If a check fails, record the failing URL and revision in [#3](https://github.com/marionettejs/storybook/issues/3) and fix the problem through a PR before dispatching again. Add public demo links only after the hosted checks pass. Repeat the checks after each deployment.
 
 ## Pilot in a separate consumer
 
