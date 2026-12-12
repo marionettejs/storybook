@@ -1,0 +1,20 @@
+CHANGELOG.md
+  h_0f06c286dda36f 3,5-18,22
+example/package.json
+  h_0f06c286dda36f 14
+package-lock.json
+  h_0f06c286dda36f 25,3187
+package/package.json
+  h_0f06c286dda36f 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "340246788a3396a8df7e55f279a0fed88e53257c",
+  "prompts": {},
+  "humans": {
+    "h_0f06c286dda36f": {
+      "author": "Paul Falgout <paul.falgout@roundingwell.com>"
+    }
+  }
+}
