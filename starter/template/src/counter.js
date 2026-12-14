@@ -23,5 +23,6 @@ export const CounterView = View.extend({
   increment() {
     this.count += 1;
     this.render();
+    this.trigger('increment', this.count);
   },
 });

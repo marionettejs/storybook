@@ -24,6 +24,7 @@
     "@vitest/browser-playwright": "5.1.0",
     "playwright": "1.65.1",
     "storybook": "11.0.2",
+    "storybook-marionette-vite": "11.0.0-beta.1",
     "vite": "8.3.7",
     "vitest": "5.1.0"
   }

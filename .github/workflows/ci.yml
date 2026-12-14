@@ -42,6 +42,22 @@ jobs:
           npm --prefix .. run test:packed -- --tarball "../$archive" --integrity "$integrity"
       - if: matrix.profile == 'current'
         run: npm run test:packed
+      - if: matrix.profile == 'baseline'
+        name: Check the TypeScript starter against the published framework
+        run: |
+          git archive --format=tar.gz --prefix=storybook/ -o "$RUNNER_TEMP/starter.tgz" HEAD
+          cd "$RUNNER_TEMP"
+          npx --yes ./starter.tgz my-storybook --ts
+          test -s my-storybook/.gitignore
+          sha256sum my-storybook/package.json > before.sha256
+          if npx --yes ./starter.tgz my-storybook > retry.log 2>&1; then exit 1; fi
+          grep -F 'Destination already exists:' retry.log
+          sha256sum --check before.sha256
+          cd my-storybook
+          npm run typecheck
+          npm run build-storybook
+          npm test
+          npm run test:build
   starter:
     name: Verify generated starter on Windows
     runs-on: windows-latest
