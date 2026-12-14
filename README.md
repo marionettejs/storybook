@@ -6,7 +6,22 @@ Build, document, and test Marionette Views in Storybook. Change a View’s input
 
 ![Status Notice in Storybook: a Marionette View preview above Controls for its title, pending count, and acknowledgment button.](docs/images/status-notice-storybook.png)
 
-[Try the live demo](https://marionettejs.github.io/storybook/) · [Run locally](#try-the-example) · [Write a story](#write-a-story) · [Add to your app](#add-to-your-app) · [Compatibility](docs/compatibility.md) · [Testing](docs/testing.md) · [Contribute](#contribute)
+[Try the live demo](https://marionettejs.github.io/storybook/) · [New project](#start-a-new-project) · [Agent quickstart](docs/agent-quickstart.md) · [Run locally](#try-the-example) · [Write a story](#write-a-story) · [Add to your app](#add-to-your-app) · [Compatibility](docs/compatibility.md) · [Testing](docs/testing.md) · [Contribute](#contribute)
+
+## Start a new project
+
+With Node 24.15.0 or newer and npm, run this command from the parent folder.
+It uses a pinned GitHub archive and requires that revision to be public.
+Choose a directory that does not exist.
+
+```sh
+npx https://codeload.github.com/marionettejs/storybook/tar.gz/982d904515a3e2defc1c9ea9234c45889f2f3d18 my-storybook
+```
+
+Append `--ts` for TypeScript. The starter installs the published framework `11.0.0-beta.1` with
+[matching dependencies](docs/getting-started.md#start-a-new-project).
+Run `cd my-storybook` and `npm run storybook`. Try **Examples → Counter**
+or follow the [agent quickstart](docs/agent-quickstart.md) to add your own View.
 
 ## Try the example
 
@@ -60,13 +75,14 @@ export default {
 };
 
 export const Default = { args: { title: 'Ready for review' } };
+export const Saved = { args: { title: 'Saved' } };
 ```
 
 Storybook uses its HTML renderer and Vite; Marionette Regions mount and destroy the Views. The [full Status Notice example](example/status-notice.stories.js) shows CSF 4, Docs, and browser tests. The [Draft Editor](example/draft-editor.stories.js) shows state preservation and Actions.
 
 ## Add to your app
 
-The npm beta is available as `storybook-marionette-vite@next`. It isn't in Storybook's automatic framework picker. The [getting-started guide](docs/getting-started.md) shows how to install and configure it in an existing Vite app, or create a standalone starter from a clone. See the [compatibility table](docs/compatibility.md) for tested versions and limits.
+The npm beta is available as `storybook-marionette-vite@next`. It isn't in Storybook's automatic framework picker. The [getting-started guide](docs/getting-started.md) shows how to install and configure it in an existing Vite app, or start a standalone project from the GitHub archive. See the [compatibility table](docs/compatibility.md) for tested versions and limits.
 
 ## Contribute
 

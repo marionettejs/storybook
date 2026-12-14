@@ -4,14 +4,47 @@ Use Node 24.15.0 or later (see the [tested versions](compatibility.md)). The bet
 is available on npm under the `next` tag. Storybook's automatic framework
 picker does not install it; configure it manually as shown below.
 
+## Start a new project
+
+With Node 24.15.0 or newer and npm, run the [starter command](../README.md#start-a-new-project)
+in the parent folder. Append `--ts` after `my-storybook` for TypeScript. The
+starter refuses existing directories, files and symlinks, even an empty folder.
+To keep an existing app, use the [manual setup](#add-storybook-to-an-existing-app).
+
+The GitHub archive pins the starter. The new project installs
+`storybook-marionette-vite@11.0.0-beta.1` from npm with the [baseline versions](compatibility.md).
+Keep the generated lockfile and use `npm ci` for repeat installs.
+
+```sh
+cd my-storybook
+npm run storybook
+```
+
+Open **Examples → Counter → Default**. The play function clicks once.
+Click again, change **label** in Controls, and confirm the count stays at 2.
+Open **Votes** to see a fresh View. See the [agent quickstart](agent-quickstart.md)
+to adapt this pattern to your own View and check Actions, teardown and Docs.
+
+```sh
+npm exec -- playwright install chromium
+npm test
+npm run build-storybook
+npm run test:build
+```
+
+TypeScript projects also provide `npm run typecheck`. On Linux hosts missing
+browser libraries, use `npm exec -- playwright install --with-deps chromium`.
+
 ## Add Storybook to an existing app
 
-In your Vite app, install the beta and use these tested versions. Keep all
+Review your app’s package versions and existing configuration first. Merge
+the examples below into that configuration and keep your existing providers.
+For the starter’s tested baseline, install these versions. Keep all
 Storybook packages on the same patch. The examples below use `@mnjs/html` for
 rendering; the framework itself doesn't require a particular template renderer.
 
 ```sh
-npm install --save-dev --save-exact storybook-marionette-vite@next \
+npm install --save-dev --save-exact storybook-marionette-vite@11.0.0-beta.1 \
   storybook@11.0.2 @storybook/html@11.0.2 @storybook/html-vite@11.0.2 \
   @storybook/addon-docs@11.0.2 vite@8.3.7
 npm install --save-exact marionette@5.2.0 @mnjs/html@1.0.0
@@ -113,33 +146,14 @@ Use the [starter's Vitest configuration](../starter/template/vitest.config.js) a
 
 A story mounts one View per canvas. The adapter uses a Region to destroy the View and release its listeners when the story leaves. Provide `update(view, args)` for live Controls; without it, args configure only the initial mount. See the [compatibility checklist](compatibility.md) for the verified versions and limits.
 
-## Start a new project
-
-From the root of a clone of this repository:
-
-```sh
-npm run create:starter -- ../my-storybook
-cd ../my-storybook
-npm run storybook
-```
-
-The destination must not exist. The command creates a standalone project, packs the framework into its `vendor/` directory, and installs that tarball alongside the tested dependencies. For repeat installs, preserve the tarball and generated lockfile together and use `npm ci`. Nothing is linked back to the checkout.
-
-Open the URL printed in the terminal. Try **Examples → Counter → Default**. The story runs a click assertion when it opens. After that, change the label in Controls: the label changes, but the View’s current count stays. See `src/counter.stories.js` for the adapter and its `update` callback.
-
-```sh
-npm run build-storybook
-npm exec -- playwright install chromium
-npm test
-npm run test:build
-```
-
-On Linux, use `npm exec -- playwright install --with-deps chromium` if the browser needs system libraries.
-
 ## Test a local framework checkout
 
-Use a tarball instead of the registry beta only when you want to try unpublished
-framework changes. From the root of a clone of this repository:
+From a checkout, `npm run create:starter -- ../my-storybook` uses a local
+framework archive in the new project's `vendor/` directory. Append `--ts`
+for TypeScript. Keep that archive with the lockfile for repeat installs.
+
+To try unpublished framework changes in an existing app, run this from
+the root of the checkout.
 
 ```sh
 mkdir -p /path/to/your-app/vendor
@@ -147,5 +161,5 @@ npm pack --workspace package --ignore-scripts --pack-destination /path/to/your-a
 ```
 
 In your app, substitute `./vendor/<filename-printed-by-npm>.tgz` for
-`storybook-marionette-vite@next` in the install command above. Keep the
+`storybook-marionette-vite@11.0.0-beta.1` in the install command above. Keep the
 same peer versions and configuration.
