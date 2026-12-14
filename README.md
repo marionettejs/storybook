@@ -15,7 +15,7 @@ It uses a pinned GitHub archive and requires that revision to be public.
 Choose a directory that does not exist.
 
 ```sh
-npx https://codeload.github.com/marionettejs/storybook/tar.gz/982d904515a3e2defc1c9ea9234c45889f2f3d18 my-storybook
+npx https://codeload.github.com/marionettejs/storybook/tar.gz/578f98210c9cdca9636ed26983b8c535f68fa98c my-storybook
 ```
 
 Append `--ts` for TypeScript. The starter installs the published framework `11.0.0-beta.1` with
