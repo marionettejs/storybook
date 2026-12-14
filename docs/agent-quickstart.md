@@ -26,7 +26,8 @@ render: marionetteStory({
 
 Each CSF 3 export declares only `args`, including its own `onIncrement: fn()`
 from `storybook/test`. The [TypeScript story](../starter/typescript/src/counter.stories.ts)
-uses the same pattern with CSF 4 `preview.meta` and `meta.story({ args })`.
+uses CSF 4 `preview.type<{ args: Args }>().meta(...)` to type the shared args
+and `meta.story({ args })` for each variant.
 A variant with a different lifecycle can supply its own
 `render: marionetteStory({ create, update })` on that story. Omit `update`
 only for inputs that apply at mount. Return a fresh View from `create`.

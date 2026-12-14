@@ -28,7 +28,8 @@ test('Counter works in Docs and retains its count across Controls', { timeout: 3
       await previewFrame.getByRole('switch', { name: /show code/i }).first().click();
       const source = previewFrame.locator('pre:visible').filter({ hasText: 'CounterView' }).first();
       const view = existsSync('src/counter.ts') ? 'src/counter.ts' : 'src/counter.js';
-      assert.equal((await source.innerText()).trim(), readFileSync(view, 'utf8').replaceAll('\r\n', '\n').trim());
+      const normalize = code => code.replaceAll('\r\n', '\n').trim();
+      assert.equal(normalize(await source.innerText()), normalize(readFileSync(view, 'utf8')));
 
       await page.goto(`${url}/?path=/story/examples-counter--default&args=label:Score`);
       await previewFrame.getByRole('button', { name: 'Score: 1' }).click();
