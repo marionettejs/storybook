@@ -68,9 +68,13 @@ In `.storybook/main.js`, keep `@storybook/addon-docs`, add
 Restart Storybook locally and connect the agent's MCP client to
 `http://127.0.0.1:6006/mcp` on the dev server. Use the port Storybook printed.
 
-- Call `docs-list` and look for `examples-my-counter`.
-- Call `docs-show` with `{"id":"examples-my-counter"}` to list its variants.
-- Call `docs-show-story` with `{"storyId":"examples-my-counter--votes"}` for the story.
+- Call `docs-list`, find your component by its chosen title, and copy the
+  returned component ID. For `Examples/My Counter`, it is `examples-my-counter`.
+- Pass that ID to `docs-show` (for example, `{"id":"examples-my-counter"}`) to
+  list the variants and their story IDs.
+- Pass your variant's story ID to `docs-show-story` (for example,
+  `{"storyId":"examples-my-counter--votes"}`). Use the returned IDs if you
+  chose a different title or renamed a variant.
 
 The static manifest can't expand Vite's `?raw` import. If the tool reports no
 snippet, read the View file or open **Show code**. The static demo has no MCP endpoint.

@@ -106,8 +106,18 @@ For a starter update, change the framework pin in `starter/template/package.json
 version references in the README and [getting-started guide](getting-started.md)
 after the new npm package is available. Commit those and any starter fixes
 before updating the README's archive SHA. Pin that public commit in a
-follow-up and verify the exact remote command on npm 12. Advance the archive
-SHA for starter fixes even when the framework version is unchanged.
+follow-up. Use a merge commit or another durable ref so the pinned source
+commit stays reachable after the PR branch is deleted. Advance the archive SHA
+for starter fixes even when the framework version is unchanged.
+
+Before advertising the new SHA, run the exact README command on npm 12 in two
+clean directories: one for JavaScript and one with `--ts` for TypeScript.
+Follow the [starter checks](getting-started.md#start-a-new-project) in both
+projects: build Storybook, run the browser interaction tests and built smoke
+test, and run the TypeScript project's typecheck. Use the
+[quickstart's teardown check](agent-quickstart.md#verify-the-story) in each
+project to confirm that switching stories destroys the outgoing View once and
+editing Controls keeps it alive.
 
 Tag the release commit and link the tested versions and verification. Publishing
 to npm does not submit the project to Storybook's community framework list.
