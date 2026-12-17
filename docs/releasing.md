@@ -102,6 +102,13 @@ npm run test:packed -- --tarball "$registry_dir/$archive_name" --integrity "$exp
 Run the documented install and first-story instructions in a clean consumer
 using the exact registry version. Only after these checks pass should the
 release notes, README npm commands and badges advertise it as available.
+For a starter update, change the framework pin in `starter/template/package.json` and the
+version references in the README and [getting-started guide](getting-started.md)
+after the new npm package is available. Commit those and any starter fixes
+before updating the README's archive SHA. Pin that public commit in a
+follow-up and verify the exact remote command on npm 12. Advance the archive
+SHA for starter fixes even when the framework version is unchanged.
+
 Tag the release commit and link the tested versions and verification. Publishing
 to npm does not submit the project to Storybook's community framework list.
 

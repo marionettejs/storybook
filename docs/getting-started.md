@@ -7,7 +7,7 @@ picker does not install it; configure it manually as shown below.
 ## Start a new project
 
 With Node 24.15.0 or newer and npm, run the [starter command](../README.md#start-a-new-project)
-in the parent folder. Append `--ts` after `my-storybook` for TypeScript. The
+in the parent folder. Keep `--allow-remote=root` on npm 12; omit it on older npm. Append `--ts` after `my-storybook` for TypeScript. The
 starter refuses existing directories, files and symlinks, even an empty folder.
 To keep an existing app, use the [manual setup](#add-storybook-to-an-existing-app).
 

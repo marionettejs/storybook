@@ -17,6 +17,7 @@ test('Counter works in Docs and retains its count across Controls', { timeout: 3
     const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
     try {
       const page = await browser.newPage();
+      page.setDefaultTimeout(10_000);
       const response = await page.goto(`${url}/?path=/docs/examples-counter--docs`);
       assert.equal(response.status(), 200);
       const previewFrame = page.frameLocator('#storybook-preview-iframe');

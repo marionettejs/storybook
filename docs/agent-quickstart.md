@@ -10,7 +10,9 @@ The starter registers `HtmlDomApi` in [setup.js](../starter/template/.storybook/
 
 Open [CounterView](../starter/template/src/counter.js) and its
 [JavaScript story](../starter/template/src/counter.stories.js). Copy that pair
-for your View. Keep the template, delegated click and count in the View.
+for your View. Give the copied story a unique `title` (for example,
+`Examples/My Counter`) and update both the View import and its `?raw` source
+import. Keep the template, delegated click and count in the View.
 Put this adapter on the component metadata, alongside the shared `play` test.
 
 ```js
@@ -38,7 +40,7 @@ The adapter gives each canvas its own Region and destroys the View on exit.
 Run `npm run storybook` in the starter. With an existing app, run
 `npm exec -- storybook dev --host 127.0.0.1 --port 6006`.
 
-1. Open **Examples → Counter → Default**. After the play test clicks, click
+1. Open **Examples → My Counter → Default** (or your chosen title). After the play test clicks, click
    again. **Actions** should show `onIncrement` with 2. Edit **label** in
    Controls. The count must stay at 2.
 2. Temporarily add `view.on('destroy', () => console.count('retired counter'))`
@@ -66,9 +68,9 @@ In `.storybook/main.js`, keep `@storybook/addon-docs`, add
 Restart Storybook locally and connect the agent's MCP client to
 `http://127.0.0.1:6006/mcp` on the dev server. Use the port Storybook printed.
 
-- Call `docs-list` and look for `examples-counter`.
-- Call `docs-show` with `{"id":"examples-counter"}` to list its variants.
-- Call `docs-show-story` with `{"storyId":"examples-counter--votes"}` for the story.
+- Call `docs-list` and look for `examples-my-counter`.
+- Call `docs-show` with `{"id":"examples-my-counter"}` to list its variants.
+- Call `docs-show-story` with `{"storyId":"examples-my-counter--votes"}` for the story.
 
 The static manifest can't expand Vite's `?raw` import. If the tool reports no
 snippet, read the View file or open **Show code**. The static demo has no MCP endpoint.

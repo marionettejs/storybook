@@ -58,6 +58,21 @@ jobs:
           npm run build-storybook
           npm test
           npm run test:build
+      - if: matrix.profile == 'baseline'
+        name: Verify the documented remote starter on npm 12
+        run: |
+          read -r starter remote_flag starter_url destination extra <<< "$(grep '^npx .*https://codeload\.github\.com/marionettejs/storybook/' README.md)"
+          [[ "$starter" == npx && "$remote_flag" == --allow-remote=root && "$destination" == my-storybook && -z "$extra" ]]
+          [[ "$starter_url" =~ ^https://codeload\.github\.com/marionettejs/storybook/tar\.gz/[0-9a-f]{40}$ ]]
+          mkdir "$RUNNER_TEMP/storybook-remote-starter"
+          cd "$RUNNER_TEMP/storybook-remote-starter"
+          npm install --global npm@12.2.3 --prefix "$RUNNER_TEMP/npm12" --no-audit --no-fund
+          export PATH="$RUNNER_TEMP/npm12/bin:$PATH"
+          test "$(npm --version)" = '12.2.3'
+          "$starter" --yes "$remote_flag" "$starter_url" "$destination"
+          test -s my-storybook/.gitignore
+          cd my-storybook
+          npm run build-storybook
   starter:
     name: Verify generated starter on Windows
     runs-on: windows-latest
