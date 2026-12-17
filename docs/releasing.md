@@ -106,9 +106,10 @@ For a starter update, change the framework pin in `starter/template/package.json
 version references in the README and [getting-started guide](getting-started.md)
 after the new npm package is available. Commit those and any starter fixes
 before updating the README's archive SHA. Pin that public commit in a
-follow-up. Use a merge commit or another durable ref so the pinned source
-commit stays reachable after the PR branch is deleted. Advance the archive SHA
-for starter fixes even when the framework version is unchanged.
+follow-up. Merge the PR with **Create a merge commit**, not squash or rebase,
+so the pinned source commit is an ancestor of `main` and stays reachable after
+the PR branch is deleted. Advance the archive SHA for starter fixes even when
+the framework version is unchanged.
 
 Before advertising the new SHA, run the exact README command on npm 12 in two
 clean directories: one for JavaScript and one with `--ts` for TypeScript.
