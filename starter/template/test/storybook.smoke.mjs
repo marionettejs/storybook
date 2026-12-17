@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 
-test('the generated site renders Counter Docs and runs play with a URL arg', { timeout: 30_000 }, async () => {
+test('Counter works in Docs and retains its count across Controls', { timeout: 30_000 }, async () => {
   const server = await preview({
     configFile: false,
     build: { outDir: 'storybook-static' },
@@ -16,14 +17,29 @@ test('the generated site renders Counter Docs and runs play with a URL arg', { t
     const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
     try {
       const page = await browser.newPage();
+      page.setDefaultTimeout(10_000);
       const response = await page.goto(`${url}/?path=/docs/examples-counter--docs`);
       assert.equal(response.status(), 200);
-      const docs = page.frameLocator('#storybook-preview-iframe');
-      await docs.getByRole('heading', { name: 'Counter', exact: true }).waitFor({ timeout: 10_000 });
-      await docs.frameLocator('iframe[src*="viewMode=story"]').getByRole('button', { name: 'Clicks: 1' }).waitFor({ timeout: 10_000 });
+      const previewFrame = page.frameLocator('#storybook-preview-iframe');
+      const first = previewFrame.frameLocator('iframe[title="Default"]').first();
+      const second = previewFrame.frameLocator('iframe[title="Default"]').last();
+      await first.getByRole('button', { name: 'Clicks: 1' }).click();
+      await first.getByRole('button', { name: 'Clicks: 2' }).waitFor();
+      await second.getByRole('button', { name: 'Clicks: 1' }).waitFor();
+      await previewFrame.getByRole('switch', { name: /show code/i }).first().click();
+      const source = previewFrame.locator('pre:visible').filter({ hasText: 'CounterView' }).first();
+      const view = existsSync('src/counter.ts') ? 'src/counter.ts' : 'src/counter.js';
+      const normalize = code => code.replaceAll('\r\n', '\n').trim();
+      assert.equal(normalize(await source.innerText()), normalize(readFileSync(view, 'utf8')));
 
-      await page.goto(`${url}/iframe.html?id=examples-counter--default&viewMode=story&args=label:Votes`);
-      await page.getByRole('button', { name: 'Votes: 1' }).waitFor({ timeout: 10_000 });
+      await page.goto(`${url}/?path=/story/examples-counter--default&args=label:Score`);
+      await previewFrame.getByRole('button', { name: 'Score: 1' }).click();
+      await page.locator('#control-label').fill('Stars');
+      await previewFrame.getByRole('button', { name: 'Stars: 2' }).waitFor();
+      await page.getByRole('tab', { name: /^Actions/ }).click();
+      await page.getByRole('treeitem', { name: /onIncrement:.*2/ }).waitFor();
+      await page.getByText('Votes', { exact: true }).click();
+      await previewFrame.getByRole('button', { name: 'Votes: 1' }).waitFor();
     } finally {
       await browser.close();
     }
