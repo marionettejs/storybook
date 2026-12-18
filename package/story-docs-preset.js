@@ -5,6 +5,7 @@ import { getComponentIdFromEntry, getStoryImportPathFromEntry, STORY_FILE_TEST_R
 import { storyNameFromExport } from 'storybook/internal/csf';
 import { authoredSource, createStoryArgsResolver, extractStoryJSDocInfo, loadCsf } from 'storybook/internal/csf-tools';
 import { isDocgenProviderEnabled } from './docgen-preset.js';
+import { extendProvider } from './extend-provider.js';
 
 function readStoryDocs({ entry }) {
   const path = getStoryImportPathFromEntry(entry);
@@ -34,23 +35,10 @@ export async function experimental_storyDocsProvider(next, options) {
   if (!(await isDocgenProviderEnabled(undefined, options))) {return next;}
   return {
     ...next,
-    async extract(input) {
-      const downstream = await next.extract(input);
-      let ours;
-      try {
-        ours = readStoryDocs(input);
-      } catch {
-        return downstream;
-      }
-      if (!downstream || !ours) {return downstream ?? ours;}
-      return {
-        ...ours,
-        ...downstream,
-        stories: {
-          ...ours.stories,
-          ...downstream.stories,
-        },
-      };
-    },
+    extract: extendProvider(inputs => next.extract(inputs), readStoryDocs, (ours, downstream) => ({
+      ...ours,
+      ...downstream,
+      stories: { ...ours.stories, ...downstream.stories },
+    })),
   };
 }
