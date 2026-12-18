@@ -4,6 +4,7 @@ import { dirname, resolve } from 'node:path';
 import ts from 'typescript';
 import { getComponentIdFromEntry, getStoryImportPathFromEntry } from 'storybook/internal/common';
 import { loadCsf } from 'storybook/internal/csf-tools';
+import { extendProvider } from './extend-provider.js';
 
 function compilerOptions(path) {
   const defaults = {
@@ -134,22 +135,11 @@ export function extractDocgen(input, cwd = process.cwd()) {
 }
 
 export function createDocgenProvider() {
-  return next => async input => {
-    const downstream = await next(input);
-    let ours;
-    try {
-      ours = extractDocgen(input);
-    } catch {
-      // Do not make Storybook fail when a story uses forms this narrow provider cannot resolve.
-      return downstream;
-    }
-    if (!ours || !downstream) {return downstream ?? ours;}
-    return {
-      ...ours,
-      ...downstream,
-      ...(ours.argTypes || downstream.argTypes
-        ? { argTypes: { ...ours.argTypes, ...downstream.argTypes } }
-        : {}),
-    };
-  };
+  return next => extendProvider(next, extractDocgen, (ours, downstream) => ({
+    ...ours,
+    ...downstream,
+    ...(ours.argTypes || downstream.argTypes
+      ? { argTypes: { ...ours.argTypes, ...downstream.argTypes } }
+      : {}),
+  }));
 }

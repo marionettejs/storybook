@@ -6,7 +6,8 @@ import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 import ts from 'typescript';
-import { extractDocgen, inferArgTypes } from '../package/docgen-worker.js';
+import { createDocgenProvider, extractDocgen, inferArgTypes } from '../package/docgen-worker.js';
+import { experimental_storyDocsProvider } from '../package/story-docs-preset.js';
 
 test('only object-shaped arguments can contribute Controls', t => {
   const dir = mkdtempSync(join(tmpdir(), 'marionette-args-'));
@@ -94,13 +95,14 @@ test('docgen describes explicit constructors on class declarations and expressio
   assert.equal(extract('BaseOnly'), undefined);
 });
 
+function options(docgen) {
+  return { presets: { apply: async key => key === 'framework'
+    ? { options: { docgen } }
+    : { docgenServer: true, componentsManifest: true } } };
+}
+
 test('docgen is opt-in and checks the optional peer before loading the compiler', async t => {
   const preset = new URL('../package/docgen-preset.js', import.meta.url);
-  function options(docgen) {
-    return { presets: { apply: async key => key === 'framework'
-      ? { options: { docgen } }
-      : { docgenServer: true, componentsManifest: true } } };
-  }
   for (const [version, enabled] of [[null, false], ['5.9.3', false], ['6.0.2', false], ['6.0.3-rc.1', false], ['6.0.3', true], ['6.1.0', true], ['7.0.0', false]]) {
     const dir = mkdtempSync(join(tmpdir(), 'marionette-docgen-peer-'));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -125,3 +127,88 @@ test('docgen is opt-in and checks the optional peer before loading the compiler'
     }
   }
 });
+
+const choice = {
+  entry: { type: 'story', id: 'examples-typed-choice--default', importPath: './example/docgen/choice.stories.ts' },
+  detail: 'enhanced',
+};
+const missing = { entry: { type: 'story', id: 'missing--default', importPath: './missing.stories.ts' } };
+
+test('story docs leave the downstream provider untouched unless enabled', async () => {
+  const next = { extract: async () => undefined };
+  assert.equal(await experimental_storyDocsProvider(next, options()), next);
+  assert.equal(await experimental_storyDocsProvider(next, options(false)), next);
+});
+
+for (const [name, provider] of [
+  ['docgen', next => createDocgenProvider()(next)],
+  ['story docs', async next => {
+    const downstream = {
+      printHole: 'hole',
+      extract(input) {
+        assert.equal(this, downstream);
+        return next(input);
+      },
+    };
+    const result = await experimental_storyDocsProvider(downstream, options(true));
+    assert.equal(result.printHole, 'hole');
+    return result.extract;
+  }],
+]) {
+  test(`${name} provider preserves single payloads and settles mixed lists in input order`, async () => {
+    const error = new Error('downstream failure');
+    const extra = name === 'docgen' ? { argTypes: { extra: {} } } : { stories: { extra: {} } };
+    const fallback = { name: 'Downstream', ...extra };
+    const single = await provider(async input => {
+      assert.equal(input, choice);
+      return fallback;
+    });
+    const merged = await single(choice);
+    assert.equal(merged.name, 'Downstream');
+    if (name === 'docgen') {
+      assert.equal(merged.argTypes.heading.description, 'Heading on the choice panel.');
+      assert.deepEqual(merged.argTypes.extra, {});
+    } else {
+      assert.match(merged.stories['examples-typed-choice--default'].snippet, /region\.show\(choice\)/);
+      assert.deepEqual(merged.stories.extra, {});
+    }
+
+    const inputs = [choice, choice, missing, missing];
+    const list = await provider(async received => {
+      assert.deepEqual(received, inputs);
+      return [
+        { status: 'fulfilled', value: fallback },
+        { status: 'rejected', reason: error },
+        { status: 'fulfilled', value: fallback },
+        { status: 'fulfilled', value: undefined },
+      ];
+    });
+    assert.deepEqual(await list(inputs), [
+      { status: 'fulfilled', value: merged },
+      { status: 'rejected', reason: error },
+      { status: 'fulfilled', value: fallback },
+      { status: 'fulfilled', value: undefined },
+    ]);
+  });
+
+  test(`${name} provider treats a failed call or wrong result count as a failure for every input`, async () => {
+    const error = new Error('downstream failure');
+    let called = false;
+    const failed = await provider(() => {
+      called = true;
+      throw error;
+    });
+    assert.deepEqual(await failed([]), []);
+    assert.equal(called, false);
+    await assert.rejects(failed(choice), error);
+    const inputs = [choice, missing];
+    assert.deepEqual(await failed(inputs), inputs.map(() => ({ status: 'rejected', reason: error })));
+    const short = await provider(async () => [{ status: 'fulfilled', value: undefined }]);
+    const results = await short(inputs);
+    assert.equal(results.length, inputs.length);
+    for (const result of results) {
+      assert.equal(result.status, 'rejected');
+      assert.match(result.reason.message, /one result per input/);
+    }
+  });
+}
