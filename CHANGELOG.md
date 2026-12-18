@@ -1,6 +1,18 @@
 # Changelog
 
-## 11.0.0-beta.1 (unreleased)
+## 11.0.0-beta.2 (unreleased)
+
+Fixed missing TypeScript argument descriptions, inferred Controls, and story
+snippets when Storybook sends batched requests to the documentation providers.
+Single requests still work as before, and a failed item in a batch no longer
+prevents the other items from getting their documentation.
+
+This beta is planned for npm's `next` tag. Once published, upgrade with
+`npm install --save-dev --save-exact storybook-marionette-vite@11.0.0-beta.2`.
+No story or configuration changes are required. The [supported combinations](docs/compatibility.md)
+are unchanged. TypeScript docgen remains opt-in and experimental.
+
+## 11.0.0-beta.1 (2026-12-12)
 
 The adapter now destroys the old View when Storybook aborts a render,
 including when switching from Canvas to Docs while the host stays connected.
