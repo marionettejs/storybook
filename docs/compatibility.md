@@ -18,8 +18,18 @@ Node 24.15.0 is the minimum for this framework. Packed CI exercises Node 24 at t
 
 | Packed CI profile | Node | Storybook and addons | Vite | Marionette |
 | --- | --- | --- | --- | --- |
-| Baseline (example pins) | 24.15.0 | 11.0.2 | 8.3.7 | 5.2.0 |
-| Current | Latest 26.x | 11.0.3 | 8.4.2 | 5.2.0 |
+| Baseline (example pins) | 24.15.0 | 11.0.2 | 8.3.7 | 5.2.1 |
+| Current | Latest 26.x | 11.0.8 | 8.4.6 | 5.2.1 |
+
+Both profiles check `@mnjs/data`, `@mnjs/radio` and `@mnjs/utils` at 5.2.1 and
+`@mnjs/html` at 1.0.1. The [starter](getting-started.md#start-a-new-project)
+uses the baseline without `@mnjs/data`. Marionette brings in Radio and Utils.
+
+The [published npm tarball](https://www.npmjs.com/package/storybook-marionette-vite/v/11.0.0-beta.2)
+passed both profiles on Linux with Node 24.15.0 and 26.15.1 respectively.
+To repeat that check, use the [release verification commands](releasing.md#pack-once-and-test-that-archive)
+with the archive from `npm pack storybook-marionette-vite@11.0.0-beta.2` and
+the integrity from `npm view storybook-marionette-vite@11.0.0-beta.2 dist.integrity`.
 
 Both jobs start with a fresh, external consumer of the framework tarball. The current job installs baseline dependencies first, then upgrades Storybook and Vite in place without replacing the tarball or deleting the lockfile. Both jobs check dependency resolutions, imports and declarations, then run a static build, Chromium interaction and MCP tests, and Storybook's Vitest tests. The matrix verifies these combinations, not every mix of the listed versions. The npm peer ranges admit compatible patches on the 11.0 Storybook line (starting at 11.0.2), the Vite 8.3 and 8.4 lines (starting at 8.3.7 and 8.4.1), and Marionette 5.2. Only the rows above are verified in CI. New Storybook minor releases and prereleases are not automatically supported.
 

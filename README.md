@@ -15,7 +15,7 @@ It uses a pinned GitHub archive and requires that revision to be public.
 Choose a directory that does not exist.
 
 ```sh
-npx --allow-remote=root https://codeload.github.com/marionettejs/storybook/tar.gz/93306f3e731f3df6bc4926d5666c70041ee81c26 my-storybook
+npx --allow-remote=root https://codeload.github.com/marionettejs/storybook/tar.gz/cf9f432b79119ba246ea9aa60090dccf2513954a my-storybook
 ```
 
 On npm 12, `--allow-remote=root` permits the named archive, not remote tarball dependencies. On npm 11 or earlier, omit the flag to avoid an unknown-config warning. Append `--ts` for TypeScript. The starter installs the published framework `11.0.0-beta.2` with

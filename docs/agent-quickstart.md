@@ -68,8 +68,9 @@ In `.storybook/main.js`, keep `@storybook/addon-docs`, add
 Restart Storybook locally and connect the agent's MCP client to
 `http://127.0.0.1:6006/mcp` on the dev server. Use the port Storybook printed.
 
-- Call `docs-list`, find your component by its chosen title, and copy the
-  returned component ID. For `Examples/My Counter`, it is `examples-my-counter`.
+- Call `docs-list` and match the ID in parentheses to your story title.
+  The JavaScript starter and its copy can both appear as `CounterView`.
+  For `Examples/My Counter`, use `examples-my-counter`.
 - Pass that ID to `docs-show` (for example, `{"id":"examples-my-counter"}`) to
   list the variants and their story IDs.
 - Pass your variant's story ID to `docs-show-story` (for example,

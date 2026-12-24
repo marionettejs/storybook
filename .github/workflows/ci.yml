@@ -36,8 +36,8 @@ jobs:
         name: Test a relative archive path from a subdirectory
         run: |
           npm pack --workspace package --ignore-scripts --json > "$RUNNER_TEMP/storybook-pack.json"
-          archive="$(node -p 'require(process.argv[1])[0].filename' "$RUNNER_TEMP/storybook-pack.json")"
-          integrity="$(node -p 'require(process.argv[1])[0].integrity' "$RUNNER_TEMP/storybook-pack.json")"
+          archive="$(node -p 'Object.values(require(process.argv[1]))[0].filename' "$RUNNER_TEMP/storybook-pack.json")"
+          integrity="$(node -p 'Object.values(require(process.argv[1]))[0].integrity' "$RUNNER_TEMP/storybook-pack.json")"
           cd example
           npm --prefix .. run test:packed -- --tarball "../$archive" --integrity "$integrity"
       - if: matrix.profile == 'current'
@@ -70,9 +70,12 @@ jobs:
           export PATH="$RUNNER_TEMP/npm12/bin:$PATH"
           test "$(npm --version)" = '12.2.3'
           "$starter" --yes "$remote_flag" "$starter_url" "$destination"
+          diff -u "$GITHUB_WORKSPACE/starter/template/package.json" my-storybook/package.json
           test -s my-storybook/.gitignore
           cd my-storybook
           npm run build-storybook
+          npm test
+          npm run test:build
   starter:
     name: Verify generated starter on Windows
     runs-on: windows-latest
