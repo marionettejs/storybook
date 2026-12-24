@@ -12,8 +12,8 @@
     "test:build": "node --test test/storybook.smoke.mjs"
   },
   "dependencies": {
-    "@mnjs/html": "1.0.0",
-    "marionette": "5.2.0"
+    "@mnjs/html": "1.0.1",
+    "marionette": "5.2.1"
   },
   "devDependencies": {
     "@storybook/addon-docs": "11.0.2",
@@ -24,7 +24,7 @@
     "@vitest/browser-playwright": "5.1.0",
     "playwright": "1.65.1",
     "storybook": "11.0.2",
-    "storybook-marionette-vite": "11.0.0-beta.1",
+    "storybook-marionette-vite": "11.0.0-beta.2",
     "vite": "8.3.7",
     "vitest": "5.1.0"
   }

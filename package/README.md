@@ -10,7 +10,7 @@ Install the npm beta from the `next` tag with this tested baseline:
 
 ```sh
 npm install --save-dev --save-exact storybook-marionette-vite@next storybook@11.0.2 @storybook/html@11.0.2 @storybook/html-vite@11.0.2 @storybook/addon-docs@11.0.2 vite@8.3.7
-npm install --save-exact marionette@5.2.0
+npm install --save-exact marionette@5.2.1
 ```
 
 For an unpublished checkout, run `npm pack --workspace package --ignore-scripts` in the framework repo and substitute the path to the resulting tarball for `storybook-marionette-vite@next`.
