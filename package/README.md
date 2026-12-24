@@ -30,6 +30,9 @@ npm install --save-dev --save-exact storybook-marionette-vite@11.1.0-beta.0 \
   @storybook/addon-docs@11.0.2 vite@8.3.7
 ```
 
+If you use `npx storybook upgrade`, install `storybook-marionette-vite@11.1.0-beta.0`
+first or the framework may stay on `11.0.0-beta.2`.
+
 To upgrade an existing app, keep `storybook`, both HTML packages and all
 Storybook addons on the same patch. Include any installed addons such as
 `@storybook/addon-vitest` and `@storybook/addon-mcp` in the same install

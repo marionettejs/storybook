@@ -6,22 +6,24 @@ maintainer approval. Opening or merging a PR never publishes a package.
 
 ## Prepare a beta release
 
-- Check `npm view storybook-marionette-vite versions dist-tags --json`.
+- Check `npm view storybook-marionette-vite versions dist-tags --json --registry https://registry.npmjs.org/`.
   Choose an unused version on the corresponding Storybook major and use
   the `next` tag. Leave `latest` unchanged. Consider a change to `latest`
   only after registry verification and separate maintainer approval.
 - In a release PR, set the version in `package/package.json` and update
   `example/package.json` and the lockfile. Keep the root and example private.
-  Keep the starter and public install instructions on the published version
-  until the new registry archive passes verification.
+  Update the install examples in `package/README.md` before packing.
+  Keep the starter, root README and getting-started guide on the published
+  version until the new registry archive passes verification.
 - Draft release notes with the version, tag, [tested combinations](compatibility.md),
   upgrade steps, breaking changes and known limits. Include the experimental
   features and lack of Storybook CLI auto-detection.
 
 ## Pack once and test that archive
 
-From a clean checkout of the approved release commit, using the supported Node
-version and npm:
+Start on Node 24.15.0 in a clean checkout of the approved release commit.
+Keep the same shell when switching Node versions so the archive paths and
+expected integrity remain available.
 
 ```sh
 npm ci
@@ -38,7 +40,11 @@ expected_integrity=$(node -p 'Object.values(require(process.argv[1]))[0].integri
 archive="$release_dir/$archive_name"
 
 npm run test:packed -- --tarball "$archive" --integrity "$expected_integrity"
-# On Node 26, qualify the upgrade using the same archive and integrity.
+```
+
+Switch to Node 26 for the upgrade check against the same archive.
+
+```sh
 STORYBOOK_CONSUMER_PROFILE=current npm run test:packed -- \
   --tarball "$archive" --integrity "$expected_integrity"
 ```
@@ -84,6 +90,8 @@ not add a publish step to pull-request CI.
 
 ## Verify what consumers get
 
+Switch back to Node 24.15.0 for the registry download and baseline check.
+
 ```sh
 actual_integrity=$(npm view "$release_name@$release_version" dist.integrity --registry "$registry")
 test "$actual_integrity" = "$expected_integrity"
@@ -92,7 +100,11 @@ npm view "$release_name" dist-tags --json --registry "$registry"
 registry_dir=$(mktemp -d)
 npm pack "$release_name@$release_version" --ignore-scripts --registry "$registry" --pack-destination "$registry_dir"
 npm run test:packed -- --tarball "$registry_dir/$archive_name" --integrity "$expected_integrity"
-# Repeat the upgrade check on Node 26 with the registry bytes.
+```
+
+Switch to Node 26 and repeat the upgrade check with the registry download.
+
+```sh
 STORYBOOK_CONSUMER_PROFILE=current npm run test:packed -- \
   --tarball "$registry_dir/$archive_name" --integrity "$expected_integrity"
 ```
