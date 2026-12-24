@@ -1,5 +1,18 @@
 # Changelog
 
+## 11.1.0-beta.0 (unreleased)
+
+Adds Storybook 11.1 support and keeps 11.0 support from 11.0.2. The
+framework runtime and types are unchanged. TypeScript docgen remains
+experimental and opt-in. Storybook CLI setup remains manual.
+
+Follow the [install and upgrade examples](package/README.md#install-into-an-existing-app).
+Install `storybook-marionette-vite@11.1.0-beta.0` before running `npx storybook upgrade` or the framework may stay on `11.0.0-beta.2`.
+Pin `storybook`, `@storybook/html`, `@storybook/html-vite` and your Storybook
+addons to the same patch in one install. On 11.0, omitting the HTML renderer
+can cause npm to select 11.1 and reject the install. When upgrading, check
+[how Storybook passes ISO timestamps through Controls](docs/compatibility.md#upgrading-from-storybook-110).
+
 ## 11.0.0-beta.2 (2026-12-18)
 
 Fixed missing TypeScript argument descriptions, inferred Controls, and story

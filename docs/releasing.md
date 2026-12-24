@@ -4,24 +4,19 @@ This is a manual release runbook, not a publish
 workflow. Packing and testing are safe to do now; publishing needs separate
 maintainer approval. Opening or merging a PR never publishes a package.
 
-## Prepare the first release
+## Prepare a beta release
 
-- The framework publishes as `storybook-marionette-vite`. Check the public
-  registry record and confirm publishing access. A 404 is not a reservation
-  or proof that the account can publish.
-- Use Storybook's major for the corresponding framework release line. Start
-  with a beta and use the `next` npm tag rather than declaring it stable.
-  Advertise only the peer combinations verified in
-  [compatibility](compatibility.md).
-- In a release PR, set the framework version and remove `private` from
-  `package/package.json` only. Keep the root and example workspaces private.
-  Update the consumer's workspace version and the lockfile, and review the
-  resulting diff. Keep registry install instructions qualified until the
-  package is actually available.
-- Draft release notes with the version and tag, supported versions, new or
-  changed workflows, any breaking changes and how to upgrade, and known
-  limits. On the first release call out the experimental features and the
-  absence of Storybook CLI auto-detection.
+- Check `npm view storybook-marionette-vite versions dist-tags --json`.
+  Choose an unused version on the corresponding Storybook major and use
+  the `next` tag. Leave `latest` unchanged. Consider a change to `latest`
+  only after registry verification and separate maintainer approval.
+- In a release PR, set the version in `package/package.json` and update
+  `example/package.json` and the lockfile. Keep the root and example private.
+  Keep the starter and public install instructions on the published version
+  until the new registry archive passes verification.
+- Draft release notes with the version, tag, [tested combinations](compatibility.md),
+  upgrade steps, breaking changes and known limits. Include the experimental
+  features and lack of Storybook CLI auto-detection.
 
 ## Pack once and test that archive
 
@@ -97,6 +92,9 @@ npm view "$release_name" dist-tags --json --registry "$registry"
 registry_dir=$(mktemp -d)
 npm pack "$release_name@$release_version" --ignore-scripts --registry "$registry" --pack-destination "$registry_dir"
 npm run test:packed -- --tarball "$registry_dir/$archive_name" --integrity "$expected_integrity"
+# Repeat the upgrade check on Node 26 with the registry bytes.
+STORYBOOK_CONSUMER_PROFILE=current npm run test:packed -- \
+  --tarball "$registry_dir/$archive_name" --integrity "$expected_integrity"
 ```
 
 Run the documented install and first-story instructions in a clean consumer

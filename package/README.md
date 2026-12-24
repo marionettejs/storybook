@@ -4,16 +4,37 @@ Experimental framework for Storybook 11. It uses Storybook’s stock HTML render
 
 ## Install into an existing app
 
-Use Node 24.15.0 or later. Keep the Storybook packages on the same patch; see the [compatibility table](https://github.com/marionettejs/storybook/blob/main/docs/compatibility.md) for the tested combinations. Include `@storybook/addon-docs` for Docs and example galleries.
+Use Node 24.15.0 or later. Pick one of the [tested combinations](https://github.com/marionettejs/storybook/blob/main/docs/compatibility.md).
+Install `@storybook/html` explicitly, even when you use `@storybook/html-vite`.
+On Storybook 11.0, npm can otherwise choose the 11.1 renderer and reject the install.
 
-Install the npm beta from the `next` tag with this tested baseline:
+For a local build, run `npm pack --workspace package --ignore-scripts` in the
+framework repo and replace `storybook-marionette-vite@11.1.0-beta.0` below
+with the path to that tarball. The exact npm version works once published.
+
+**Storybook 11.1**
 
 ```sh
-npm install --save-dev --save-exact storybook-marionette-vite@next storybook@11.0.2 @storybook/html@11.0.2 @storybook/html-vite@11.0.2 @storybook/addon-docs@11.0.2 vite@8.3.7
 npm install --save-exact marionette@5.2.1
+npm install --save-dev --save-exact storybook-marionette-vite@11.1.0-beta.0 \
+  storybook@11.1.0 @storybook/html@11.1.0 @storybook/html-vite@11.1.0 \
+  @storybook/addon-docs@11.1.0 vite@8.4.6
 ```
 
-For an unpublished checkout, run `npm pack --workspace package --ignore-scripts` in the framework repo and substitute the path to the resulting tarball for `storybook-marionette-vite@next`.
+**Storybook 11.0 baseline**
+
+```sh
+npm install --save-exact marionette@5.2.1
+npm install --save-dev --save-exact storybook-marionette-vite@11.1.0-beta.0 \
+  storybook@11.0.2 @storybook/html@11.0.2 @storybook/html-vite@11.0.2 \
+  @storybook/addon-docs@11.0.2 vite@8.3.7
+```
+
+To upgrade an existing app, keep `storybook`, both HTML packages and all
+Storybook addons on the same patch. Include any installed addons such as
+`@storybook/addon-vitest` and `@storybook/addon-mcp` in the same install
+command. If you stay on 11.0.8, use 11.0.8 for each Storybook package.
+Rerun your build and story tests.
 
 ```js
 // .storybook/main.js
@@ -114,7 +135,7 @@ framework: {
 },
 ```
 
-For typed documentation in MCP, install and register both `@storybook/addon-docs@11.0.2` and `@storybook/addon-mcp@11.0.2`. Start Storybook in dev mode and connect to `/mcp` to browse the component catalog and docs. To inspect the underlying JSON, build Storybook and open `manifests/components.json` for the catalog and `services/core/docgen/<component-id>.json` for inferred args in the output directory. Use `parameters.docs.source.code` to give browser Docs and MCP the same authored example; live, Controls-dependent transforms remain browser-only.
+For typed documentation in MCP, install and register both `@storybook/addon-docs` and `@storybook/addon-mcp` at your Storybook patch version. Start Storybook in dev mode and connect to `/mcp` to browse the component catalog and docs. To inspect the underlying JSON, build Storybook and open `manifests/components.json` for the catalog and `services/core/docgen/<component-id>.json` for inferred args in the output directory. Use `parameters.docs.source.code` to give browser Docs and MCP the same authored example; live, Controls-dependent transforms remain browser-only.
 
 ## Show a real Marionette usage snippet
 
