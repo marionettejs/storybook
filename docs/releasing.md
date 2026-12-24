@@ -36,10 +36,10 @@ npm exec -- playwright install chromium
 release_dir=$(mktemp -d)
 npm pack --workspace package --ignore-scripts --json \
   --pack-destination "$release_dir" > "$release_dir/pack.json"
-archive_name=$(node -p 'require(process.argv[1])[0].filename' "$release_dir/pack.json")
-release_name=$(node -p 'require(process.argv[1])[0].name' "$release_dir/pack.json")
-release_version=$(node -p 'require(process.argv[1])[0].version' "$release_dir/pack.json")
-expected_integrity=$(node -p 'require(process.argv[1])[0].integrity' "$release_dir/pack.json")
+archive_name=$(node -p 'Object.values(require(process.argv[1]))[0].filename' "$release_dir/pack.json")
+release_name=$(node -p 'Object.values(require(process.argv[1]))[0].name' "$release_dir/pack.json")
+release_version=$(node -p 'Object.values(require(process.argv[1]))[0].version' "$release_dir/pack.json")
+expected_integrity=$(node -p 'Object.values(require(process.argv[1]))[0].integrity' "$release_dir/pack.json")
 archive="$release_dir/$archive_name"
 
 npm run test:packed -- --tarball "$archive" --integrity "$expected_integrity"
