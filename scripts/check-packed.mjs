@@ -31,12 +31,12 @@ function run(args, cwd, capture = false) {
 // second pin set in sync with the compatibility table and packed CI job.
 const profile = process.env.STORYBOOK_CONSUMER_PROFILE ?? 'baseline';
 const current = {
-  '@storybook/addon-docs': '11.0.8',
-  '@storybook/addon-mcp': '11.0.8',
-  '@storybook/addon-vitest': '11.0.8',
-  '@storybook/html': '11.0.8',
-  '@storybook/html-vite': '11.0.8',
-  storybook: '11.0.8',
+  '@storybook/addon-docs': '11.1.0',
+  '@storybook/addon-mcp': '11.1.0',
+  '@storybook/addon-vitest': '11.1.0',
+  '@storybook/html': '11.1.0',
+  '@storybook/html-vite': '11.1.0',
+  storybook: '11.1.0',
   vite: '8.4.6',
 };
 try {
@@ -71,9 +71,6 @@ try {
   });
   const manifest = join(fixture, 'package.json');
   const consumer = JSON.parse(readFileSync(manifest, 'utf8'));
-  // The framework imports Storybook's renderer directly. Pin it with its
-  // builder and addons so npm does not resolve a newer peer on the old line.
-  consumer.devDependencies['@storybook/html'] = consumer.devDependencies.storybook;
   // Use the revision installed by CI for both the Playwright suite and Vitest.
   consumer.devDependencies.playwright = consumer.devDependencies['@playwright/test'];
   consumer.dependencies[packed.name] = `file:../${packed.filename}`;
@@ -85,7 +82,7 @@ try {
   function installConsumer(label) {
     console.log(`Packed consumer (${label}): Node ${process.versions.node}, Storybook ${consumer.devDependencies.storybook}, Vite ${consumer.devDependencies.vite}, Marionette ${consumer.dependencies.marionette}`);
     writeFileSync(manifest, JSON.stringify(consumer, null, 2) + '\n');
-    run(['install', '--no-audit', '--no-fund'], fixture);
+    run(['install', '--strict-peer-deps', '--no-audit', '--no-fund'], fixture);
     const lock = JSON.parse(readFileSync(join(fixture, 'package-lock.json'), 'utf8'));
     for (const name of checkedDependencies) {
       assert.equal(lock.packages[`node_modules/${name}`].version, consumer.devDependencies[name] ?? consumer.dependencies[name], name);

@@ -11,13 +11,14 @@
     "@mnjs/data": "5.2.1",
     "@mnjs/html": "1.0.1",
     "marionette": "5.2.1",
-    "storybook-marionette-vite": "11.0.0-beta.2"
+    "storybook-marionette-vite": "11.1.0-beta.0"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
     "@storybook/addon-docs": "11.0.2",
     "@storybook/addon-mcp": "11.0.2",
     "@storybook/addon-vitest": "11.0.2",
+    "@storybook/html": "11.0.2",
     "@storybook/html-vite": "11.0.2",
     "@vitest/browser": "5.1.0",
     "@vitest/browser-playwright": "5.1.0",

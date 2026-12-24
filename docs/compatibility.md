@@ -19,21 +19,48 @@ Node 24.15.0 is the minimum for this framework. Packed CI exercises Node 24 at t
 | Packed CI profile | Node | Storybook and addons | Vite | Marionette |
 | --- | --- | --- | --- | --- |
 | Baseline (example pins) | 24.15.0 | 11.0.2 | 8.3.7 | 5.2.1 |
-| Current | Latest 26.x | 11.0.8 | 8.4.6 | 5.2.1 |
+| Current | Latest 26.x | 11.1.0 | 8.4.6 | 5.2.1 |
 
 Both profiles check `@mnjs/data`, `@mnjs/radio` and `@mnjs/utils` at 5.2.1 and
 `@mnjs/html` at 1.0.1. The [starter](getting-started.md#start-a-new-project)
 uses the baseline without `@mnjs/data`. Marionette brings in Radio and Utils.
 
-The [published npm tarball](https://www.npmjs.com/package/storybook-marionette-vite/v/11.0.0-beta.2)
-passed both profiles on Linux with Node 24.15.0 and 26.15.1 respectively.
-To repeat that check, use the [release verification commands](releasing.md#pack-once-and-test-that-archive)
-with the archive from `npm pack storybook-marionette-vite@11.0.0-beta.2` and
-the integrity from `npm view storybook-marionette-vite@11.0.0-beta.2 dist.integrity`.
+Until `11.1.0-beta.0` is published, use a local pack of this checkout for Storybook 11.1. The
+[published beta.2](https://www.npmjs.com/package/storybook-marionette-vite/v/11.0.0-beta.2)
+requires Storybook `~11.0.2`. It passed with Storybook 11.0.2 on Node 24.15.0
+and 11.0.8 on Node 26.15.1 on Linux. To repeat those checks, use the
+[release commands at the tested revision](https://github.com/marionettejs/storybook/blob/771868f7c35d477032d3eb9adf5c2c7e1a81ab91/docs/releasing.md#pack-once-and-test-that-archive)
+from that checkout with the tarball from `npm pack storybook-marionette-vite@11.0.0-beta.2`
+and the integrity from `npm view storybook-marionette-vite@11.0.0-beta.2 dist.integrity`.
 
-Both jobs start with a fresh, external consumer of the framework tarball. The current job installs baseline dependencies first, then upgrades Storybook and Vite in place without replacing the tarball or deleting the lockfile. Both jobs check dependency resolutions, imports and declarations, then run a static build, Chromium interaction and MCP tests, and Storybook's Vitest tests. The matrix verifies these combinations, not every mix of the listed versions. The npm peer ranges admit compatible patches on the 11.0 Storybook line (starting at 11.0.2), the Vite 8.3 and 8.4 lines (starting at 8.3.7 and 8.4.1), and Marionette 5.2. Only the rows above are verified in CI. New Storybook minor releases and prereleases are not automatically supported.
+Both jobs install the framework tarball in a fresh external consumer with
+strict peer checks. The current job upgrades Storybook and Vite in place
+from the baseline, keeping the tarball and lockfile. Both jobs check dependency
+resolutions, imports and declarations, then run a static build, Chromium
+interaction and MCP tests, and Storybook's Vitest tests.
 
-With the repo installed and Chromium available, repeat the baseline with `npm run test:packed` on Node 24.15.0, or run `STORYBOOK_CONSUMER_PROFILE=current npm run test:packed` on Node 26. The [packed framework guide](../package/README.md) shows the baseline install; to move to the current profile, update the Storybook packages together and Vite to the version above, then rerun your build and story tests.
+The peer ranges admit Storybook `~11.0.2 || ~11.1.0`, Vite `~8.3.7 || ~8.4.1`
+and Marionette `~5.2.0`. CI verifies only the two combinations above. New
+Storybook minors and prereleases require separate verification.
+
+With the repo installed and Chromium available, run `npm run test:packed` on
+Node 24.15.0 for the baseline or `STORYBOOK_CONSUMER_PROFILE=current npm run test:packed`
+on Node 26 for the upgrade. To try 11.1 in your app, follow the
+[local pack instructions](../package/README.md#install-into-an-existing-app),
+update all Storybook packages together and use the Vite version above.
+Rerun your build and story tests.
+
+## Upgrading from Storybook 11.0
+
+Install the framework and matching Storybook packages together. Include
+`@storybook/html` explicitly even when staying on 11.0.8. Otherwise npm can
+select the 11.1 renderer, which requires Storybook 11.1.
+
+If your View accepts ISO timestamps, check the type it receives after editing
+a text Control. In stock Storybook HTML, entering `2026-01-14T13:45:00.000Z`
+passed a `Date` to the story on 11.0.8 and a string on 11.1.0. Editing the
+date picker itself produced a numeric timestamp on both versions. Convert the
+value in your story if the View requires a specific type.
 
 ## Scope
 
