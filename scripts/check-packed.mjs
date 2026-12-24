@@ -31,13 +31,13 @@ function run(args, cwd, capture = false) {
 // second pin set in sync with the compatibility table and packed CI job.
 const profile = process.env.STORYBOOK_CONSUMER_PROFILE ?? 'baseline';
 const current = {
-  '@storybook/addon-docs': '11.0.3',
-  '@storybook/addon-mcp': '11.0.3',
-  '@storybook/addon-vitest': '11.0.3',
-  '@storybook/html': '11.0.3',
-  '@storybook/html-vite': '11.0.3',
-  storybook: '11.0.3',
-  vite: '8.4.2',
+  '@storybook/addon-docs': '11.0.8',
+  '@storybook/addon-mcp': '11.0.8',
+  '@storybook/addon-vitest': '11.0.8',
+  '@storybook/html': '11.0.8',
+  '@storybook/html-vite': '11.0.8',
+  storybook: '11.0.8',
+  vite: '8.4.6',
 };
 try {
   assert(['baseline', 'current'].includes(profile), `Unknown consumer profile: ${profile}`);
@@ -49,7 +49,8 @@ try {
   const packArgs = sourceArchive
     ? [sourceArchive, '--dry-run']
     : ['--workspace', 'package', '--pack-destination', temp];
-  const [packed] = JSON.parse(run(['pack', ...packArgs, '--ignore-scripts', '--json'], root, true));
+  // npm 11 returns an array, npm 12 an object keyed by package name.
+  const [packed] = Object.values(JSON.parse(run(['pack', ...packArgs, '--ignore-scripts', '--json'], root, true)));
   const expected = JSON.parse(readFileSync(join(root, 'package/package.json'), 'utf8'));
   assert.equal(packed.name, expected.name);
   assert.equal(packed.version, expected.version);
@@ -78,7 +79,8 @@ try {
   consumer.dependencies[packed.name] = `file:../${packed.filename}`;
   const checkedDependencies = [
     'storybook', '@storybook/html-vite', '@storybook/html', '@storybook/addon-docs',
-    '@storybook/addon-mcp', '@storybook/addon-vitest', 'vite', 'marionette', 'playwright',
+    '@storybook/addon-mcp', '@storybook/addon-vitest', 'vite', 'playwright',
+    'marionette', '@mnjs/data', '@mnjs/html',
   ];
   function installConsumer(label) {
     console.log(`Packed consumer (${label}): Node ${process.versions.node}, Storybook ${consumer.devDependencies.storybook}, Vite ${consumer.devDependencies.vite}, Marionette ${consumer.dependencies.marionette}`);
@@ -87,6 +89,10 @@ try {
     const lock = JSON.parse(readFileSync(join(fixture, 'package-lock.json'), 'utf8'));
     for (const name of checkedDependencies) {
       assert.equal(lock.packages[`node_modules/${name}`].version, consumer.devDependencies[name] ?? consumer.dependencies[name], name);
+    }
+    // Marionette pins both transitive packages to its own release.
+    for (const name of ['@mnjs/radio', '@mnjs/utils']) {
+      assert.equal(lock.packages[`node_modules/${name}`].version, consumer.dependencies.marionette, name);
     }
     assert.equal(lock.packages[`node_modules/${packed.name}`].integrity, integrity);
   }

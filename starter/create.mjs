@@ -55,10 +55,11 @@ try {
   if (local) {
     const vendor = join(target, 'vendor');
     mkdirSync(vendor);
-    const [packed] = JSON.parse(runNpm([
+    // npm 11 returns an array, npm 12 an object keyed by package name.
+    const [packed] = Object.values(JSON.parse(runNpm([
       'pack', '--workspace', 'package', '--ignore-scripts', '--json',
       '--pack-destination', vendor,
-    ], root, true));
+    ], root, true)));
     manifest.devDependencies[packed.name] = `file:vendor/${packed.filename}`;
   }
   writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');

@@ -12,7 +12,7 @@ starter refuses existing directories, files and symlinks, even an empty folder.
 To keep an existing app, use the [manual setup](#add-storybook-to-an-existing-app).
 
 The GitHub archive pins the starter. The new project installs
-`storybook-marionette-vite@11.0.0-beta.1` from npm with the [baseline versions](compatibility.md).
+`storybook-marionette-vite@11.0.0-beta.2` from npm with the [baseline versions](compatibility.md).
 Keep the generated lockfile and use `npm ci` for repeat installs.
 
 ```sh
@@ -44,10 +44,10 @@ Storybook packages on the same patch. The examples below use `@mnjs/html` for
 rendering; the framework itself doesn't require a particular template renderer.
 
 ```sh
-npm install --save-dev --save-exact storybook-marionette-vite@11.0.0-beta.1 \
+npm install --save-dev --save-exact storybook-marionette-vite@11.0.0-beta.2 \
   storybook@11.0.2 @storybook/html@11.0.2 @storybook/html-vite@11.0.2 \
   @storybook/addon-docs@11.0.2 vite@8.3.7
-npm install --save-exact marionette@5.2.0 @mnjs/html@1.0.0
+npm install --save-exact marionette@5.2.1 @mnjs/html@1.0.1
 ```
 
 Use this configuration in `.storybook/main.js` for an ESM JavaScript project, or use the same contents in `.storybook/main.ts` for TypeScript:
@@ -77,7 +77,7 @@ setDomApi(HtmlDomApi);
 ```
 
 For examples built on `@mnjs/data` Models or Collections, install
-`@mnjs/data@5.2.0` as well, then call `setDataApi(DataApi)` in that same module,
+`@mnjs/data@5.2.1` as well, then call `setDataApi(DataApi)` in that same module,
 with `setDataApi` from `marionette` and `DataApi` from `@mnjs/data`. For examples that observe owned or borrowed state, also call
 `setStateApi(StateApi)`, with `StateApi` from `@mnjs/data`. The
 [demo setup](../example/.storybook/setup.js) shows all three calls. For standalone
@@ -161,5 +161,5 @@ npm pack --workspace package --ignore-scripts --pack-destination /path/to/your-a
 ```
 
 In your app, substitute `./vendor/<filename-printed-by-npm>.tgz` for
-`storybook-marionette-vite@11.0.0-beta.1` in the install command above. Keep the
+`storybook-marionette-vite@11.0.0-beta.2` in the install command above. Keep the
 same peer versions and configuration.
