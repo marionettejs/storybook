@@ -68,6 +68,11 @@ In `.storybook/main.js`, keep `@storybook/addon-docs`, add
 Restart Storybook locally and connect the agent's MCP client to
 `http://127.0.0.1:6006/mcp` on the dev server. Use the port Storybook printed.
 
+From the starter directory, run `npx storybook skills component-docs --mcp`
+or `npx storybook skills test-stories --mcp` for Storybook's tool instructions.
+Request these skills individually on 11.0.2. Both `skills setup` and
+`skills --all` fail to detect the Marionette framework.
+
 - Call `docs-list` and match the ID in parentheses to your story title.
   The JavaScript starter and its copy can both appear as `CounterView`.
   For `Examples/My Counter`, use `examples-my-counter`.
@@ -76,6 +81,9 @@ Restart Storybook locally and connect the agent's MCP client to
 - Pass your variant's story ID to `docs-show-story` (for example,
   `{"storyId":"examples-my-counter--votes"}`). Use the returned IDs if you
   chose a different title or renamed a variant.
+- With the starter's Vitest addon, call `test-run` with
+  `{"files":["src/my-counter.stories.js"]}` (use your story filename, including
+  `.ts` for TypeScript). Check that both Default and Votes passed.
 
 The static manifest can't expand Vite's `?raw` import. If the tool reports no
 snippet, read the View file or open **Show code**. The static demo has no MCP endpoint.
