@@ -18,6 +18,13 @@ with the path to that tarball.
 When upgrading from `11.1.0-beta.0`, install the framework and Storybook
 packages first. That beta requires Marionette `~5.2.0`.
 
+Marionette 5.3 works with `@mnjs/html@1.0.1`. Adjust the second command for your app.
+
+- To use the current CI profile’s renderer, add `@mnjs/html@2.0.0` and follow the
+  [HTML 2 migration guide](https://github.com/marionettejs/marionette/blob/e08efc5fee09e74b584f1f771bc7bf04233ec481/packages/html/MIGRATION.md).
+- If you use Data, add `@mnjs/data@5.3.0` and `@mnjs/utils@5.3.0` to upgrade
+  them with Marionette and keep one copy of Utils.
+
 ```sh
 npm install --save-dev --save-exact storybook-marionette-vite@11.1.0-beta.1 \
   storybook@11.1.0 @storybook/html@11.1.0 @storybook/html-vite@11.1.0 \
