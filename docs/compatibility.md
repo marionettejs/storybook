@@ -16,39 +16,52 @@ This project uses the [Solid community framework](https://github.com/solidjs-com
 
 Node 24.15.0 is the minimum for this framework. Packed CI exercises Node 24 at that floor and Node 26 with the current consumer profile. Keep `storybook`, `@storybook/html`, `@storybook/html-vite`, and the Storybook addons on the same patch within either row.
 
-| Packed CI profile | Node | Storybook and addons | Vite | Marionette |
-| --- | --- | --- | --- | --- |
-| Baseline (example pins) | 24.15.0 | 11.0.2 | 8.3.7 | 5.2.1 |
-| Current | Latest 26.x | 11.1.0 | 8.4.6 | 5.2.1 |
+| Packed CI profile | Node | Storybook and addons | Vite | Marionette | `@mnjs/html` |
+| --- | --- | --- | --- | --- | --- |
+| Baseline (example pins) | 24.15.0 | 11.0.2 | 8.3.7 | 5.2.1 | 1.0.1 |
+| Current (local pack) | Latest 26.x | 11.1.0 | 8.4.6 | 5.3.0 | 2.0.0 |
 
-Both profiles check `@mnjs/data`, `@mnjs/radio` and `@mnjs/utils` at 5.2.1 and
-`@mnjs/html` at 1.0.1. The [starter](getting-started.md#start-a-new-project)
+Both profiles check `@mnjs/data`, `@mnjs/radio` and `@mnjs/utils` at the
+Marionette version in their row. The [starter](getting-started.md#start-a-new-project)
 uses the baseline without `@mnjs/data`. Marionette brings in Radio and Utils.
 
-Until `11.1.0-beta.0` is published, use a local pack of this checkout for Storybook 11.1. The
-[published beta.2](https://www.npmjs.com/package/storybook-marionette-vite/v/11.0.0-beta.2)
+The [published 11.1.0-beta.0](https://www.npmjs.com/package/storybook-marionette-vite/v/11.1.0-beta.0)
+supports Storybook 11.1 with Marionette `~5.2.0`. For 5.3, use a
+[local pack](../package/README.md#install-into-an-existing-app) of this checkout
+and the versions in the current row. When moving to HTML 2, restart the
+preview with a fresh View tree and runtime. Keep one provider per tree.
+See the installed
+`@mnjs/html/MIGRATION.md`.
+
+The starter’s
+[published 11.0.0-beta.2](https://www.npmjs.com/package/storybook-marionette-vite/v/11.0.0-beta.2)
 requires Storybook `~11.0.2`. It passed with Storybook 11.0.2 on Node 24.15.0
 and 11.0.8 on Node 26.15.1 on Linux. To repeat those checks, use the
 [release commands at the tested revision](https://github.com/marionettejs/storybook/blob/771868f7c35d477032d3eb9adf5c2c7e1a81ab91/docs/releasing.md#pack-once-and-test-that-archive)
 from that checkout with the tarball from `npm pack storybook-marionette-vite@11.0.0-beta.2`
 and the integrity from `npm view storybook-marionette-vite@11.0.0-beta.2 dist.integrity`.
+For that revision or the [11.1.0-beta.0 revision](https://github.com/marionettejs/storybook/tree/0ee349bfbdc82906f7c5f71202e6598821b788a4),
+pin `@mnjs/utils` to `5.2.1` in the example dependencies before rerunning the
+packed checks. Data's peer range can otherwise select a newer copy.
 
 Both jobs install the framework tarball in a fresh external consumer with
-strict peer checks. The current job upgrades Storybook and Vite in place
-from the baseline, keeping the tarball and lockfile. Both jobs check dependency
+strict peer checks. The current job upgrades Storybook, Vite, Marionette and
+the providers in place, keeping the tarball and lockfile. Both jobs check dependency
 resolutions, imports and declarations, then run a static build, Chromium
 interaction and MCP tests, and Storybook's Vitest tests.
 
 The peer ranges admit Storybook `~11.0.2 || ~11.1.0`, Vite `~8.3.7 || ~8.4.1`
-and Marionette `~5.2.0`. CI verifies only the two combinations above. New
+and Marionette `~5.2.0 || ~5.3.0`. CI verifies only the two combinations above. New
 Storybook minors and prereleases require separate verification.
 
 With the repo installed and Chromium available, run `npm run test:packed` on
 Node 24.15.0 for the baseline or `STORYBOOK_CONSUMER_PROFILE=current npm run test:packed`
-on Node 26 for the upgrade. To try 11.1 in your app, follow the
-[local pack instructions](../package/README.md#install-into-an-existing-app),
-update all Storybook packages together and use the Vite version above.
-Rerun your build and story tests.
+on Node 26 for the upgrade.
+
+HTML 2 can render the standalone Counter under Trusted Types enforcement
+with the `mnjs-html` policy. The Storybook 11.1 manager and preview also
+make HTML assignments that this policy alone cannot authorize. Test the
+complete Storybook build under your deployment's CSP.
 
 ## Upgrading from Storybook 11.0
 

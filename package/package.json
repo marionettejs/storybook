@@ -1,6 +1,6 @@
 {
   "name": "storybook-marionette-vite",
-  "version": "11.1.0-beta.0",
+  "version": "11.1.0-beta.1",
   "description": "Storybook for Marionette Views using Storybook's HTML renderer and Vite",
   "keywords": [
     "storybook",
@@ -37,7 +37,7 @@
   ],
   "peerDependencies": {
     "@storybook/html-vite": "~11.0.2 || ~11.1.0",
-    "marionette": "~5.2.0",
+    "marionette": "~5.2.0 || ~5.3.0",
     "storybook": "~11.0.2 || ~11.1.0",
     "vite": "~8.3.7 || ~8.4.1",
     "@storybook/html": "~11.0.2 || ~11.1.0",
