@@ -6,6 +6,12 @@ Check the installed Marionette version and its bundled `docs/api/view.md` and
 `docs/api/region.md`. Import your app's provider setup once in the preview.
 The starter registers `HtmlDomApi` in [setup.js](../starter/template/.storybook/setup.js).
 
+For version-matched agent guidance, run `npx marionette@latest skill` at the
+repository root. This installs the Codex and Claude Code loaders. From that
+root, run `node .agents/skills/marionette/scripts/locate.mjs --project .`
+(replace `.` with the app directory in a workspace). Follow the returned
+`skillPath` and companion docs for the versions the app actually imports.
+
 ## Write one renderer and two stories
 
 Open [CounterView](../starter/template/src/counter.js) and its
@@ -70,7 +76,7 @@ Restart Storybook locally and connect the agent's MCP client to
 
 From the starter directory, run `npx storybook skills component-docs --mcp`
 or `npx storybook skills test-stories --mcp` for Storybook's tool instructions.
-Request these skills individually on 11.0.2. Both `skills setup` and
+Request these skills individually on 11.0.2 and 11.1.0. Both `skills setup` and
 `skills --all` fail to detect the Marionette framework.
 
 - Call `docs-list` and match the ID in parentheses to your story title.

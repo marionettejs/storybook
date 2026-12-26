@@ -1,6 +1,14 @@
 # Changelog
 
-## 11.1.0-beta.0 (unreleased)
+## 11.1.0-beta.1 (unreleased)
+
+Adds Marionette 5.3 support with Storybook 11.1 and retains the 5.2 baseline.
+The framework runtime and types are unchanged. See the [tested versions](docs/compatibility.md)
+and [upgrade instructions](package/README.md#install-into-an-existing-app).
+When moving to HTML 2, restart the preview with a fresh View tree and runtime.
+Docgen remains opt-in and Storybook CLI setup remains manual.
+
+## 11.1.0-beta.0 (2026-12-24)
 
 Adds Storybook 11.1 support and keeps 11.0 support from 11.0.2. The
 framework runtime and types are unchanged. TypeScript docgen remains

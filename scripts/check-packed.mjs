@@ -80,6 +80,8 @@ try {
     'marionette', '@mnjs/data', '@mnjs/html',
   ];
   function installConsumer(label) {
+    // Data accepts newer Utils releases. Keep its peer aligned with Marionette's exact dependency.
+    consumer.dependencies['@mnjs/utils'] = consumer.dependencies.marionette;
     console.log(`Packed consumer (${label}): Node ${process.versions.node}, Storybook ${consumer.devDependencies.storybook}, Vite ${consumer.devDependencies.vite}, Marionette ${consumer.dependencies.marionette}`);
     writeFileSync(manifest, JSON.stringify(consumer, null, 2) + '\n');
     run(['install', '--strict-peer-deps', '--no-audit', '--no-fund'], fixture);
@@ -98,6 +100,7 @@ try {
   if (profile === 'current') {
     // Upgrade an already-installed consumer in place, including its lockfile.
     Object.assign(consumer.devDependencies, current);
+    Object.assign(consumer.dependencies, { marionette: '5.3.0', '@mnjs/data': '5.3.0', '@mnjs/html': '2.0.0' });
     installConsumer('current, upgraded from baseline');
   }
   const packageContract = `

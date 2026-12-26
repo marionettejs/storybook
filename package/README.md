@@ -8,30 +8,34 @@ Use Node 24.15.0 or later. Pick one of the [tested combinations](https://github.
 Install `@storybook/html` explicitly, even when you use `@storybook/html-vite`.
 On Storybook 11.0, npm can otherwise choose the 11.1 renderer and reject the install.
 
-For a local build, run `npm pack --workspace package --ignore-scripts` in the
-framework repo and replace `storybook-marionette-vite@11.1.0-beta.0` below
-with the path to that tarball. The exact npm version works once published.
+The npm commands require the version below to be published. For a local build,
+run `npm pack --workspace package --ignore-scripts` in the
+framework repo and replace `storybook-marionette-vite@11.1.0-beta.1` below
+with the path to that tarball.
 
 **Storybook 11.1**
 
+When upgrading from `11.1.0-beta.0`, install the framework and Storybook
+packages first. That beta requires Marionette `~5.2.0`.
+
 ```sh
-npm install --save-exact marionette@5.2.1
-npm install --save-dev --save-exact storybook-marionette-vite@11.1.0-beta.0 \
+npm install --save-dev --save-exact storybook-marionette-vite@11.1.0-beta.1 \
   storybook@11.1.0 @storybook/html@11.1.0 @storybook/html-vite@11.1.0 \
   @storybook/addon-docs@11.1.0 vite@8.4.6
+npm install --save-exact marionette@5.3.0
 ```
 
 **Storybook 11.0 baseline**
 
 ```sh
 npm install --save-exact marionette@5.2.1
-npm install --save-dev --save-exact storybook-marionette-vite@11.1.0-beta.0 \
+npm install --save-dev --save-exact storybook-marionette-vite@11.1.0-beta.1 \
   storybook@11.0.2 @storybook/html@11.0.2 @storybook/html-vite@11.0.2 \
   @storybook/addon-docs@11.0.2 vite@8.3.7
 ```
 
-If you use `npx storybook upgrade`, install `storybook-marionette-vite@11.1.0-beta.0`
-first or the framework may stay on `11.0.0-beta.2`.
+If you use `npx storybook upgrade`, install `storybook-marionette-vite@11.1.0-beta.1`
+first or the framework may stay on an earlier beta.
 
 To upgrade an existing app, keep `storybook`, both HTML packages and all
 Storybook addons on the same patch. Include any installed addons such as
