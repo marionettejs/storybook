@@ -1,0 +1,28 @@
+.github/workflows/ci.yml
+  h_0f06c286dda36f 73-76
+docs/agent-quickstart.md
+  h_0f06c286dda36f 60-61,65-69,75-80
+docs/compatibility.md
+  h_0f06c286dda36f 22,26-33,49
+docs/getting-started.md
+  h_0f06c286dda36f 42,47-50,53-55,83-85,142,145,158-162,173
+scripts/check-packed.mjs
+  h_0f06c286dda36f 34-39
+starter/create.mjs
+  h_0f06c286dda36f 54
+starter/template/package.json
+  h_0f06c286dda36f 12-13,16-17,20-23,27-29
+starter/template/test/storybook.smoke.mjs
+  h_0f06c286dda36f 36-41,43-45,49-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "fc9bc7779c0733df767e7de4591ed2cff64b2376",
+  "prompts": {},
+  "humans": {
+    "h_0f06c286dda36f": {
+      "author": "Paul Falgout <paul.falgout@roundingwell.com>"
+    }
+  }
+}
