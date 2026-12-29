@@ -51,6 +51,7 @@ try {
     cpSync(join(root, 'starter', 'typescript'), target, { recursive: true });
     manifest.devDependencies.typescript = '6.0.3';
     manifest.scripts.typecheck = 'tsc --noEmit';
+    manifest.scripts.check = 'npm run typecheck && ' + manifest.scripts.check;
   }
   if (local) {
     const vendor = join(target, 'vendor');

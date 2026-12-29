@@ -57,15 +57,25 @@ Run `npm run storybook` in the starter. With an existing app, run
    **Show code** should match the View module imported with Vite's `?raw`.
 4. In the starter run `npm exec -- playwright install chromium`, `npm test`,
    then `npm run build-storybook` and `npm run test:build`. For TypeScript also
-   run `npm run typecheck`. In an existing app use its [test setup](testing.md).
+   run `npm run typecheck`. The checkout starter also provides `npm run check` to
+   run those checks together. In an existing app use its [test setup](testing.md).
 
 ## Find the story with Storybook MCP
 
-For the starter's Storybook 11.0.2 baseline, install the standard addon and the
-compiler required by the experimental manifest provider.
+Install the standard addon on the same patch as your Storybook packages, and
+the compiler required by the experimental manifest provider. The pinned public
+starter uses 11.0.2; the current checkout starter uses 11.1.2.
+
+For a project created from the currently pinned public starter (Storybook 11.0.2):
 
 ```sh
 npm install --save-dev --save-exact @storybook/addon-mcp@11.0.2 typescript@6.0.3
+```
+
+For the current checkout starter or a Storybook 11.1.2 project:
+
+```sh
+npm install --save-dev --save-exact @storybook/addon-mcp@11.1.2 typescript@6.0.3
 ```
 
 In `.storybook/main.js`, keep `@storybook/addon-docs`, add
@@ -76,8 +86,9 @@ Restart Storybook locally and connect the agent's MCP client to
 
 From the starter directory, run `npx storybook skills component-docs --mcp`
 or `npx storybook skills test-stories --mcp` for Storybook's tool instructions.
-Request these skills individually on 11.0.2 and 11.1.0. Both `skills setup` and
-`skills --all` fail to detect the Marionette framework.
+Request these skills individually for either starter version (11.0.2 or 11.1.2).
+On the previously tested versions 11.0.2 and 11.1.0, both `skills setup` and
+`skills --all` failed to detect the Marionette framework.
 
 - Call `docs-list` and match the ID in parentheses to your story title.
   The JavaScript starter and its copy can both appear as `CounterView`.

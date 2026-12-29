@@ -19,16 +19,18 @@ Node 24.15.0 is the minimum for this framework. Packed CI exercises Node 24 at t
 | Packed CI profile | Node | Storybook and addons | Vite | Marionette | `@mnjs/html` |
 | --- | --- | --- | --- | --- | --- |
 | Baseline (example pins) | 24.15.0 | 11.0.2 | 8.3.7 | 5.2.1 | 1.0.1 |
-| Current (local pack) | Latest 26.x | 11.1.0 | 8.4.6 | 5.3.0 | 2.0.0 |
+| Current | Latest 26.x | 11.1.2 | 8.4.6 | 5.3.0 | 2.0.0 |
 
 Both profiles check `@mnjs/data`, `@mnjs/radio` and `@mnjs/utils` at the
 Marionette version in their row. The [starter](getting-started.md#start-a-new-project)
-uses the baseline without `@mnjs/data`. Marionette brings in Radio and Utils.
+from the pinned public archive uses the historical baseline without `@mnjs/data`.
+The checkout starter uses the current row without `@mnjs/data`. Marionette brings
+in Radio and Utils.
 
-The [published 11.1.0-beta.0](https://www.npmjs.com/package/storybook-marionette-vite/v/11.1.0-beta.0)
-supports Storybook 11.1 with Marionette `~5.2.0`. For 5.3, use a
-[local pack](../package/README.md#install-into-an-existing-app) of this checkout
-and the versions in the current row. When moving to HTML 2, restart the
+The [published 11.1.0-beta.1](https://www.npmjs.com/package/storybook-marionette-vite/v/11.1.0-beta.1)
+supports Storybook 11.1 with Marionette `~5.3.0` or `~5.2.0`. Install it
+explicitly with the versions in the current row; a local framework pack is only
+needed for unpublished changes. When moving to HTML 2, restart the
 preview with a fresh View tree and runtime. Keep one provider per tree.
 See the installed
 `@mnjs/html/MIGRATION.md`.
@@ -44,7 +46,7 @@ For that revision or the [11.1.0-beta.0 revision](https://github.com/marionettej
 pin `@mnjs/utils` to `5.2.1` in the example dependencies before rerunning the
 packed checks. Data's peer range can otherwise select a newer copy.
 
-Both jobs install the framework tarball in a fresh external consumer with
+Both jobs install a locally packed framework tarball in a fresh external consumer with
 strict peer checks. The current job upgrades Storybook, Vite, Marionette and
 the providers in place, keeping the tarball and lockfile. Both jobs check dependency
 resolutions, imports and declarations, then run a static build, Chromium

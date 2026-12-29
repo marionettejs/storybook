@@ -39,16 +39,19 @@ browser libraries, use `npm exec -- playwright install --with-deps chromium`.
 
 Review your app’s package versions and existing configuration first. Merge
 the examples below into that configuration and keep your existing providers.
-For the starter’s tested baseline, install these versions. Keep all
+For the current tested combination, install these versions. Keep all
 Storybook packages on the same patch. The examples below use `@mnjs/html` for
 rendering; the framework itself doesn't require a particular template renderer.
 
 ```sh
-npm install --save-dev --save-exact storybook-marionette-vite@11.0.0-beta.2 \
-  storybook@11.0.2 @storybook/html@11.0.2 @storybook/html-vite@11.0.2 \
-  @storybook/addon-docs@11.0.2 vite@8.3.7
-npm install --save-exact marionette@5.2.1 @mnjs/html@1.0.1
+npm install --save-dev --save-exact storybook-marionette-vite@11.1.0-beta.1 \
+  storybook@11.1.2 @storybook/html@11.1.2 @storybook/html-vite@11.1.2 \
+  @storybook/addon-docs@11.1.2 vite@8.4.6
+npm install --save-exact marionette@5.3.0 @mnjs/html@2.0.0
 ```
+
+If upgrading from HTML 1, read the installed `@mnjs/html/MIGRATION.md` first
+and restart the preview with a fresh View tree and runtime.
 
 Use this configuration in `.storybook/main.js` for an ESM JavaScript project, or use the same contents in `.storybook/main.ts` for TypeScript:
 
@@ -77,7 +80,9 @@ setDomApi(HtmlDomApi);
 ```
 
 For examples built on `@mnjs/data` Models or Collections, install
-`@mnjs/data@5.2.1` as well, then call `setDataApi(DataApi)` in that same module,
+`@mnjs/data@5.3.0` and `@mnjs/utils@5.3.0` as well. Data has a broad Utils
+peer range; pinning the matching version keeps one shared Utils runtime with
+Marionette and Radio. Call `setDataApi(DataApi)` in that same module,
 with `setDataApi` from `marionette` and `DataApi` from `@mnjs/data`. For examples that observe owned or borrowed state, also call
 `setStateApi(StateApi)`, with `StateApi` from `@mnjs/data`. The
 [demo setup](../example/.storybook/setup.js) shows all three calls. For standalone
@@ -134,10 +139,10 @@ npm exec -- storybook dev --port 6006
 npm exec -- storybook build
 ```
 
-For browser story tests on the baseline versions above, add `@storybook/addon-vitest` to `addons` in `.storybook/main.js` and install the test dependencies:
+For browser story tests on the current versions above, add `@storybook/addon-vitest` to `addons` in `.storybook/main.js` and install the test dependencies:
 
 ```sh
-npm install -D @storybook/addon-vitest@11.0.2 vitest@5.1.0 \
+npm install --save-dev --save-exact @storybook/addon-vitest@11.1.2 vitest@5.1.0 \
   @vitest/browser@5.1.0 @vitest/browser-playwright@5.1.0 playwright@1.65.1
 npm exec -- playwright install chromium
 ```
@@ -150,7 +155,11 @@ A story mounts one View per canvas. The adapter uses a Region to destroy the Vie
 
 From a checkout, `npm run create:starter -- ../my-storybook` uses a local
 framework archive in the new project's `vendor/` directory. Append `--ts`
-for TypeScript. Keep that archive with the lockfile for repeat installs.
+for TypeScript. The checkout starter uses the current versions above and
+provides `npm run check` for story tests, static build and browser smoke
+(plus typecheck for TypeScript). Install Chromium first with
+`npm exec -- playwright install chromium`. Keep that archive with the lockfile for repeat
+installs.
 
 To try unpublished framework changes in an existing app, run this from
 the root of the checkout.
@@ -161,5 +170,5 @@ npm pack --workspace package --ignore-scripts --pack-destination /path/to/your-a
 ```
 
 In your app, substitute `./vendor/<filename-printed-by-npm>.tgz` for
-`storybook-marionette-vite@11.0.0-beta.2` in the install command above. Keep the
+`storybook-marionette-vite@11.1.0-beta.1` in the install command above. Keep the
 same peer versions and configuration.

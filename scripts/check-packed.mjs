@@ -31,12 +31,12 @@ function run(args, cwd, capture = false) {
 // second pin set in sync with the compatibility table and packed CI job.
 const profile = process.env.STORYBOOK_CONSUMER_PROFILE ?? 'baseline';
 const current = {
-  '@storybook/addon-docs': '11.1.0',
-  '@storybook/addon-mcp': '11.1.0',
-  '@storybook/addon-vitest': '11.1.0',
-  '@storybook/html': '11.1.0',
-  '@storybook/html-vite': '11.1.0',
-  storybook: '11.1.0',
+  '@storybook/addon-docs': '11.1.2',
+  '@storybook/addon-mcp': '11.1.2',
+  '@storybook/addon-vitest': '11.1.2',
+  '@storybook/html': '11.1.2',
+  '@storybook/html-vite': '11.1.2',
+  storybook: '11.1.2',
   vite: '8.4.6',
 };
 try {
