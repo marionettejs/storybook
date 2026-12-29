@@ -9,23 +9,24 @@
     "storybook": "storybook dev --port 6006",
     "build-storybook": "storybook build",
     "test": "vitest run",
-    "test:build": "node --test test/storybook.smoke.mjs"
+    "test:build": "node --test test/storybook.smoke.mjs",
+    "check": "npm test && npm run build-storybook && npm run test:build"
   },
   "dependencies": {
-    "@mnjs/html": "1.0.1",
-    "marionette": "5.2.1"
+    "@mnjs/html": "2.0.0",
+    "marionette": "5.3.0"
   },
   "devDependencies": {
-    "@storybook/addon-docs": "11.0.2",
-    "@storybook/addon-vitest": "11.0.2",
-    "@storybook/html": "11.0.2",
-    "@storybook/html-vite": "11.0.2",
+    "@storybook/addon-docs": "11.1.2",
+    "@storybook/addon-vitest": "11.1.2",
+    "@storybook/html": "11.1.2",
+    "@storybook/html-vite": "11.1.2",
     "@vitest/browser": "5.1.0",
     "@vitest/browser-playwright": "5.1.0",
     "playwright": "1.65.1",
-    "storybook": "11.0.2",
-    "storybook-marionette-vite": "11.0.0-beta.2",
-    "vite": "8.3.7",
+    "storybook": "11.1.2",
+    "storybook-marionette-vite": "11.1.0-beta.1",
+    "vite": "8.4.6",
     "vitest": "5.1.0"
   }
 }

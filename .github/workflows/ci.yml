@@ -70,7 +70,10 @@ jobs:
           export PATH="$RUNNER_TEMP/npm12/bin:$PATH"
           test "$(npm --version)" = '12.2.3'
           "$starter" --yes "$remote_flag" "$starter_url" "$destination"
-          diff -u "$GITHUB_WORKSPACE/starter/template/package.json" my-storybook/package.json
+          starter_sha="${starter_url##*/}"
+          git -C "$GITHUB_WORKSPACE" fetch --no-tags --depth=1 origin "$starter_sha"
+          git -C "$GITHUB_WORKSPACE" show "$starter_sha:starter/template/package.json" > pinned-package.json
+          diff -u pinned-package.json my-storybook/package.json
           test -s my-storybook/.gitignore
           cd my-storybook
           npm run build-storybook

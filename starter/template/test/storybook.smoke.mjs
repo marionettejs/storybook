@@ -33,13 +33,21 @@ test('Counter works in Docs and retains its count across Controls', { timeout: 3
       assert.equal(normalize(await source.innerText()), normalize(readFileSync(view, 'utf8')));
 
       await page.goto(`${url}/?path=/story/examples-counter--default&args=label:Score`);
-      await previewFrame.getByRole('button', { name: 'Score: 1' }).click();
+      const score = previewFrame.getByRole('button', { name: 'Score: 1', exact: true });
+      const mounted = await score.elementHandle();
+      await score.focus();
+      await page.keyboard.press('Enter');
+      await previewFrame.getByRole('button', { name: 'Score: 2', exact: true }).waitFor();
+      assert.equal(await mounted.evaluate(node => node === node.ownerDocument.activeElement), true);
       await page.locator('#control-label').fill('Stars');
-      await previewFrame.getByRole('button', { name: 'Stars: 2' }).waitFor();
+      const stars = previewFrame.getByRole('button', { name: 'Stars: 2', exact: true });
+      await stars.waitFor();
+      assert.equal(await stars.evaluate((node, original) => node === original, mounted), true);
       await page.getByRole('tab', { name: /^Actions/ }).click();
       await page.getByRole('treeitem', { name: /onIncrement:.*2/ }).waitFor();
       await page.getByText('Votes', { exact: true }).click();
-      await previewFrame.getByRole('button', { name: 'Votes: 1' }).waitFor();
+      await previewFrame.getByRole('button', { name: 'Votes: 1', exact: true }).waitFor();
+      assert.equal(await mounted.evaluate(node => node.isConnected), false);
     } finally {
       await browser.close();
     }
