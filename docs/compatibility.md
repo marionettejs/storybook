@@ -22,10 +22,9 @@ Node 24.15.0 is the minimum for this framework. Packed CI exercises Node 24 at t
 | Current | Latest 26.x | 11.1.2 | 8.4.6 | 5.3.0 | 2.0.0 |
 
 Both profiles check `@mnjs/data`, `@mnjs/radio` and `@mnjs/utils` at the
-Marionette version in their row. The [starter](getting-started.md#start-a-new-project)
-from the pinned public archive uses the historical baseline without `@mnjs/data`.
-The checkout starter uses the current row without `@mnjs/data`. Marionette brings
-in Radio and Utils.
+Marionette version in their row. Both the pinned public archive and the checkout
+[starter](getting-started.md#start-a-new-project) use the current row without
+`@mnjs/data`. Marionette brings in Radio and Utils.
 
 The [published 11.1.0-beta.1](https://www.npmjs.com/package/storybook-marionette-vite/v/11.1.0-beta.1)
 supports Storybook 11.1 with Marionette `~5.3.0` or `~5.2.0`. Install it
@@ -35,7 +34,7 @@ preview with a fresh View tree and runtime. Keep one provider per tree.
 See the installed
 `@mnjs/html/MIGRATION.md`.
 
-The starter’s
+The previous starter’s
 [published 11.0.0-beta.2](https://www.npmjs.com/package/storybook-marionette-vite/v/11.0.0-beta.2)
 requires Storybook `~11.0.2`. It passed with Storybook 11.0.2 on Node 24.15.0
 and 11.0.8 on Node 26.15.1 on Linux. To repeat those checks, use the

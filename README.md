@@ -15,10 +15,10 @@ It uses a pinned GitHub archive and requires that revision to be public.
 Choose a directory that does not exist.
 
 ```sh
-npx --allow-remote=root https://codeload.github.com/marionettejs/storybook/tar.gz/cf9f432b79119ba246ea9aa60090dccf2513954a my-storybook
+npx --allow-remote=root https://codeload.github.com/marionettejs/storybook/tar.gz/58fb2a00bbeaa2034ef2038f83198dce0623b569 my-storybook
 ```
 
-On npm 12, `--allow-remote=root` permits the named archive, not remote tarball dependencies. On npm 11 or earlier, omit the flag to avoid an unknown-config warning. Append `--ts` for TypeScript. The starter installs the published framework `11.0.0-beta.2` with
+On npm 12, `--allow-remote=root` permits the named archive, not remote tarball dependencies. On npm 11 or earlier, omit the flag to avoid an unknown-config warning. Append `--ts` for TypeScript. The starter installs the published framework `11.1.0-beta.1` with
 [matching dependencies](docs/getting-started.md#start-a-new-project).
 Run `cd my-storybook` and `npm run storybook`. Try **Examples → Counter**
 or follow the [agent quickstart](docs/agent-quickstart.md) to add your own View.
