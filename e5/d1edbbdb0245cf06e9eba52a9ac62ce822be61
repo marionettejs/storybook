@@ -1,0 +1,20 @@
+README.md
+  h_0f06c286dda36f 18,21
+docs/agent-quickstart.md
+  h_0f06c286dda36f 60,67,69,75,89
+docs/compatibility.md
+  h_0f06c286dda36f 25-27,37
+docs/getting-started.md
+  h_0f06c286dda36f 15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e5d1edbbdb0245cf06e9eba52a9ac62ce822be61",
+  "prompts": {},
+  "humans": {
+    "h_0f06c286dda36f": {
+      "author": "Paul Falgout <paul.falgout@roundingwell.com>"
+    }
+  }
+}
