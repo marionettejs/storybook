@@ -12,7 +12,7 @@ starter refuses existing directories, files and symlinks, even an empty folder.
 To keep an existing app, use the [manual setup](#add-storybook-to-an-existing-app).
 
 The GitHub archive pins the starter. The new project installs
-`storybook-marionette-vite@11.0.0-beta.2` from npm with the [baseline versions](compatibility.md).
+`storybook-marionette-vite@11.1.0-beta.1` from npm with the [current versions](compatibility.md).
 Keep the generated lockfile and use `npm ci` for repeat installs.
 
 ```sh
