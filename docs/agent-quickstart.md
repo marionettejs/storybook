@@ -57,26 +57,26 @@ Run `npm run storybook` in the starter. With an existing app, run
    **Show code** should match the View module imported with Vite's `?raw`.
 4. In the starter run `npm exec -- playwright install chromium`, `npm test`,
    then `npm run build-storybook` and `npm run test:build`. For TypeScript also
-   run `npm run typecheck`. The current starter also provides `npm run check` to
-   run those checks together. In an existing app use its [test setup](testing.md).
+   run `npm run typecheck`. If your `package.json` has a `check` script, `npm run check` runs those checks together. In an existing app use its [test setup](testing.md).
 
 ## Find the story with Storybook MCP
 
 Install the standard addon on the same patch as your Storybook packages, and
-the compiler required by the experimental manifest provider. The pinned public
-starter and the current checkout starter use 11.1.2.
+the compiler required by the experimental manifest provider. Run `npm ls storybook` in your project if you need to check its version, then use the matching command (see the [starter versions](compatibility.md#starter-versions)).
 
-For an older project using Storybook 11.0.2:
+### Storybook 11.0.2
 
 ```sh
 npm install --save-dev --save-exact @storybook/addon-mcp@11.0.2 typescript@6.0.3
 ```
 
-For the pinned public starter, current checkout starter, or a Storybook 11.1.2 project:
+### Storybook 11.1.2
 
 ```sh
 npm install --save-dev --save-exact @storybook/addon-mcp@11.1.2 typescript@6.0.3
 ```
+
+### Configure and use MCP
 
 In `.storybook/main.js`, keep `@storybook/addon-docs`, add
 `'@storybook/addon-mcp'` to `addons`, and set the framework entry to
@@ -86,7 +86,7 @@ Restart Storybook locally and connect the agent's MCP client to
 
 From the starter directory, run `npx storybook skills component-docs --mcp`
 or `npx storybook skills test-stories --mcp` for Storybook's tool instructions.
-Request these skills individually for the current 11.1.2 starter or an older 11.0.2 project.
+Request these skills individually.
 On the previously tested versions 11.0.2 and 11.1.0, both `skills setup` and
 `skills --all` failed to detect the Marionette framework.
 

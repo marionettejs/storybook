@@ -18,8 +18,7 @@ Choose a directory that does not exist.
 npx --allow-remote=root https://codeload.github.com/marionettejs/storybook/tar.gz/58fb2a00bbeaa2034ef2038f83198dce0623b569 my-storybook
 ```
 
-On npm 12, `--allow-remote=root` permits the named archive, not remote tarball dependencies. On npm 11 or earlier, omit the flag to avoid an unknown-config warning. Append `--ts` for TypeScript. The starter installs the published framework `11.1.0-beta.1` with
-[matching dependencies](docs/getting-started.md#start-a-new-project).
+On npm 12, `--allow-remote=root` permits the named archive, not remote tarball dependencies. On npm 11 or earlier, omit the flag to avoid an unknown-config warning. Append `--ts` for TypeScript. See the [public starter versions](docs/compatibility.md#starter-versions) for the published framework and matching dependencies.
 Run `cd my-storybook` and `npm run storybook`. Try **Examples → Counter**
 or follow the [agent quickstart](docs/agent-quickstart.md) to add your own View.
 
