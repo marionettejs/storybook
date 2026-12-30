@@ -1,0 +1,16 @@
+scripts/check-starter-docs.mjs
+  h_0f06c286dda36f 61-63
+scripts/check-starter-docs.test.mjs
+  h_0f06c286dda36f 83-92
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "96769f5e0789a709f6f8e4d9e0f3d65f99a5227d",
+  "prompts": {},
+  "humans": {
+    "h_0f06c286dda36f": {
+      "author": "Paul Falgout <paul.falgout@roundingwell.com>"
+    }
+  }
+}
