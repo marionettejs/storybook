@@ -112,11 +112,26 @@ STORYBOOK_CONSUMER_PROFILE=current npm run test:packed -- \
 Run the documented install and first-story instructions in a clean consumer
 using the exact registry version. Only after these checks pass should the
 release notes, README npm commands and badges advertise it as available.
-For a starter update, change the framework pin in `starter/template/package.json` and the
-version references in the README and [getting-started guide](getting-started.md)
-after the new npm package is available. Commit those and any starter fixes
+For a starter update, change the framework pin in `starter/template/package.json`
+after the new npm package is available. Update the [starter versions table](compatibility.md#starter-versions)
+and add a matching [MCP install command](agent-quickstart.md#find-the-story-with-storybook-mcp)
+if a new Storybook patch is needed. Commit those and any starter fixes
 before updating the README's archive SHA. Pin that public commit in a
-follow-up. Merge the PR with **Create a merge commit**, not squash or rebase,
+follow-up.
+
+At each step, extract the manifest of the SHA currently named in the README (the
+archive is intentionally allowed to lag the checkout), then run the checker.
+For example, with that archive revision in `starter_sha`:
+
+```sh
+git show "$starter_sha:starter/template/package.json" > "$release_dir/starter-pinned-package.json"
+node scripts/check-starter-docs.mjs "$release_dir/starter-pinned-package.json" --write
+```
+
+Commit the regenerated table. The checker uses the named archive manifest and
+the checkout template, and verifies that the corresponding MCP commands match.
+
+Merge the PR with **Create a merge commit**, not squash or rebase,
 so the pinned source commit is an ancestor of `main` and stays reachable after
 the PR branch is deleted. Advance the archive SHA for starter fixes even when
 the framework version is unchanged.

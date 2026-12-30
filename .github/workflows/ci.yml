@@ -74,6 +74,8 @@ jobs:
           git -C "$GITHUB_WORKSPACE" fetch --no-tags --depth=1 origin "$starter_sha"
           git -C "$GITHUB_WORKSPACE" show "$starter_sha:starter/template/package.json" > pinned-package.json
           diff -u pinned-package.json my-storybook/package.json
+          node --test "$GITHUB_WORKSPACE/scripts/check-starter-docs.test.mjs"
+          node "$GITHUB_WORKSPACE/scripts/check-starter-docs.mjs" pinned-package.json
           test -s my-storybook/.gitignore
           cd my-storybook
           npm run build-storybook

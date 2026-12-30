@@ -22,9 +22,7 @@ Node 24.15.0 is the minimum for this framework. Packed CI exercises Node 24 at t
 | Current | Latest 26.x | 11.1.2 | 8.4.6 | 5.3.0 | 2.0.0 |
 
 Both profiles check `@mnjs/data`, `@mnjs/radio` and `@mnjs/utils` at the
-Marionette version in their row. Both the pinned public archive and the checkout
-[starter](getting-started.md#start-a-new-project) use the current row without
-`@mnjs/data`. Marionette brings in Radio and Utils.
+Marionette version in their row.
 
 The [published 11.1.0-beta.1](https://www.npmjs.com/package/storybook-marionette-vite/v/11.1.0-beta.1)
 supports Storybook 11.1 with Marionette `~5.3.0` or `~5.2.0`. Install it
@@ -63,6 +61,17 @@ HTML 2 can render the standalone Counter under Trusted Types enforcement
 with the `mnjs-html` policy. The Storybook 11.1 manager and preview also
 make HTML assignments that this policy alone cannot authorize. Test the
 complete Storybook build under your deployment's CSP.
+
+## Starter versions
+
+The [public archive](../README.md#start-a-new-project) and [checkout starter](getting-started.md#test-a-local-framework-checkout) can intentionally use different versions. These are their dependency pins (neither requires `@mnjs/data`; Marionette brings in Radio and Utils).
+
+<!-- starter-versions:start -->
+| Starter | Framework | Storybook | Vite | Marionette | HTML | `npm run check` |
+| --- | --- | --- | --- | --- | --- | --- |
+| Public archive | 11.1.0-beta.1 | 11.1.2 | 8.4.6 | 5.3.0 | 2.0.0 | yes |
+| Current checkout | 11.1.0-beta.1 | 11.1.2 | 8.4.6 | 5.3.0 | 2.0.0 | yes |
+<!-- starter-versions:end -->
 
 ## Upgrading from Storybook 11.0
 
