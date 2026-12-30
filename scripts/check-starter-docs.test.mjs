@@ -80,3 +80,13 @@ test('a backslash-newline inside the addon token has shell concatenation semanti
   const broken = quickstart.replace('addon-mcp@11.1.2','addon-mcp@11.1.2' + '\\' + '\n0');
   assert.throws(() => checkStarterDocs(table, broken, current, current), /must match/);
 });
+
+test('an unversioned addon cannot accompany a matching pinned command', () => {
+  const table = updateStarterTable(doc, current, current);
+  for (const suffix of ['@storybook/addon-mcp', '@storybook/addon-mcp@']) {
+    for (const separator of [' ', '\nnpm install --save-dev ']) {
+      const broken = quickstart.replace('addon-mcp@11.1.2 typescript@6.0.3', 'addon-mcp@11.1.2 typescript@6.0.3' + separator + suffix);
+      assert.throws(() => checkStarterDocs(table, broken, current, current), /explicit version/);
+    }
+  }
+});

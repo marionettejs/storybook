@@ -58,6 +58,9 @@ function addonCommands(code) {
       if (arg.startsWith('-') && !/^(?:--save-dev|--save-exact|--save-prod|-[DE]{1,2})$/.test(arg)) {
         throw new Error('STARTER_DOCS: use literal package arguments and save flags');
       }
+      if (arg === '@storybook/addon-mcp' || arg === '@storybook/addon-mcp@') {
+        throw new Error('STARTER_DOCS: MCP addon argument requires an explicit version');
+      }
       const patch = arg.match(/^@storybook\/addon-mcp@([^\s]+)$/);
       if (patch) patches.push(patch[1]);
       rest = rest.slice(token[0].length).trimStart();
