@@ -1,13 +1,13 @@
 import type { Decorator, StoryContext } from '@storybook/html-vite';
 
-export declare function marionetteSource<TArgs extends Record<string, unknown>>(
+export declare function marionetteSource<TArgs extends object = Record<string, unknown>>(
   options: {
     /** PascalCase named export of the Marionette View. */
     view: string;
     /** Import specifier as the user should see it in the displayed source. */
     from: string;
     /** Plain, JSON-compatible option names to include in the example. */
-    args: readonly (keyof TArgs & string)[];
+    args: readonly (keyof NoInfer<TArgs> & string)[];
     /** CSS selector for the existing mount node. Defaults to '#app'. */
     mount?: string;
   } | ((args: TArgs) => string)
