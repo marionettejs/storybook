@@ -57,7 +57,10 @@ Run `npm run storybook` in the starter. With an existing app, run
    **Show code** should match the View module imported with Vite's `?raw`.
 4. In the starter run `npm exec -- playwright install chromium`, `npm test`,
    then `npm run build-storybook` and `npm run test:build`. For TypeScript also
-   run `npm run typecheck`. If your `package.json` has a `check` script, `npm run check` runs those checks together. In an existing app use its [test setup](testing.md).
+   run `npm run typecheck`. After installing Chromium, the starter's
+   `npm run check` runs the test, build and smoke checks together (and
+   typechecks first for TypeScript). In an existing app, inspect its
+   `package.json` scripts and use its [test setup](testing.md).
 
 ## Find the story with Storybook MCP
 
